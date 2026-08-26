@@ -35,7 +35,10 @@ public class PlayerData {
     public int getLevel() {
         return attributes.getStrength()
                 + attributes.getVitality()
-                + attributes.getSpirit();
+                + attributes.getSpirit()
+                + attributes.getAgility()
+                + attributes.getControl()
+                + attributes.getWillpower();
     }
 
     // Returns custom type Race (Remember this)

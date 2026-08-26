@@ -18,13 +18,16 @@ public class PlayerEvents {
         Attributes attributes = PlayerDataHelper.get(event.getEntity()).getAttributes();
 
         DragonBlockSuper.LOGGER.info(
-                "{} logged in with DBS level {} and race {}\nStrength:{}\nVitality:{}\nSpirit:{}",
+                "{} logged in with DBS level {} and race {}\nStrength:{}\nVitality:{}\nSpirit:{}\nAgility:{}\nControl:{}\nWillpower:{}",
                 event.getEntity().getName().getString(),
                 level,
                 race,
                 attributes.getStrength(),
                 attributes.getVitality(),
-                attributes.getSpirit()
+                attributes.getSpirit(),
+                attributes.getAgility(),
+                attributes.getControl(),
+                attributes.getWillpower()
         );
     }
 
