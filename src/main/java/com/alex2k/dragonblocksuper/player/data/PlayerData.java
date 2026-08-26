@@ -1,17 +1,46 @@
 package com.alex2k.dragonblocksuper.player.data;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 public class PlayerData {
+
+    public static final MapCodec<PlayerData> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    Codec.INT.fieldOf("level").forGetter(PlayerData::getLevel),
+                    Race.CODEC.fieldOf("race").forGetter(PlayerData::getRace)
+            ).apply(instance, PlayerData::new)
+    );
+
     private int level;
+    private Race race;
 
     public PlayerData() {
         this.level = 1;
+        this.race = Race.HUMAN;
     }
 
+    public PlayerData(int level, Race race) {
+        this.level = level;
+        this.race = race;
+    }
+
+    // Getters and Setters
     public int getLevel() {
         return level;
     }
 
     public void setLevel(int level) {
         this.level = level;
+    }
+
+    // Returns custom type Race (Remember this)
+    public Race getRace() {
+        return race;
+    }
+
+    public void setRace(Race race) {
+        this.race = race;
     }
 }

@@ -14,5 +14,8 @@ public class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlayerData>> PLAYER_DATA =
             ATTACHMENT_TYPES.register(
                     "player_data",
-                    () -> AttachmentType.builder(PlayerData::new).build());
+                    () -> AttachmentType.builder(
+                            () -> new PlayerData())
+                            .serialize(PlayerData.CODEC)
+                            .build());
 }
