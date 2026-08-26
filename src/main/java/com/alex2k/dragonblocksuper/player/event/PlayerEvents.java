@@ -28,7 +28,6 @@ public class PlayerEvents {
         PlayerData oldData = PlayerDataHelper.get(event.getOriginal());
         PlayerData newData = PlayerDataHelper.get(event.getEntity());
 
-        newData.setLevel(oldData.getLevel());
-        newData.setRace(oldData.getRace());
+        newData.copyFrom(oldData);
     }
 }

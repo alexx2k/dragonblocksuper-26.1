@@ -26,6 +26,11 @@ public class PlayerData {
         this.race = race;
     }
 
+    public void copyFrom(PlayerData other) {
+        this.level = other.level;
+        this.race = other.race;
+    }
+
     // Getters and Setters
     public int getLevel() {
         return level;
