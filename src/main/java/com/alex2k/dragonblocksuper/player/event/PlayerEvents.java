@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -39,5 +40,9 @@ public class PlayerEvents {
         PlayerData newData = PlayerDataHelper.get(event.getEntity());
 
         newData.copyFrom(oldData);
+        if (event.isWasDeath()) {
+            int maxKi = PlayerStatCalculator.getMaxKi(newData.getAttributes());
+            newData.getResources().setCurrentKi(maxKi);
+        }
     }
 }

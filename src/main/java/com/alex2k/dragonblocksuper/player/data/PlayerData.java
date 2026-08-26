@@ -1,6 +1,6 @@
 package com.alex2k.dragonblocksuper.player.data;
 
-import com.mojang.serialization.Codec;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -9,26 +9,33 @@ public class PlayerData {
     public static final MapCodec<PlayerData> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
                     Race.CODEC.fieldOf("race").forGetter(PlayerData::getRace),
-                    Attributes.CODEC.fieldOf("attributes").forGetter(PlayerData::getAttributes)
+                    Attributes.CODEC.fieldOf("attributes").forGetter(PlayerData::getAttributes),
+                    PlayerResources.CODEC.fieldOf("resources").forGetter(PlayerData::getResources)
             ).apply(instance, PlayerData::new)
     );
 
     private Race race;
     private Attributes attributes;
+    private PlayerResources resources;
 
     public PlayerData() {
         this.race = Race.HUMAN;
         this.attributes = new Attributes();
+        this.resources = new PlayerResources(
+                PlayerStatCalculator.getMaxKi(this.attributes)
+        );
     }
 
-    public PlayerData(Race race, Attributes attributes) {
+    public PlayerData(Race race, Attributes attributes, PlayerResources resources) {
         this.race = race;
         this.attributes = attributes;
+        this.resources = resources;
     }
 
     public void copyFrom(PlayerData other) {
         this.race = other.race;
         this.attributes.copyFrom(other.attributes);
+        this.resources.copyFrom(other.resources);
     }
 
     // Getters and Setters
@@ -53,5 +60,9 @@ public class PlayerData {
     // Returns custom type Attributes
     public Attributes getAttributes() {
         return attributes;
+    }
+
+    public PlayerResources getResources() {
+        return resources;
     }
 }

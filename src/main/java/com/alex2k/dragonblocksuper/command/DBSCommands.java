@@ -3,15 +3,16 @@ package com.alex2k.dragonblocksuper.command;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.CommandSourceStack;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public class DBSCommands {
@@ -29,17 +30,23 @@ public class DBSCommands {
 
                                             var data = PlayerDataHelper.get(player);
                                             var attributes = data.getAttributes();
+                                            var resources = data.getResources();
+
+                                            int maxKi =
+                                                    PlayerStatCalculator.getMaxKi(attributes);
 
                                             player.sendSystemMessage(
                                                     Component.literal(
                                                             "DBS Level: " + data.getLevel()
                                                                     + "\nRace: " + data.getRace()
-                                                                    + "\nStrength: " + attributes.getStrength()
+                                                                    + "\n\nStrength: " + attributes.getStrength()
                                                                     + "\nVitality: " + attributes.getVitality()
                                                                     + "\nSpirit: " + attributes.getSpirit()
                                                                     + "\nAgility: " + attributes.getAgility()
                                                                     + "\nControl: " + attributes.getControl()
                                                                     + "\nWillpower: " + attributes.getWillpower()
+                                                                    + "\n\nKi: " + resources.getCurrentKi()
+                                                                    + " / " + maxKi
                                                     )
                                             );
 
@@ -53,61 +60,115 @@ public class DBSCommands {
                                         .then(
                                                 Commands.literal("strength")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "strength"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "strength")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("vitality")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "vitality"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "vitality")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("spirit")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "spirit"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "spirit")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("agility")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "agility"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "agility")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("control")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "control"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "control")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("willpower")
                                                         .then(
-                                                                Commands.argument("value", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> setAttribute(context, "willpower"))
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setAttribute(context, "willpower")
+                                                                        )
                                                         )
                                         )
 
-                                        // Allows you to set your race
+                                        .then(
+                                                Commands.literal("ki")
+                                                        .then(
+                                                                Commands.argument(
+                                                                                "value",
+                                                                                IntegerArgumentType.integer(0)
+                                                                        )
+                                                                        .executes(DBSCommands::setKi)
+                                                        )
+                                        )
+
                                         .then(
                                                 Commands.literal("race")
+
                                                         .then(
                                                                 Commands.literal("human")
-                                                                        .executes(context -> setRace(context, Race.HUMAN))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setRace(context, Race.HUMAN)
+                                                                        )
                                                         )
+
                                                         .then(
                                                                 Commands.literal("saiyan")
-                                                                        .executes(context -> setRace(context, Race.SAIYAN))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        setRace(context, Race.SAIYAN)
+                                                                        )
                                                         )
                                         )
                         )
@@ -118,48 +179,84 @@ public class DBSCommands {
                                         .then(
                                                 Commands.literal("strength")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "strength"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "strength")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("vitality")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "vitality"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "vitality")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("spirit")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "spirit"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "spirit")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("agility")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "agility"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "agility")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("control")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "control"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "control")
+                                                                        )
                                                         )
                                         )
 
                                         .then(
                                                 Commands.literal("willpower")
                                                         .then(
-                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
-                                                                        .executes(context -> addAttribute(context, "willpower"))
+                                                                Commands.argument(
+                                                                                "amount",
+                                                                                IntegerArgumentType.integer(1)
+                                                                        )
+                                                                        .executes(
+                                                                                context ->
+                                                                                        addAttribute(context, "willpower")
+                                                                        )
                                                         )
                                         )
                         )
@@ -224,6 +321,24 @@ public class DBSCommands {
 
         player.sendSystemMessage(
                 Component.literal(attribute + " increased by " + amount)
+        );
+
+        return 1;
+    }
+
+    private static int setKi(
+            CommandContext<CommandSourceStack> context
+    ) throws CommandSyntaxException {
+
+        var player = context.getSource().getPlayerOrException();
+        int value = IntegerArgumentType.getInteger(context, "value");
+
+        var data = PlayerDataHelper.get(player);
+
+        data.getResources().setCurrentKi(value);
+
+        player.sendSystemMessage(
+                Component.literal("Ki set to " + value)
         );
 
         return 1;
