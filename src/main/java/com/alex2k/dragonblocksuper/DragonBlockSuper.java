@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper;
 
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -12,5 +13,7 @@ public class DragonBlockSuper {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public DragonBlockSuper(IEventBus modEventBus, ModContainer modContainer) {
+        ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
     }
+
 }
