@@ -13,11 +13,13 @@ public class PlayerEvents {
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         int level = PlayerDataHelper.getLevel(event.getEntity());
+        String race = PlayerDataHelper.get(event.getEntity()).getRace().name();
 
         DragonBlockSuper.LOGGER.info(
-                "{} logged in with DBS level {}",
+                "{} logged in with DBS level {} and race {}",
                 event.getEntity().getName().getString(),
-                level
+                level,
+                race
         );
     }
 
@@ -27,5 +29,6 @@ public class PlayerEvents {
         PlayerData newData = PlayerDataHelper.get(event.getEntity());
 
         newData.setLevel(oldData.getLevel());
+        newData.setRace(oldData.getRace());
     }
 }
