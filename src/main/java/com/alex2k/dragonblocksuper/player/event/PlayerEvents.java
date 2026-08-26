@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,12 +15,16 @@ public class PlayerEvents {
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         int level = PlayerDataHelper.getLevel(event.getEntity());
         String race = PlayerDataHelper.get(event.getEntity()).getRace().name();
+        Attributes attributes = PlayerDataHelper.get(event.getEntity()).getAttributes();
 
         DragonBlockSuper.LOGGER.info(
-                "{} logged in with DBS level {} and race {}",
+                "{} logged in with DBS level {} and race {}\nStrength:{}\nVitality:{}\nSpirit:{}",
                 event.getEntity().getName().getString(),
                 level,
-                race
+                race,
+                attributes.getStrength(),
+                attributes.getVitality(),
+                attributes.getSpirit()
         );
     }
 
