@@ -1,25 +1,23 @@
+# Dragon Block Super
 
-Installation information
-=======
+Dragon Block Super is a Dragon Ball-inspired mod for Minecraft 26.1 built with NeoForge.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+The project aims to preserve the freedom, progression and overall feel that made Dragon Block C enjoyable while rethinking its systems for modern Minecraft rather than mechanically copying them.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+Current development target:
+- Minecraft 26.1
+- NeoForge 26.1
+- Java 25
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Development
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+Open the project in IntelliJ IDEA and import it as a Gradle project.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+Useful commands:
+
+```bash
+./gradlew build
+./gradlew runClient
+```
+
+On Windows, use `gradlew.bat` instead of `./gradlew`.
