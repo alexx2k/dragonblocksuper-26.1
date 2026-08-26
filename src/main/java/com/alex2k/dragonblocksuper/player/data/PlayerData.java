@@ -8,41 +8,34 @@ public class PlayerData {
 
     public static final MapCodec<PlayerData> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
-                    Codec.INT.fieldOf("level").forGetter(PlayerData::getLevel),
                     Race.CODEC.fieldOf("race").forGetter(PlayerData::getRace),
                     Attributes.CODEC.fieldOf("attributes").forGetter(PlayerData::getAttributes)
             ).apply(instance, PlayerData::new)
     );
 
-    private int level;
     private Race race;
     private Attributes attributes;
 
     public PlayerData() {
-        this.level = 1;
         this.race = Race.HUMAN;
         this.attributes = new Attributes();
     }
 
-    public PlayerData(int level, Race race, Attributes attributes) {
-        this.level = level;
+    public PlayerData(Race race, Attributes attributes) {
         this.race = race;
         this.attributes = attributes;
     }
 
     public void copyFrom(PlayerData other) {
-        this.level = other.level;
         this.race = other.race;
         this.attributes.copyFrom(other.attributes);
     }
 
     // Getters and Setters
     public int getLevel() {
-        return level;
-    }
-
-    public void setLevel(int level) {
-        this.level = level;
+        return attributes.getStrength()
+                + attributes.getVitality()
+                + attributes.getSpirit();
     }
 
     // Returns custom type Race (Remember this)

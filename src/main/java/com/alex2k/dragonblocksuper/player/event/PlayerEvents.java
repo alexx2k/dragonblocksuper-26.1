@@ -13,7 +13,7 @@ public class PlayerEvents {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        int level = PlayerDataHelper.getLevel(event.getEntity());
+        int level = PlayerDataHelper.get(event.getEntity()).getLevel();
         String race = PlayerDataHelper.get(event.getEntity()).getRace().name();
         Attributes attributes = PlayerDataHelper.get(event.getEntity()).getAttributes();
 

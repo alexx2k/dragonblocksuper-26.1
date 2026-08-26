@@ -8,14 +8,4 @@ public class PlayerDataHelper {
         return player.getData(ModAttachments.PLAYER_DATA);
     }
 
-    public static int getLevel(Player player) {
-        return get(player).getLevel();
-    }
-
-    public static void setLevel(Player player, int level) {
-        get(player).setLevel(level);
-    }
-
-
-
 }
