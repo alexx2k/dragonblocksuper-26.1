@@ -30,12 +30,10 @@ public class PlayerData {
         this.attributes = attributes;
     }
 
-
-
     public void copyFrom(PlayerData other) {
         this.level = other.level;
         this.race = other.race;
-        this.attributes = other.attributes;
+        this.attributes.copyFrom(other.attributes);
     }
 
     // Getters and Setters
@@ -59,9 +57,5 @@ public class PlayerData {
     // Returns custom type Attributes
     public Attributes getAttributes() {
         return attributes;
-    }
-
-    public void setAttributes(Attributes attributes) {
-        this.attributes = attributes;
     }
 }

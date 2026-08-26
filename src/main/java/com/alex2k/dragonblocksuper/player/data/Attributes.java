@@ -30,6 +30,12 @@ public class Attributes {
         this.spirit = spirit;
     }
 
+    public void copyFrom(Attributes other) {
+        this.strength = other.strength;
+        this.vitality = other.vitality;
+        this.spirit = other.spirit;
+    }
+
     // Getters and Setters
 
     public int getStrength() {
