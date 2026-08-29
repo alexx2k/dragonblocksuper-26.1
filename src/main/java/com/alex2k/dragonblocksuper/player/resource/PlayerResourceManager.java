@@ -2,7 +2,6 @@ package com.alex2k.dragonblocksuper.player.resource;
 
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
-import net.neoforged.bus.api.SubscribeEvent;
 
 public class PlayerResourceManager {
 
