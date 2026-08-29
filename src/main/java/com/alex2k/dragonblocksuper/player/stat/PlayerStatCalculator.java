@@ -11,4 +11,15 @@ public class PlayerStatCalculator {
         return baseKi + (attributes.getSpirit() * 10) + (attributes.getControl() * 5);
 
     }
+
+    public static int getKiRegen(Attributes attributes) {
+
+        int spirit = attributes.getSpirit();
+        int control = attributes.getControl();
+
+        return 1
+                + (int) (Math.sqrt(spirit) * 0.5)
+                + (int) (Math.sqrt(control) * 0.75);
+
+    }
 }
