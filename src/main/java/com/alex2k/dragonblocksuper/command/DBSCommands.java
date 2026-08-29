@@ -260,8 +260,19 @@ public class DBSCommands {
                                                                         )
                                                         )
                                         )
-                        )
-        );
+
+                                        .then(
+                                                Commands.literal("ki")
+                                                        .then(
+                                                                Commands.argument(
+                                                                        "amount"
+                                                                        , IntegerArgumentType.integer(1)
+                                                                )
+                                                                .executes(DBSCommands::addKi)
+                                                                )
+                                                                )
+                                                        )
+                                        );
     }
 
     private static int setAttribute(
@@ -339,7 +350,28 @@ public class DBSCommands {
         PlayerResourceManager.setKi(data, value);
 
         player.sendSystemMessage(
-                Component.literal("Ki set to " + PlayerResourceManager.getClampedKi(data, value))
+                Component.literal("Ki set to " + data.getResources().getCurrentKi())
+        );
+
+        return 1;
+    }
+
+    private static int addKi(
+            CommandContext<CommandSourceStack> context
+    ) throws CommandSyntaxException {
+
+        var player = context.getSource().getPlayerOrException();
+
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+
+        var data = PlayerDataHelper.get(player);
+
+        PlayerResourceManager.addKi(data, amount);
+
+        player.sendSystemMessage(
+                Component.literal(
+                        "Ki: " + data.getResources().getCurrentKi()
+                )
         );
 
         return 1;

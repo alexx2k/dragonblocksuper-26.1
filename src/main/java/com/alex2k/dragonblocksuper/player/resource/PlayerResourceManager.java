@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.player.resource;
 
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import net.neoforged.bus.api.SubscribeEvent;
 
 public class PlayerResourceManager {
 
@@ -14,13 +15,11 @@ public class PlayerResourceManager {
         data.getResources().setCurrentKi(clampedValue);
     }
 
-    public static int getClampedKi(PlayerData data, int value) {
+    public static void addKi(PlayerData data, int value) {
 
-        int maxKi = PlayerStatCalculator.getMaxKi(data.getAttributes());
+        int currentKi = data.getResources().getCurrentKi();
 
-        int clampedValue = Math.max(0, Math.min(value, maxKi));
-
-        return clampedValue;
+        setKi(data, currentKi + value);
     }
 
 }
