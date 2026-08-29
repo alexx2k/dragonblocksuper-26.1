@@ -30,9 +30,12 @@ public class PlayerTickHandler {
 
         // Ki regen and charging
         int regen;
+        int maxKi = PlayerStatCalculator.getMaxKi(data.getAttributes());
+        int currentKi = data.getResources().getCurrentKi();
 
-        if (state.isCharging()) {
+        if (state.isCharging() && currentKi < maxKi) {
             regen = PlayerStatCalculator.getChargingKiRegen(data.getAttributes());
+            // NEXT: charging visuals (Particles, etc)
         } else {
             regen = PlayerStatCalculator.getKiRegen(data.getAttributes());
         }
