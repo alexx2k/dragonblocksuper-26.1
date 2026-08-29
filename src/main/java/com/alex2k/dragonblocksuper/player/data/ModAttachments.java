@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.player.data;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.player.state.PlayerState;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -18,4 +19,14 @@ public class ModAttachments {
                             () -> new PlayerData())
                             .serialize(PlayerData.CODEC)
                             .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PlayerState>> PLAYER_STATE =
+            ATTACHMENT_TYPES.register(
+                    "player_state",
+                    () -> AttachmentType.builder(PlayerState::new)
+                            .build()
+            );
+
 }
+
+

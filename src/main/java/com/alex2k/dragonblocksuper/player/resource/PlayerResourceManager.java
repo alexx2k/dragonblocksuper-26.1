@@ -21,4 +21,16 @@ public class PlayerResourceManager {
         setKi(data, currentKi + value);
     }
 
+    public static boolean consumeKi(PlayerData data, int amount) {
+
+        int currentKi = data.getResources().getCurrentKi();
+
+        if (currentKi >= amount) {
+            setKi(data, currentKi - amount);
+            return true;
+        }
+
+        return false;
+    }
+
 }

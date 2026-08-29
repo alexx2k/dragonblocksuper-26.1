@@ -1,0 +1,40 @@
+package com.alex2k.dragonblocksuper.client.input;
+
+import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import org.lwjgl.glfw.GLFW;
+
+public class ModKeyMappings {
+
+    public static final KeyMapping.Category DRAGON_BLOCK_BEYOND =
+            new KeyMapping.Category(
+                    Identifier.fromNamespaceAndPath(
+                            DragonBlockSuper.MODID,
+                            "dragon_block_beyond"
+                    )
+            );
+
+    public static final KeyMapping CHARGE_KI = new KeyMapping(
+            "key.dragonblocksuper.charge_ki",
+            GLFW.GLFW_KEY_C,
+            DRAGON_BLOCK_BEYOND
+    );
+
+    @EventBusSubscriber(
+            modid = DragonBlockSuper.MODID,
+            value = Dist.CLIENT
+    )
+    public static class ClientKeyHandler {
+
+        @SubscribeEvent
+        public static void registerKeys(RegisterKeyMappingsEvent event) {
+            event.registerCategory(DRAGON_BLOCK_BEYOND);
+            event.register(CHARGE_KI);
+        }
+    }
+}

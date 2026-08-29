@@ -22,4 +22,11 @@ public class PlayerStatCalculator {
                 + (int) (Math.sqrt(control) * 0.75);
 
     }
+
+    public static int getChargingKiRegen(Attributes attributes) {
+        int passiveRegen = getKiRegen(attributes);
+
+        return passiveRegen * 4;
+    }
+
 }
