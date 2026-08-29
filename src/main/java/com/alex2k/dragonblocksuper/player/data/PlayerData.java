@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.player.data;
 
+import com.alex2k.dragonblocksuper.player.resource.PlayerResources;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

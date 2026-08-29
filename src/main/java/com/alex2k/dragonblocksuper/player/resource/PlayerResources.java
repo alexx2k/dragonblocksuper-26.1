@@ -1,4 +1,4 @@
-package com.alex2k.dragonblocksuper.player.data;
+package com.alex2k.dragonblocksuper.player.resource;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;

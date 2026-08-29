@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public class DBSCommands {
@@ -335,10 +336,10 @@ public class DBSCommands {
 
         var data = PlayerDataHelper.get(player);
 
-        data.getResources().setCurrentKi(value);
+        PlayerResourceManager.setKi(data, value);
 
         player.sendSystemMessage(
-                Component.literal("Ki set to " + value)
+                Component.literal("Ki set to " + PlayerResourceManager.getClampedKi(data, value))
         );
 
         return 1;
