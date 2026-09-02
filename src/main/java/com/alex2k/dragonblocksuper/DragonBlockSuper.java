@@ -1,5 +1,7 @@
 package com.alex2k.dragonblocksuper;
 
+import com.alex2k.dragonblocksuper.item.ModItems;
+import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -14,6 +16,8 @@ public class DragonBlockSuper {
 
     public DragonBlockSuper(IEventBus modEventBus, ModContainer modContainer) {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
     }
 
 }
