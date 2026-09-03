@@ -2,6 +2,9 @@ package com.alex2k.dragonblocksuper.entity.ki;
 
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
+import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
+import com.alex2k.dragonblocksuper.technique.projectile.impact.KiProjectileImpactHandler;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +20,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.particles.DustParticleOptions;
 
 public class KiProjectileEntity
         extends AbstractHurtingProjectile {
@@ -25,6 +27,10 @@ public class KiProjectileEntity
     private static final float DEFAULT_DAMAGE = 1.0F;
     private static final int DEFAULT_LIFETIME = 60;
     private static final int DEFAULT_COLOUR = 0xFFFFFF;
+    private static final float DEFAULT_KNOCKBACK = 0.0F;
+
+    private static final KiImpactType DEFAULT_IMPACT_TYPE =
+            KiImpactType.DISSIPATE;
 
     private static final EntityDataAccessor<Integer> DATA_COLOUR =
             SynchedEntityData.defineId(
@@ -34,6 +40,8 @@ public class KiProjectileEntity
 
     private float damage = DEFAULT_DAMAGE;
     private int lifetime = DEFAULT_LIFETIME;
+    private float knockback = DEFAULT_KNOCKBACK;
+    private KiImpactType impactType = DEFAULT_IMPACT_TYPE;
 
     public KiProjectileEntity(
             EntityType<? extends KiProjectileEntity> entityType,
@@ -49,40 +57,27 @@ public class KiProjectileEntity
             Vec3 direction,
             KiProjectileTechnique technique
     ) {
-        super(ModEntities.KI_PROJECTILE.get(), owner, direction, level);
+        super(
+                ModEntities.KI_PROJECTILE.get(),
+                owner,
+                direction,
+                level
+        );
 
         this.accelerationPower = 0;
         this.damage = technique.damage();
         this.lifetime = technique.lifetime();
-        this.entityData.set(DATA_COLOUR, technique.colour());
+        this.knockback = technique.knockback();
+        this.impactType = technique.impactType();
+
+        this.entityData.set(
+                DATA_COLOUR,
+                technique.colour()
+        );
 
         this.setDeltaMovement(
                 direction.normalize().scale(technique.speed())
         );
-    }
-
-    private void spawnAuraParticles() {
-        DustParticleOptions auraParticle =
-                new DustParticleOptions(getColour(), 0.8F);
-
-        double centreY = getY() + getBbHeight() / 2.0;
-        double spread = 0.12;
-
-        for (int i = 0; i < 2; i++) {
-            double offsetX = random.nextGaussian() * spread;
-            double offsetY = random.nextGaussian() * spread;
-            double offsetZ = random.nextGaussian() * spread;
-
-            level().addParticle(
-                    auraParticle,
-                    getX() + offsetX,
-                    centreY + offsetY,
-                    getZ() + offsetZ,
-                    0,
-                    0,
-                    0
-            );
-        }
     }
 
     @Override
@@ -101,13 +96,50 @@ public class KiProjectileEntity
             spawnAuraParticles();
         }
 
-        if (!level().isClientSide() && tickCount >= lifetime) {
+        if (!level().isClientSide()
+                && tickCount >= lifetime) {
             discard();
         }
     }
 
+    private void spawnAuraParticles() {
+        DustParticleOptions auraParticle =
+                new DustParticleOptions(
+                        getColour(),
+                        0.8F
+                );
+
+        double centreY =
+                getY() + getBbHeight() / 2.0;
+
+        double spread = 0.12;
+
+        for (int i = 0; i < 2; i++) {
+            double offsetX =
+                    random.nextGaussian() * spread;
+
+            double offsetY =
+                    random.nextGaussian() * spread;
+
+            double offsetZ =
+                    random.nextGaussian() * spread;
+
+            level().addParticle(
+                    auraParticle,
+                    getX() + offsetX,
+                    centreY + offsetY,
+                    getZ() + offsetZ,
+                    0,
+                    0,
+                    0
+            );
+        }
+    }
+
     @Override
-    protected void onHitEntity(EntityHitResult hitResult) {
+    protected void onHitEntity(
+            EntityHitResult hitResult
+    ) {
         super.onHitEntity(hitResult);
 
         if (!(level() instanceof ServerLevel serverLevel)) {
@@ -119,46 +151,99 @@ public class KiProjectileEntity
 
         target.hurtServer(
                 serverLevel,
-                damageSources().indirectMagic(this, owner),
+                damageSources().indirectMagic(
+                        this,
+                        owner
+                ),
                 damage
         );
 
-        discard();
+        KiProjectileImpactHandler.handleEntityImpact(
+                this,
+                target,
+                serverLevel
+        );
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult hitResult) {
+    protected void onHitBlock(
+            BlockHitResult hitResult
+    ) {
         super.onHitBlock(hitResult);
 
-        if (!level().isClientSide()) {
-            discard();
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
         }
+
+        KiProjectileImpactHandler.handleBlockImpact(
+                this,
+                serverLevel
+        );
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(
+            ValueOutput output
+    ) {
         super.addAdditionalSaveData(output);
 
         output.putFloat("damage", damage);
         output.putInt("lifetime", lifetime);
         output.putInt("colour", getColour());
+        output.putFloat("knockback", knockback);
+        output.putString(
+                "impact_type",
+                impactType.name()
+        );
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(
+            ValueInput input
+    ) {
         super.readAdditionalSaveData(input);
 
-        damage = input.getFloatOr("damage", DEFAULT_DAMAGE);
-        lifetime = input.getIntOr("lifetime", DEFAULT_LIFETIME);
+        damage = input.getFloatOr(
+                "damage",
+                DEFAULT_DAMAGE
+        );
+
+        lifetime = input.getIntOr(
+                "lifetime",
+                DEFAULT_LIFETIME
+        );
+
+        knockback = input.getFloatOr(
+                "knockback",
+                DEFAULT_KNOCKBACK
+        );
+
+        impactType = KiImpactType.fromName(
+                input.getStringOr(
+                        "impact_type",
+                        DEFAULT_IMPACT_TYPE.name()
+                )
+        );
 
         entityData.set(
                 DATA_COLOUR,
-                input.getIntOr("colour", DEFAULT_COLOUR)
+                input.getIntOr(
+                        "colour",
+                        DEFAULT_COLOUR
+                )
         );
     }
 
     public int getColour() {
         return entityData.get(DATA_COLOUR);
+    }
+
+    public float getKnockback() {
+        return knockback;
+    }
+
+    public KiImpactType getImpactType() {
+        return impactType;
     }
 
     @Override

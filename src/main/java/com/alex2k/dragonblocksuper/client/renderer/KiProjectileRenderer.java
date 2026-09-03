@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import com.mojang.math.Axis;
+import net.minecraft.world.phys.Vec3;
 
 public class KiProjectileRenderer
         extends EntityRenderer<KiProjectileEntity, KiProjectileRenderState> {
@@ -23,7 +25,10 @@ public class KiProjectileRenderer
                     "textures/projectile/ki_projectile.png"
             );
 
-    private static final RenderType RENDER_TYPE =
+    private static final RenderType CORE_RENDER_TYPE =
+            RenderTypes.entityCutout(TEXTURE);
+
+    private static final RenderType AURA_RENDER_TYPE =
             RenderTypes.entityTranslucentEmissive(TEXTURE);
 
     private static final int FULL_BRIGHT = 0xF000F0;
@@ -47,7 +52,22 @@ public class KiProjectileRenderer
     ) {
         super.extractRenderState(entity, state, partialTick);
         state.colour = entity.getColour();
+        Vec3 movement = entity.getDeltaMovement();
+
+        if (movement.lengthSqr() > 0.0001) {
+            state.yRotation = (float) Math.toDegrees(
+                    Math.atan2(movement.x, movement.z)
+            );
+
+            state.xRotation = (float) Math.toDegrees(
+                    Math.atan2(
+                            movement.y,
+                            movement.horizontalDistance()
+                    )
+            );
+        }
     }
+
 
     @Override
     public void submit(
@@ -58,16 +78,40 @@ public class KiProjectileRenderer
     ) {
         float pulse = Mth.sin(state.ageInTicks * 0.35F) * 0.008F;
 
-        float coreHalfSize = 0.125F;
-        float auraHalfSize = 0.165F + pulse;
+        float coreHalfSize = 0.12F;
+        float auraHalfSize = 0.18F + pulse;
 
         float red = ((state.colour >> 16) & 255) / 255.0F;
         float green = ((state.colour >> 8) & 255) / 255.0F;
         float blue = (state.colour & 255) / 255.0F;
 
+        poseStack.pushPose();
+
+        poseStack.mulPose(
+                Axis.YP.rotationDegrees(state.yRotation)
+        );
+
+        poseStack.mulPose(
+                Axis.XP.rotationDegrees(-state.xRotation)
+        );
+
         collector.submitCustomGeometry(
                 poseStack,
-                RENDER_TYPE,
+                CORE_RENDER_TYPE,
+                (pose, consumer) -> emitCube(
+                        pose,
+                        consumer,
+                        coreHalfSize,
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        1.0F
+                )
+        );
+
+        collector.submitCustomGeometry(
+                poseStack,
+                AURA_RENDER_TYPE,
                 (pose, consumer) -> {
                     emitCube(
                             pose,
@@ -76,7 +120,7 @@ public class KiProjectileRenderer
                             red,
                             green,
                             blue,
-                            0.35F
+                            0.22F
                     );
 
                     emitCube(
@@ -86,7 +130,7 @@ public class KiProjectileRenderer
                             red,
                             green,
                             blue,
-                            0.14F
+                            0.08F
                     );
 
                     emitCube(
@@ -96,10 +140,12 @@ public class KiProjectileRenderer
                             red,
                             green,
                             blue,
-                            0.06F
+                            0.03F
                     );
                 }
         );
+
+        poseStack.popPose();
 
         super.submit(state, poseStack, collector, camera);
     }
