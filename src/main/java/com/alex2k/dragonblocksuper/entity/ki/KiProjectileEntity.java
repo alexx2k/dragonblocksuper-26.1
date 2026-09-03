@@ -1,0 +1,192 @@
+package com.alex2k.dragonblocksuper.entity.ki;
+
+import com.alex2k.dragonblocksuper.entity.ModEntities;
+import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import com.alex2k.dragonblocksuper.item.ModItems;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.world.entity.projectile.ItemSupplier;
+import net.minecraft.world.item.ItemStack;
+
+public class KiProjectileEntity
+        extends AbstractHurtingProjectile
+        implements ItemSupplier {
+
+    @Override
+    public ItemStack getItem() {
+        return new ItemStack(ModItems.KI_PROJECTILE_DISPLAY.get());
+    }
+
+    private static final float DEFAULT_DAMAGE = 1.0F;
+    private static final int DEFAULT_LIFETIME = 60;
+    private static final int DEFAULT_COLOUR = 0xFFFFFF;
+
+    private static final EntityDataAccessor<Integer> DATA_COLOUR =
+            SynchedEntityData.defineId(
+                    KiProjectileEntity.class,
+                    EntityDataSerializers.INT
+            );
+
+    private float damage = DEFAULT_DAMAGE;
+    private int lifetime = DEFAULT_LIFETIME;
+
+    public KiProjectileEntity(
+            EntityType<? extends KiProjectileEntity> entityType,
+            Level level
+    ) {
+        super(entityType, level);
+        this.accelerationPower = 0;
+    }
+
+    public KiProjectileEntity(
+            Level level,
+            LivingEntity owner,
+            Vec3 direction,
+            KiProjectileTechnique technique
+    ) {
+        super(ModEntities.KI_PROJECTILE.get(), owner, direction, level);
+
+        this.accelerationPower = 0;
+        this.damage = technique.damage();
+        this.lifetime = technique.lifetime();
+        this.entityData.set(DATA_COLOUR, technique.colour());
+
+        this.setDeltaMovement(
+                direction.normalize().scale(technique.speed())
+        );
+    }
+
+    private void spawnAuraParticles() {
+        DustParticleOptions auraParticle =
+                new DustParticleOptions(getColour(), 0.8F);
+
+        double centreY = getY() + getBbHeight() / 2.0;
+        double spread = 0.12;
+
+        for (int i = 0; i < 2; i++) {
+            double offsetX = random.nextGaussian() * spread;
+            double offsetY = random.nextGaussian() * spread;
+            double offsetZ = random.nextGaussian() * spread;
+
+            level().addParticle(
+                    auraParticle,
+                    getX() + offsetX,
+                    centreY + offsetY,
+                    getZ() + offsetZ,
+                    0,
+                    0,
+                    0
+            );
+        }
+    }
+
+    @Override
+    protected void defineSynchedData(
+            SynchedEntityData.Builder builder
+    ) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_COLOUR, DEFAULT_COLOUR);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (level().isClientSide()) {
+            spawnAuraParticles();
+        }
+
+        if (!level().isClientSide() && tickCount >= lifetime) {
+            discard();
+        }
+    }
+
+    @Override
+    protected void onHitEntity(EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
+
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+
+        Entity target = hitResult.getEntity();
+        Entity owner = getOwner();
+
+        target.hurtServer(
+                serverLevel,
+                damageSources().indirectMagic(this, owner),
+                damage
+        );
+
+        discard();
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
+
+        if (!level().isClientSide()) {
+            discard();
+        }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+
+        output.putFloat("damage", damage);
+        output.putInt("lifetime", lifetime);
+        output.putInt("colour", getColour());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+
+        damage = input.getFloatOr("damage", DEFAULT_DAMAGE);
+        lifetime = input.getIntOr("lifetime", DEFAULT_LIFETIME);
+
+        entityData.set(
+                DATA_COLOUR,
+                input.getIntOr("colour", DEFAULT_COLOUR)
+        );
+    }
+
+    public int getColour() {
+        return entityData.get(DATA_COLOUR);
+    }
+
+    @Override
+    protected boolean shouldBurn() {
+        return false;
+    }
+
+    @Override
+    protected ParticleOptions getTrailParticle() {
+        return null;
+    }
+
+    @Override
+    protected float getInertia() {
+        return 1.0F;
+    }
+
+    @Override
+    protected float getLiquidInertia() {
+        return 1.0F;
+    }
+}

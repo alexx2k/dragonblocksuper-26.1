@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper;
 
+import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.item.ModCreativeTabs;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
@@ -19,6 +20,7 @@ public class DragonBlockSuper {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
+        ModEntities.ENTITY_TYPES.register(modEventBus);
 
         modEventBus.addListener(ModCreativeTabs::addCreativeTabItems);
     }

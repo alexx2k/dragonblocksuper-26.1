@@ -25,6 +25,12 @@ public class ModKeyMappings {
             DRAGON_BLOCK_BEYOND
     );
 
+    public static final KeyMapping USE_TECHNIQUE_1 = new KeyMapping(
+            "key.dragonblocksuper.use_technique_1",
+            GLFW.GLFW_KEY_R,
+            DRAGON_BLOCK_BEYOND
+    );
+
     @EventBusSubscriber(
             modid = DragonBlockSuper.MODID,
             value = Dist.CLIENT
@@ -35,6 +41,7 @@ public class ModKeyMappings {
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.registerCategory(DRAGON_BLOCK_BEYOND);
             event.register(CHARGE_KI);
+            event.register(USE_TECHNIQUE_1);
         }
     }
 }

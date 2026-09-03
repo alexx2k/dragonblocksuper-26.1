@@ -6,6 +6,7 @@ public class PlayerState {
 
     public PlayerState() {
         this.charging = false;
+        this.nextTechniqueUseTick = 0;
     }
 
     public boolean isCharging() {
@@ -14,6 +15,19 @@ public class PlayerState {
 
     public void setCharging(boolean charging) {
         this.charging = charging;
+    }
+
+    private long nextTechniqueUseTick;
+
+    public boolean canUseTechnique(long currentTick) {
+        return currentTick >= nextTechniqueUseTick;
+    }
+
+    public void startTechniqueCooldown(
+            long currentTick,
+            int cooldownTicks
+    ) {
+        nextTechniqueUseTick = currentTick + cooldownTicks;
     }
 
 
