@@ -1,14 +1,16 @@
 {
 	"format_version": "1.21.11",
 	"credit": "Made with Blockbench",
+	"ambientocclusion": false,
 	"textures": {
 		"0": "dragonblocksuper:projectile/ki_projectile",
 		"particle": "dragonblocksuper:projectile/ki_projectile"
 	},
 	"elements": [
 		{
+			"shade": false,
 			"from": [6, 6, 6],
-			"to": [10, 10, 10]
+			"to": [10, 10, 10],
 			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 7]},
 			"faces": {
 				"north": {"uv": [0.25, 0.25, 0.75, 0.75], "texture": "#0"},
