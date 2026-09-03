@@ -34,6 +34,13 @@ public final class KiProjectileImpactHandler {
         }
     }
 
+    public static void handleExpiry(
+            KiProjectileEntity projectile,
+            ServerLevel level
+    ) {
+        dissipate(projectile, level);
+    }
+
     private static void applyKnockback(
             KiProjectileEntity projectile,
             Entity target
@@ -45,6 +52,7 @@ public final class KiProjectileImpactHandler {
         }
 
         Vec3 movement = projectile.getDeltaMovement();
+
         Vec3 horizontalDirection = new Vec3(
                 movement.x,
                 0,

@@ -92,13 +92,22 @@ public class KiProjectileEntity
     public void tick() {
         super.tick();
 
+        // A collision during super.tick() may already have removed it.
+        // This prevents the dispersal effect from playing twice.
+        if (isRemoved()) {
+            return;
+        }
+
         if (level().isClientSide()) {
             spawnAuraParticles();
         }
 
-        if (!level().isClientSide()
+        if (level() instanceof ServerLevel serverLevel
                 && tickCount >= lifetime) {
-            discard();
+            KiProjectileImpactHandler.handleExpiry(
+                    this,
+                    serverLevel
+            );
         }
     }
 
@@ -191,6 +200,7 @@ public class KiProjectileEntity
         output.putInt("lifetime", lifetime);
         output.putInt("colour", getColour());
         output.putFloat("knockback", knockback);
+
         output.putString(
                 "impact_type",
                 impactType.name()
