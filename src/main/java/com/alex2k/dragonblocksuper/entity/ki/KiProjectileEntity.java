@@ -17,19 +17,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import com.alex2k.dragonblocksuper.item.ModItems;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.world.entity.projectile.ItemSupplier;
-import net.minecraft.world.item.ItemStack;
 
 public class KiProjectileEntity
-        extends AbstractHurtingProjectile
-        implements ItemSupplier {
-
-    @Override
-    public ItemStack getItem() {
-        return new ItemStack(ModItems.KI_PROJECTILE_DISPLAY.get());
-    }
+        extends AbstractHurtingProjectile {
 
     private static final float DEFAULT_DAMAGE = 1.0F;
     private static final int DEFAULT_LIFETIME = 60;
