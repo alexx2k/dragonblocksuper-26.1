@@ -1,7 +1,10 @@
 package com.alex2k.dragonblocksuper.player.resource;
 
+import com.alex2k.dragonblocksuper.network.KiSync;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
+import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerResourceManager {
 
@@ -21,16 +24,20 @@ public class PlayerResourceManager {
         setKi(data, currentKi + value);
     }
 
-    public static boolean consumeKi(PlayerData data, int amount) {
+    public static boolean consumeKi(ServerPlayer player, int amount) {
 
+        PlayerData data = PlayerDataHelper.get(player);
         int currentKi = data.getResources().getCurrentKi();
 
-        if (currentKi >= amount) {
-            setKi(data, currentKi - amount);
-            return true;
+        if (currentKi < amount) {
+            return false;
+
         }
 
-        return false;
+        setKi(data, currentKi - amount);
+        KiSync.sync(player);
+
+        return true;
     }
 
 }

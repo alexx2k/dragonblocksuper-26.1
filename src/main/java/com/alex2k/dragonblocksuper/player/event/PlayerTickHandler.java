@@ -1,10 +1,12 @@
 package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.network.KiSync;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -40,7 +42,13 @@ public class PlayerTickHandler {
             regen = PlayerStatCalculator.getKiRegen(data.getAttributes());
         }
 
-        PlayerResourceManager.addKi(data, regen);
+        if (currentKi < maxKi) {
+            PlayerResourceManager.addKi(data, regen);
+
+            if (player instanceof ServerPlayer serverPlayer) {
+                KiSync.sync(serverPlayer);
+            }
+        }
     }
 
 }

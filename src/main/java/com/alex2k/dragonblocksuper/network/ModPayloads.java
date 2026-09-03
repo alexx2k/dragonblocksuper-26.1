@@ -25,5 +25,10 @@ public class ModPayloads {
                 UseTechniquePayload.STREAM_CODEC,
                 UseTechniquePayloadHandler::handle
         );
+
+        registrar.playToClient(
+                KiSyncPayload.TYPE,
+                KiSyncPayload.STREAM_CODEC
+        );
     }
 }

@@ -1,10 +1,12 @@
 package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.network.KiSync;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -14,6 +16,7 @@ public class PlayerEvents {
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+
         int level = PlayerDataHelper.get(event.getEntity()).getLevel();
         String race = PlayerDataHelper.get(event.getEntity()).getRace().name();
         Attributes attributes = PlayerDataHelper.get(event.getEntity()).getAttributes();
@@ -32,6 +35,10 @@ public class PlayerEvents {
                 attributes.getWillpower()
         );
         */
+
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            KiSync.sync(serverPlayer);
+        }
     }
 
     @SubscribeEvent
@@ -43,6 +50,10 @@ public class PlayerEvents {
         if (event.isWasDeath()) {
             int maxKi = PlayerStatCalculator.getMaxKi(newData.getAttributes());
             newData.getResources().setCurrentKi(maxKi);
+        }
+
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            KiSync.sync(serverPlayer);
         }
     }
 }

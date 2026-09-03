@@ -29,12 +29,7 @@ public class KiTechniqueService {
             return;
         }
 
-        PlayerData data = PlayerDataHelper.get(player);
-
-        if (!PlayerResourceManager.consumeKi(
-                data,
-                projectileTechnique.kiCost()
-        )) {
+        if (!PlayerResourceManager.consumeKi(player, technique.kiCost())) {
             return;
         }
 
