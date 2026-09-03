@@ -19,5 +19,11 @@ public class ModPayloads {
                 ChargingPayload.STREAM_CODEC,
                 ChargingPayloadHandler::handle
         );
+
+        registrar.playToServer(
+                UseTechniquePayload.TYPE,
+                UseTechniquePayload.STREAM_CODEC,
+                UseTechniquePayloadHandler::handle
+        );
     }
 }
