@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.menu;
 
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageContainer;
+import com.alex2k.dragonblocksuper.menu.slot.CapsuleStorageSlot;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,14 +22,24 @@ public class CapsuleStorageMenu extends AbstractContainerMenu {
     private final CapsuleStorageContainer capsuleContainer;
 
 
-    protected void add3x3GridSlots(Container container, int left, int top) {
-        for(int y = 0; y < 3; ++y) {
-            for(int x = 0; x < 3; ++x) {
+    private void addCapsuleSlots(CapsuleStorageContainer container) {
+        int left = 62;
+        int top = 17;
+
+        for (int y = 0; y < 3; y++) {
+            for (int x = 0; x < 3; x++) {
                 int slot = x + y * 3;
-                this.addSlot(new Slot(container, slot, left + x * 18, top + y * 18));
+
+                this.addSlot(
+                        new CapsuleStorageSlot(
+                                container,
+                                slot,
+                                left + x * 18,
+                                top + y * 18
+                        )
+                );
             }
         }
-
     }
 
     public CapsuleStorageMenu(
@@ -56,7 +67,7 @@ public class CapsuleStorageMenu extends AbstractContainerMenu {
         capsuleContainer.startOpen(playerInventory.player);
 
         // Exact same layout as vanilla dispenser.
-        this.add3x3GridSlots(capsuleContainer, 62, 17);
+        addCapsuleSlots(capsuleContainer);
         this.addStandardInventorySlots(playerInventory, 8, 84);
     }
 
