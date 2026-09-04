@@ -1,6 +1,6 @@
 package com.alex2k.dragonblocksuper.player.resource;
 
-import com.alex2k.dragonblocksuper.network.KiSync;
+import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
@@ -35,7 +35,7 @@ public class PlayerResourceManager {
         }
 
         setKi(data, currentKi - amount);
-        KiSync.sync(player);
+        PlayerDataSync.sync(player);
 
         return true;
     }

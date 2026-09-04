@@ -4,7 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.hud.KiHudLayer;
 import com.alex2k.dragonblocksuper.client.screen.CapsuleStorageScreen;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
-import com.alex2k.dragonblocksuper.network.KiSyncPayload;
+import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,8 +32,8 @@ public class ClientModEvents {
             RegisterClientPayloadHandlersEvent event
     ) {
         event.register(
-                KiSyncPayload.TYPE,
-                ClientPayloadHandler::handleKiSync
+                PlayerDataSyncPayload.TYPE,
+                ClientPayloadHandler::handlePlayerDataSync
         );
     }
 

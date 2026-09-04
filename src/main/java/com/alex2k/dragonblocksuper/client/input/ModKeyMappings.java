@@ -31,6 +31,12 @@ public class ModKeyMappings {
             DRAGON_BLOCK_BEYOND
     );
 
+    public static final KeyMapping OPEN_CHARACTER_SCREEN = new KeyMapping(
+            "key.dragonblocksuper.open_character_screen",
+            GLFW.GLFW_KEY_V,
+            DRAGON_BLOCK_BEYOND
+    );
+
     @EventBusSubscriber(
             modid = DragonBlockSuper.MODID,
             value = Dist.CLIENT
@@ -42,6 +48,7 @@ public class ModKeyMappings {
             event.registerCategory(DRAGON_BLOCK_BEYOND);
             event.register(CHARGE_KI);
             event.register(USE_TECHNIQUE_1);
+            event.register(OPEN_CHARACTER_SCREEN);
         }
     }
 }

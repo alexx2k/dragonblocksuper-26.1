@@ -1,7 +1,7 @@
 package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
-import com.alex2k.dragonblocksuper.network.KiSync;
+import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
@@ -46,7 +46,7 @@ public class PlayerTickHandler {
             PlayerResourceManager.addKi(data, regen);
 
             if (player instanceof ServerPlayer serverPlayer) {
-                KiSync.sync(serverPlayer);
+                PlayerDataSync.sync(serverPlayer);
             }
         }
     }

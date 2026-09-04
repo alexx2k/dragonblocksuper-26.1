@@ -1,8 +1,10 @@
 package com.alex2k.dragonblocksuper.client.input;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.screen.CharacterScreen;
 import com.alex2k.dragonblocksuper.network.ChargingPayload;
 import com.alex2k.dragonblocksuper.network.UseTechniquePayload;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -35,6 +37,15 @@ public class ClientInputHandler {
             while (ModKeyMappings.USE_TECHNIQUE_1.consumeClick()) {
                 ClientPacketDistributor.sendToServer(
                         new UseTechniquePayload(0)
+                );
+            }
+
+            while (ModKeyMappings.OPEN_CHARACTER_SCREEN.consumeClick()) {
+
+                Minecraft minecraft = Minecraft.getInstance();
+
+                minecraft.setScreen(
+                        new CharacterScreen()
                 );
             }
 

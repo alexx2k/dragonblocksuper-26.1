@@ -1,7 +1,7 @@
 package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
-import com.alex2k.dragonblocksuper.network.KiSync;
+import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
@@ -37,7 +37,7 @@ public class PlayerEvents {
         */
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-            KiSync.sync(serverPlayer);
+            PlayerDataSync.sync(serverPlayer);
         }
     }
 
@@ -53,7 +53,7 @@ public class PlayerEvents {
         }
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-            KiSync.sync(serverPlayer);
+            PlayerDataSync.sync(serverPlayer);
         }
     }
 }

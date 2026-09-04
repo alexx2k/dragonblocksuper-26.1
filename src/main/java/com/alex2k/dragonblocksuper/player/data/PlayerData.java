@@ -11,6 +11,7 @@ public class PlayerData {
             instance.group(
                     Race.CODEC.fieldOf("race").forGetter(PlayerData::getRace),
                     Attributes.CODEC.fieldOf("attributes").forGetter(PlayerData::getAttributes),
+                    AttributeProgress.CODEC.fieldOf("attribute_progress").forGetter(PlayerData::getAttributeProgress),
                     PlayerResources.CODEC.fieldOf("resources").forGetter(PlayerData::getResources)
             ).apply(instance, PlayerData::new)
     );
@@ -18,24 +19,34 @@ public class PlayerData {
     private Race race;
     private Attributes attributes;
     private PlayerResources resources;
+    private AttributeProgress attributeProgress;
 
     public PlayerData() {
         this.race = Race.HUMAN;
         this.attributes = new Attributes();
+        this.attributeProgress = new AttributeProgress();
+
         this.resources = new PlayerResources(
                 PlayerStatCalculator.getMaxKi(this.attributes)
         );
     }
 
-    public PlayerData(Race race, Attributes attributes, PlayerResources resources) {
+    public PlayerData(
+            Race race,
+            Attributes attributes,
+            AttributeProgress attributeProgress,
+            PlayerResources resources
+    ) {
         this.race = race;
         this.attributes = attributes;
+        this.attributeProgress = attributeProgress;
         this.resources = resources;
     }
 
     public void copyFrom(PlayerData other) {
         this.race = other.race;
         this.attributes.copyFrom(other.attributes);
+        this.attributeProgress.copyFrom(other.attributeProgress);
         this.resources.copyFrom(other.resources);
     }
 
@@ -66,4 +77,6 @@ public class PlayerData {
     public PlayerResources getResources() {
         return resources;
     }
+
+    public AttributeProgress getAttributeProgress() {return attributeProgress;}
 }

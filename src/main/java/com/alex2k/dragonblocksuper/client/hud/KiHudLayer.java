@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.client.hud;
 
+import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
@@ -19,8 +20,8 @@ public final class KiHudLayer {
             return;
         }
 
-        int currentKi = ClientKiData.getCurrentKi();
-        int maxKi = ClientKiData.getMaxKi();
+        int currentKi = ClientPlayerData.getCurrentKi();
+        int maxKi = ClientPlayerData.getMaxKi();
 
         if (maxKi <= 0) {
             return;

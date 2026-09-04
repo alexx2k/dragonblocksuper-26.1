@@ -27,8 +27,8 @@ public class ModPayloads {
         );
 
         registrar.playToClient(
-                KiSyncPayload.TYPE,
-                KiSyncPayload.STREAM_CODEC
+                PlayerDataSyncPayload.TYPE,
+                PlayerDataSyncPayload.STREAM_CODEC
         );
     }
 }
