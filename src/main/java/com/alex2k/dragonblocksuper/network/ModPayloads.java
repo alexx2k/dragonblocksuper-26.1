@@ -30,5 +30,11 @@ public class ModPayloads {
                 PlayerDataSyncPayload.TYPE,
                 PlayerDataSyncPayload.STREAM_CODEC
         );
+
+        registrar.playToServer(
+                RedeemAttributePayload.TYPE,
+                RedeemAttributePayload.STREAM_CODEC,
+                RedeemAttributePayloadHandler::handle
+        );
     }
 }

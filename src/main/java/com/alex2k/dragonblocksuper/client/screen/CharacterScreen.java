@@ -1,18 +1,28 @@
 package com.alex2k.dragonblocksuper.client.screen;
 
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
+import com.alex2k.dragonblocksuper.network.RedeemAttributePayload;
+import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.progression.AttributeXpCalculator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class CharacterScreen extends Screen {
 
     private float playerRotation = 0.0F;
+
+    private Button strengthButton;
+    private Button vitalityButton;
+    private Button spiritButton;
+    private Button agilityButton;
+    private Button controlButton;
+    private Button willpowerButton;
 
     public CharacterScreen() {
         super(Component.literal("Dragon Block Beyond"));
@@ -28,26 +38,100 @@ public class CharacterScreen extends Screen {
         int startY = 80;
         int rowSpacing = 24;
 
-        addDisabledPlusButton(buttonX, startY);
-        addDisabledPlusButton(buttonX, startY + rowSpacing);
-        addDisabledPlusButton(buttonX, startY + rowSpacing * 2);
-        addDisabledPlusButton(buttonX, startY + rowSpacing * 3);
-        addDisabledPlusButton(buttonX, startY + rowSpacing * 4);
-        addDisabledPlusButton(buttonX, startY + rowSpacing * 5);
+        strengthButton = addPlusButton(
+                buttonX,
+                startY,
+                AttributeType.STRENGTH
+        );
+
+        vitalityButton = addPlusButton(
+                buttonX,
+                startY + rowSpacing,
+                AttributeType.VITALITY
+        );
+
+        spiritButton = addPlusButton(
+                buttonX,
+                startY + rowSpacing * 2,
+                AttributeType.SPIRIT
+        );
+
+        agilityButton = addPlusButton(
+                buttonX,
+                startY + rowSpacing * 3,
+                AttributeType.AGILITY
+        );
+
+        controlButton = addPlusButton(
+                buttonX,
+                startY + rowSpacing * 4,
+                AttributeType.CONTROL
+        );
+
+        willpowerButton = addPlusButton(
+                buttonX,
+                startY + rowSpacing * 5,
+                AttributeType.WILLPOWER
+        );
     }
 
-    private void addDisabledPlusButton(int x, int y) {
+    private Button addPlusButton(
+            int x,
+            int y,
+            AttributeType type
+    ) {
         Button button = Button.builder(
                         Component.literal("+"),
-                        pressed -> {
-                        }
+                        pressed ->
+                                ClientPacketDistributor.sendToServer(
+                                        new RedeemAttributePayload(type)
+                                )
                 )
                 .bounds(x, y, 20, 20)
                 .build();
 
-        button.active = false;
-
         this.addRenderableWidget(button);
+
+        return button;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        strengthButton.active = canUpgrade(
+                ClientPlayerData.getStrength(),
+                ClientPlayerData.getStrengthXp()
+        );
+
+        vitalityButton.active = canUpgrade(
+                ClientPlayerData.getVitality(),
+                ClientPlayerData.getVitalityXp()
+        );
+
+        spiritButton.active = canUpgrade(
+                ClientPlayerData.getSpirit(),
+                ClientPlayerData.getSpiritXp()
+        );
+
+        agilityButton.active = canUpgrade(
+                ClientPlayerData.getAgility(),
+                ClientPlayerData.getAgilityXp()
+        );
+
+        controlButton.active = canUpgrade(
+                ClientPlayerData.getControl(),
+                ClientPlayerData.getControlXp()
+        );
+
+        willpowerButton.active = canUpgrade(
+                ClientPlayerData.getWillpower(),
+                ClientPlayerData.getWillpowerXp()
+        );
+    }
+
+    private boolean canUpgrade(int attributeValue, int xp) {
+        return xp >= AttributeXpCalculator.getRequiredXp(attributeValue);
     }
 
     @Override
