@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dragonblocksuper:entity/goku/base"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dragonblocksuper:entity/goku/details"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dragonblocksuper:entity/goku/super_saiyan"
+    }
+  ]
+}

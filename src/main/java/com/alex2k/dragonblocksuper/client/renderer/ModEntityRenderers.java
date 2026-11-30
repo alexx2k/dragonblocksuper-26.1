@@ -6,6 +6,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 
 @EventBusSubscriber(
         modid = DragonBlockSuper.MODID,
@@ -14,9 +15,15 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class ModEntityRenderers {
 
     @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterStandalone event) {
+        GokuModelPart.registerAll(event);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(
             EntityRenderersEvent.RegisterRenderers event
     ) {
+        event.registerEntityRenderer(ModEntities.GOKU.get(), GokuRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.KI_PROJECTILE.get(),
                 KiProjectileRenderer::new

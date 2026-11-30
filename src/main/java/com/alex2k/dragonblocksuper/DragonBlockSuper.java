@@ -22,6 +22,7 @@ public class DragonBlockSuper {
         ModMenus.MENUS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
 
+        modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModCreativeTabs::addCreativeTabItems);
     }
 
