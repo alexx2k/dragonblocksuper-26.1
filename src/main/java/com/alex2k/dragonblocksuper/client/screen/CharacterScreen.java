@@ -4,9 +4,11 @@ import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.network.RedeemAttributePayload;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.progression.AttributeXpCalculator;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -67,6 +69,7 @@ public class CharacterScreen extends Screen {
                 startY + rowSpacing * 4,
                 AttributeType.CONTROL
         );
+        updateControlButton();
 
         willpowerButton = addPlusButton(
                 buttonX,
@@ -119,15 +122,22 @@ public class CharacterScreen extends Screen {
                 ClientPlayerData.getAgilityXp()
         );
 
-        controlButton.active = canUpgrade(
-                ClientPlayerData.getControl(),
-                ClientPlayerData.getControlXp()
-        );
+        updateControlButton();
 
         willpowerButton.active = canUpgrade(
                 ClientPlayerData.getWillpower(),
                 ClientPlayerData.getWillpowerXp()
         );
+    }
+
+    private void updateControlButton() {
+        int control = ClientPlayerData.getControl();
+        controlButton.active = canUpgrade(control, ClientPlayerData.getControlXp());
+        controlButton.setTooltip(Tooltip.create(Component.translatable(
+                "screen.dragonblocksuper.control_upgrade",
+                ClientPlayerData.getMaxKi(),
+                PlayerStatCalculator.getMaxKi(ClientPlayerData.getSpirit(), control + 1)
+        )));
     }
 
     private boolean canUpgrade(int attributeValue, int xp) {

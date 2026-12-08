@@ -4,5 +4,7 @@
 
   "key.dragonblocksuper.open_character_screen": "Open Character Screen",
 
+  "screen.dragonblocksuper.control_upgrade": "Max Ki: %s → %s",
+  "message.dragonblocksuper.control_upgrade_ready": "Control upgrade ready. Press %s to open the character screen.",
   "item.dragonblocksuper.capsule_storage_small": "Small Capsule Storage"
 }

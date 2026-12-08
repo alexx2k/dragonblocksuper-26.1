@@ -6,9 +6,11 @@ public class PlayerStatCalculator {
 
     public static int getMaxKi(Attributes attributes) {
 
-        int baseKi = 100;
-        // calculate and return max Ki
-        return baseKi + (attributes.getSpirit() * 10) + (attributes.getControl() * 5);
+        return getMaxKi(attributes.getSpirit(), attributes.getControl());
+    }
+
+    public static int getMaxKi(int spirit, int control) {
+        return 100 + (spirit * 10) + (control * 5);
 
     }
 

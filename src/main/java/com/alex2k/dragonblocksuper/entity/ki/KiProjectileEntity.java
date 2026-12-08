@@ -1,6 +1,8 @@
 package com.alex2k.dragonblocksuper.entity.ki;
 
 import com.alex2k.dragonblocksuper.entity.ModEntities;
+import com.alex2k.dragonblocksuper.player.progression.ControlTraining;
+import com.alex2k.dragonblocksuper.technique.ModKiTechniques;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiProjectileImpactHandler;
@@ -10,9 +12,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -42,6 +46,8 @@ public class KiProjectileEntity
     private int lifetime = DEFAULT_LIFETIME;
     private float knockback = DEFAULT_KNOCKBACK;
     private KiImpactType impactType = DEFAULT_IMPACT_TYPE;
+    private boolean basicKiBlast;
+    private boolean entityImpactHandled;
 
     public KiProjectileEntity(
             EntityType<? extends KiProjectileEntity> entityType,
@@ -69,6 +75,7 @@ public class KiProjectileEntity
         this.lifetime = technique.lifetime();
         this.knockback = technique.knockback();
         this.impactType = technique.impactType();
+        this.basicKiBlast = technique == ModKiTechniques.BASIC_KI_BLAST;
 
         this.entityData.set(
                 DATA_COLOUR,
@@ -149,16 +156,20 @@ public class KiProjectileEntity
     protected void onHitEntity(
             EntityHitResult hitResult
     ) {
-        super.onHitEntity(hitResult);
-
         if (!(level() instanceof ServerLevel serverLevel)) {
+            super.onHitEntity(hitResult);
             return;
         }
+        if (entityImpactHandled || isRemoved()) {
+            return;
+        }
+        entityImpactHandled = true;
+        super.onHitEntity(hitResult);
 
         Entity target = hitResult.getEntity();
         Entity owner = getOwner();
 
-        target.hurtServer(
+        boolean damaged = target.hurtServer(
                 serverLevel,
                 damageSources().indirectMagic(
                         this,
@@ -167,6 +178,9 @@ public class KiProjectileEntity
                 damage
         );
 
+        if (damaged && basicKiBlast && target instanceof Enemy && owner instanceof ServerPlayer player) {
+            ControlTraining.awardBlastHit(player);
+        }
         KiProjectileImpactHandler.handleEntityImpact(
                 this,
                 target,
@@ -197,6 +211,7 @@ public class KiProjectileEntity
         super.addAdditionalSaveData(output);
 
         output.putFloat("damage", damage);
+        output.putBoolean("basic_ki_blast", basicKiBlast);
         output.putInt("lifetime", lifetime);
         output.putInt("colour", getColour());
         output.putFloat("knockback", knockback);
@@ -213,6 +228,7 @@ public class KiProjectileEntity
     ) {
         super.readAdditionalSaveData(input);
 
+        basicKiBlast = input.getBooleanOr("basic_ki_blast", false);
         damage = input.getFloatOr(
                 "damage",
                 DEFAULT_DAMAGE
