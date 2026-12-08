@@ -27,6 +27,10 @@ public class PlayerTickHandler {
 
         var state = PlayerStateHelper.get(player);
         Transformations.tick(player, state);
+        if (!player.isAlive() || player.isSpectator()) {
+            state.setCharging(false);
+            return;
+        }
         var active = PlayerForms.active(player);
         var charge = state.transformationCharge();
         var auraForm = charge == null ? active.orElse(null) : charge.form();
@@ -40,24 +44,18 @@ public class PlayerTickHandler {
             }
         }
 
-        if (active.isPresent() || player.tickCount % 20 != 0) {
+        if (player.tickCount % 20 != 0) {
             return;
         }
 
         var data = PlayerDataHelper.get(player);
 
-        // Ki regen and charging
-        int regen;
-        int maxKi = PlayerStatCalculator.getMaxKi(data.getAttributes());
-        int currentKi = data.getResources().getCurrentKi();
+        var attributes = data.getAttributes();
 
-        if (state.isCharging() && currentKi < maxKi) {
-            regen = PlayerStatCalculator.getChargingKiRegen(data.getAttributes());
-        } else {
-            regen = PlayerStatCalculator.getKiRegen(data.getAttributes());
-        }
-
-        if (currentKi < maxKi) {
+        if (active.isEmpty() && data.getResources().getCurrentKi() < PlayerStatCalculator.getMaxKi(attributes)) {
+            int regen = state.isCharging()
+                    ? PlayerStatCalculator.getChargingKiRegen(attributes)
+                    : PlayerStatCalculator.getKiRegen(attributes);
             PlayerResourceManager.addKi(data, regen);
 
             PlayerDataSync.sync(player);

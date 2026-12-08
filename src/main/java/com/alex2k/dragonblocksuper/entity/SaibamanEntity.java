@@ -21,7 +21,7 @@ public final class SaibamanEntity extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 16.0)
+                .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.30)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.FOLLOW_RANGE, 20.0);

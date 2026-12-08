@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.network;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.player.data.Race;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -14,14 +15,12 @@ public record PlayerDataSyncPayload(
         int agility,
         int control,
         int willpower,
-        int strengthXp,
-        int vitalityXp,
-        int spiritXp,
-        int agilityXp,
-        int controlXp,
-        int willpowerXp,
+        int trainingPoints,
+        Race race,
         int currentKi,
-        int maxKi
+        int maxKi,
+        int releasePercent,
+        int maxReleasePercent
 ) implements CustomPacketPayload {
 
     public static final Type<PlayerDataSyncPayload> TYPE =
@@ -31,6 +30,9 @@ public record PlayerDataSyncPayload(
                             "player_data_sync"
                     )
             );
+
+    private static final StreamCodec<ByteBuf, Race> RACE_CODEC =
+            ByteBufCodecs.fromCodec(Race.CODEC);
 
     public static final StreamCodec<ByteBuf, PlayerDataSyncPayload> STREAM_CODEC =
             StreamCodec.of(
@@ -42,15 +44,13 @@ public record PlayerDataSyncPayload(
                         ByteBufCodecs.VAR_INT.encode(buffer, payload.control());
                         ByteBufCodecs.VAR_INT.encode(buffer, payload.willpower());
 
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.strengthXp());
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.vitalityXp());
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.spiritXp());
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.agilityXp());
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.controlXp());
-                        ByteBufCodecs.VAR_INT.encode(buffer, payload.willpowerXp());
+                        ByteBufCodecs.VAR_INT.encode(buffer, payload.trainingPoints());
+                        RACE_CODEC.encode(buffer, payload.race());
 
                         ByteBufCodecs.VAR_INT.encode(buffer, payload.currentKi());
                         ByteBufCodecs.VAR_INT.encode(buffer, payload.maxKi());
+                        ByteBufCodecs.VAR_INT.encode(buffer, payload.releasePercent());
+                        ByteBufCodecs.VAR_INT.encode(buffer, payload.maxReleasePercent());
                     },
                     buffer -> new PlayerDataSyncPayload(
                             ByteBufCodecs.VAR_INT.decode(buffer),
@@ -61,12 +61,10 @@ public record PlayerDataSyncPayload(
                             ByteBufCodecs.VAR_INT.decode(buffer),
 
                             ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            RACE_CODEC.decode(buffer),
 
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer)
                     )

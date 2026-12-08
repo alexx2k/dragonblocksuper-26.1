@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +17,13 @@ import net.minecraft.world.entity.player.Player;
 public final class PlayerForms {
     private static final Map<Identifier, PlayerForm> FORMS = new LinkedHashMap<>();
     public static final Identifier BASE = id("base");
-    public static final PlayerForm SUPER_SAIYAN = register(saiyan("super_saiyan", 0xFFC449));
-    public static final PlayerForm SUPER_SAIYAN_2 = register(saiyan("super_saiyan_2", 0xFFD83D));
+    public static final int SUPER_SAIYAN_LEVEL = 18;
+    public static final int SUPER_SAIYAN_2_LEVEL = 36;
+    public static final int SUPER_SAIYAN_SECONDS_FOR_NEXT_FORM = 90;
+    public static final PlayerForm SUPER_SAIYAN = register(saiyan("super_saiyan", 0xFFC449,
+            65, 360, 0.10F, 0.025F, 0.008F, 1.40F));
+    public static final PlayerForm SUPER_SAIYAN_2 = register(saiyan("super_saiyan_2", 0xFFD83D,
+            90, 600, 0.16F, 0.045F, 0.016F, 1.75F));
 
     private PlayerForms() {}
 
@@ -94,13 +100,36 @@ public final class PlayerForms {
                 .ifPresent(seconds -> player.setData(ModAttachments.FORM_MASTERY, Map.of(SUPER_SAIYAN.id(), seconds)));
     }
 
-    static boolean isSaiyan(ServerPlayer player) {
+    public static void checkProgressionUnlocks(ServerPlayer player) {
+        if (!isSaiyan(player) || !player.hasData(ModAttachments.UNLOCKED_FORM_IDS)
+                || isUnlocked(player, SUPER_SAIYAN_2.id())) {
+            return;
+        }
+        int level = PlayerDataHelper.get(player).getLevel();
+        if (level >= SUPER_SAIYAN_LEVEL && unlock(player, SUPER_SAIYAN.id())) {
+            announceUnlock(player, SUPER_SAIYAN);
+        }
+        int masteredSeconds = player.getExistingData(ModAttachments.FORM_MASTERY).orElse(Map.of())
+                .getOrDefault(SUPER_SAIYAN.id(), 0);
+        if (level >= SUPER_SAIYAN_2_LEVEL && masteredSeconds >= SUPER_SAIYAN_SECONDS_FOR_NEXT_FORM
+                && unlock(player, SUPER_SAIYAN_2.id())) {
+            announceUnlock(player, SUPER_SAIYAN_2);
+        }
+    }
+
+    private static void announceUnlock(ServerPlayer player, PlayerForm form) {
+        player.sendSystemMessage(Component.translatable("message.dragonblocksuper.form.unlocked",
+                Component.translatable(form.translationKey())));
+    }
+
+    private static boolean isSaiyan(ServerPlayer player) {
         return PlayerDataHelper.get(player).getRace() == Race.SAIYAN;
     }
 
-    private static PlayerForm saiyan(String path, int color) {
-        return new PlayerForm(id(path), "screen.dragonblocksuper.forms." + path, 80, 600,
-                0.10F, 0.03F, 0.01F, 1.25F, color,
+    private static PlayerForm saiyan(String path, int color, int chargeTicks, int masterySeconds,
+                                    float activation, float drain, float masteredDrain, float multiplier) {
+        return new PlayerForm(id(path), "screen.dragonblocksuper.forms." + path, chargeTicks, masterySeconds,
+                activation, drain, masteredDrain, multiplier, color,
                 id("models/entity/player/" + path + ".mesh"), color, PlayerForms::isSaiyan);
     }
 

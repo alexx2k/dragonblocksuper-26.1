@@ -1,11 +1,17 @@
 package com.alex2k.dragonblocksuper.client.screen;
 
+import com.alex2k.dragonblocksuper.client.FormRadialScreen;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
+import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
 import com.alex2k.dragonblocksuper.network.RedeemAttributePayload;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
+import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
-import com.alex2k.dragonblocksuper.player.progression.AttributeXpCalculator;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
-import net.minecraft.client.Minecraft;
+import com.alex2k.dragonblocksuper.technique.ModKiTechniques;
+import java.util.EnumMap;
+import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -16,402 +22,210 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class CharacterScreen extends Screen {
+    private static final String KEY = "screen.dragonblocksuper.profile.";
+    private static final int PANEL_WIDTH = 306;
+    private static final int PANEL_HEIGHT = 184;
+    private static final int SIDEBAR_WIDTH = 106;
+    private static final int ROW_HEIGHT = 19;
+    private static final int TEXT = 0xFFF4F6FA;
+    private static final int MUTED = 0xFFACBDD2;
+    private static final int GOLD = 0xFFFFC46B;
 
-    private float playerRotation = 0.0F;
+    private enum Tab { STATS, ABILITIES }
 
-    private Button strengthButton;
-    private Button vitalityButton;
-    private Button spiritButton;
-    private Button agilityButton;
-    private Button controlButton;
-    private Button willpowerButton;
+    private final EnumMap<AttributeType, Button> upgradeButtons = new EnumMap<>(AttributeType.class);
+    private Tab tab = Tab.STATS;
+    private Button formsButton;
+    private int left;
+    private int top;
+    private float playerRotation;
 
     public CharacterScreen() {
-        super(Component.literal("Dragon Block Beyond"));
+        super(Component.translatable(KEY + "title"));
     }
 
     @Override
     protected void init() {
-        super.init();
+        left = (width - PANEL_WIDTH) / 2;
+        top = (height - PANEL_HEIGHT) / 2;
+        upgradeButtons.clear();
+        formsButton = null;
 
-        int centerX = this.width / 2;
-
-        int buttonX = centerX + 125;
-        int startY = 80;
-        int rowSpacing = 24;
-
-        strengthButton = addPlusButton(
-                buttonX,
-                startY,
-                AttributeType.STRENGTH
-        );
-
-        vitalityButton = addPlusButton(
-                buttonX,
-                startY + rowSpacing,
-                AttributeType.VITALITY
-        );
-
-        spiritButton = addPlusButton(
-                buttonX,
-                startY + rowSpacing * 2,
-                AttributeType.SPIRIT
-        );
-
-        agilityButton = addPlusButton(
-                buttonX,
-                startY + rowSpacing * 3,
-                AttributeType.AGILITY
-        );
-
-        controlButton = addPlusButton(
-                buttonX,
-                startY + rowSpacing * 4,
-                AttributeType.CONTROL
-        );
-        updateControlButton();
-
-        willpowerButton = addPlusButton(
-                buttonX,
-                startY + rowSpacing * 5,
-                AttributeType.WILLPOWER
-        );
+        int contentX = left + SIDEBAR_WIDTH + 8;
+        addTab(Tab.STATS, contentX);
+        addTab(Tab.ABILITIES, contentX + 94);
+        if (tab == Tab.STATS) {
+            for (AttributeType attribute : AttributeType.values()) {
+                Button button = Button.builder(Component.literal("+"), pressed ->
+                                ClientPacketDistributor.sendToServer(new RedeemAttributePayload(attribute)))
+                        .bounds(left + PANEL_WIDTH - 27, statY(attribute), 18, 18)
+                        .createNarration(ignored -> Component.translatable(
+                                KEY + "upgrade", attributeName(attribute),
+                                AttributeProgressionService.upgradeCost(ClientPlayerData.getAttribute(attribute))))
+                        .build();
+                upgradeButtons.put(attribute, addRenderableWidget(button));
+            }
+        } else {
+            formsButton = addRenderableWidget(Button.builder(Component.translatable(KEY + "open_forms"),
+                            pressed -> minecraft.setScreen(new FormRadialScreen()))
+                    .bounds(contentX, top + 155, 130, 18)
+                    .build());
+        }
+        refreshButtons();
     }
 
-    private Button addPlusButton(
-            int x,
-            int y,
-            AttributeType type
-    ) {
-        Button button = Button.builder(
-                        Component.literal("+"),
-                        pressed ->
-                                ClientPacketDistributor.sendToServer(
-                                        new RedeemAttributePayload(type)
-                                )
-                )
-                .bounds(x, y, 20, 20)
-                .build();
-
-        this.addRenderableWidget(button);
-
-        return button;
+    private void addTab(Tab page, int x) {
+        Button button = addRenderableWidget(Button.builder(
+                        Component.translatable(KEY + page.name().toLowerCase(Locale.ROOT)), pressed -> {
+                            tab = page;
+                            rebuildWidgets();
+                        })
+                .bounds(x, top + 34, 88, 20)
+                .build());
+        button.active = page != tab;
     }
 
     @Override
     public void tick() {
-        super.tick();
-
-        strengthButton.active = canUpgrade(
-                ClientPlayerData.getStrength(),
-                ClientPlayerData.getStrengthXp()
-        );
-
-        vitalityButton.active = canUpgrade(
-                ClientPlayerData.getVitality(),
-                ClientPlayerData.getVitalityXp()
-        );
-
-        spiritButton.active = canUpgrade(
-                ClientPlayerData.getSpirit(),
-                ClientPlayerData.getSpiritXp()
-        );
-
-        agilityButton.active = canUpgrade(
-                ClientPlayerData.getAgility(),
-                ClientPlayerData.getAgilityXp()
-        );
-
-        updateControlButton();
-
-        willpowerButton.active = canUpgrade(
-                ClientPlayerData.getWillpower(),
-                ClientPlayerData.getWillpowerXp()
-        );
+        refreshButtons();
     }
 
-    private void updateControlButton() {
-        int control = ClientPlayerData.getControl();
-        controlButton.active = canUpgrade(control, ClientPlayerData.getControlXp());
-        controlButton.setTooltip(Tooltip.create(Component.translatable(
-                "screen.dragonblocksuper.control_upgrade",
-                ClientPlayerData.getMaxKi(),
-                PlayerStatCalculator.getMaxKi(ClientPlayerData.getSpirit(), control + 1)
-        )));
-    }
-
-    private boolean canUpgrade(int attributeValue, int xp) {
-        return xp >= AttributeXpCalculator.getRequiredXp(attributeValue);
+    private void refreshButtons() {
+        if (formsButton != null) {
+            formsButton.active = minecraft.player != null && !PlayerForms.unlocked(minecraft.player).isEmpty();
+        }
+        upgradeButtons.forEach((attribute, button) -> {
+            int value = ClientPlayerData.getAttribute(attribute);
+            long cost = AttributeProgressionService.upgradeCost(value);
+            button.active = value < AttributeProgressionService.MAX_TRAINING_RANK
+                    && ClientPlayerData.getTrainingPoints() >= cost;
+            var tooltip = (value >= AttributeProgressionService.MAX_TRAINING_RANK
+                    ? Component.translatable(KEY + "max_rank")
+                    : Component.translatable(KEY + "upgrade", attributeName(attribute), cost))
+                    .append("\n").append(Component.translatable(
+                            KEY + "effect." + attribute.name().toLowerCase(Locale.ROOT)));
+            if ((attribute == AttributeType.SPIRIT || attribute == AttributeType.CONTROL) && value < AttributeProgressionService.MAX_TRAINING_RANK) {
+                int spirit = ClientPlayerData.getSpirit() + (attribute == AttributeType.SPIRIT ? 1 : 0);
+                int control = ClientPlayerData.getControl() + (attribute == AttributeType.CONTROL ? 1 : 0);
+                tooltip.append("\n").append(Component.translatable("screen.dragonblocksuper.control_upgrade",
+                        ClientPlayerData.getMaxKi(), PlayerStatCalculator.getMaxKi(spirit, control)));
+            }
+            button.setTooltip(Tooltip.create(tooltip));
+        });
     }
 
     @Override
-    public void extractRenderState(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick
-    ) {
-        super.extractRenderState(
-                graphics,
-                mouseX,
-                mouseY,
-                partialTick
-        );
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, width, height, 0xA90A0D15);
+        graphics.fill(left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFF49627C);
+        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF111B29);
+        graphics.fill(left, top, left + PANEL_WIDTH, top + 28, 0xFF223650);
+        graphics.fill(left, top + 27, left + PANEL_WIDTH, top + 28, 0xFFFFAE52);
+        graphics.fill(left, top + 28, left + SIDEBAR_WIDTH, top + PANEL_HEIGHT, 0xFF18273A);
 
-        int centerX = this.width / 2;
-
-        drawPlayerModel(
-                graphics,
-                centerX,
-                partialTick
-        );
-
-        graphics.centeredText(
-                this.font,
-                Component.literal("Dragon Block Beyond"),
-                centerX,
-                30,
-                0xFFFFFFFF
-        );
-
-        graphics.centeredText(
-                this.font,
-                Component.literal(
-                        "Level: " + ClientPlayerData.getLevel()
-                ),
-                centerX + 70,
-                50,
-                0xFFFFFFFF
-        );
-
-        int labelX = centerX + 10;
-        int attributeWidth = 110;
-
-        int startY = 86;
-        int rowSpacing = 24;
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY,
-                attributeWidth,
-                "Strength",
-                ClientPlayerData.getStrength(),
-                ClientPlayerData.getStrengthXp()
-        );
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY + rowSpacing,
-                attributeWidth,
-                "Vitality",
-                ClientPlayerData.getVitality(),
-                ClientPlayerData.getVitalityXp()
-        );
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY + rowSpacing * 2,
-                attributeWidth,
-                "Spirit",
-                ClientPlayerData.getSpirit(),
-                ClientPlayerData.getSpiritXp()
-        );
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY + rowSpacing * 3,
-                attributeWidth,
-                "Agility",
-                ClientPlayerData.getAgility(),
-                ClientPlayerData.getAgilityXp()
-        );
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY + rowSpacing * 4,
-                attributeWidth,
-                "Control",
-                ClientPlayerData.getControl(),
-                ClientPlayerData.getControlXp()
-        );
-
-        renderAttributeRow(
-                graphics,
-                mouseX,
-                mouseY,
-                labelX,
-                startY + rowSpacing * 5,
-                attributeWidth,
-                "Willpower",
-                ClientPlayerData.getWillpower(),
-                ClientPlayerData.getWillpowerXp()
-        );
-
-        graphics.centeredText(
-                this.font,
-                Component.literal(
-                        "Ki: "
-                                + ClientPlayerData.getCurrentKi()
-                                + " / "
-                                + ClientPlayerData.getMaxKi()
-                ),
-                centerX + 70,
-                startY + rowSpacing * 6 + 10,
-                0xFFFFFFFF
-        );
+        graphics.text(font, title, left + 9, top + 10, TEXT);
+        drawRight(graphics, Component.translatable(KEY + "balance", ClientPlayerData.getTrainingPoints()),
+                left + PANEL_WIDTH - 9, top + 10, GOLD);
+        drawSidebar(graphics, partialTick);
+        if (tab == Tab.STATS) {
+            drawStats(graphics);
+        } else {
+            drawAbilities(graphics);
+        }
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawPlayerModel(
-            GuiGraphicsExtractor graphics,
-            int centerX,
-            float partialTick
-    ) {
-        Minecraft minecraft = Minecraft.getInstance();
-
-        if (minecraft.player == null) {
+    private void drawSidebar(GuiGraphicsExtractor graphics, float partialTick) {
+        var player = minecraft.player;
+        if (player == null) {
             return;
         }
 
-        var renderState = minecraft.getEntityRenderDispatcher()
-                .extractEntity(
-                        minecraft.player,
-                        partialTick
-                );
-
+        int center = left + SIDEBAR_WIDTH / 2;
+        graphics.fill(left + 8, top + 34, left + SIDEBAR_WIDTH - 8, top + 127, 0xFF0E1725);
+        var renderState = minecraft.getEntityRenderDispatcher().extractEntity(player, partialTick);
         playerRotation += partialTick * 0.5F;
+        Quaternionf rotation = new Quaternionf().rotationXYZ(
+                (float) Math.PI, (float) Math.toRadians(playerRotation), 0.0F);
+        graphics.entity(renderState, 35.0F, new Vector3f(0.0F, 0.95F, 0.0F), rotation, null,
+                left + 8, top + 34, left + SIDEBAR_WIDTH - 8, top + 127);
 
-        Quaternionf rotation = new Quaternionf()
-                .rotationXYZ(
-                        (float) Math.toRadians(180.0F),
-                        (float) Math.toRadians(playerRotation),
-                        0.0F
-                );
-
-        graphics.entity(
-                renderState,
-                60.0F,
-                new Vector3f(0.0F, 1F, 0.0F),
-                rotation,
-                null,
-                centerX - 160,
-                55,
-                centerX - 30,
-                225
-        );
+        drawSidebarText(graphics, player.getName(), center, top + 132, TEXT);
+        var race = Component.translatable("screen.dragonblocksuper.creator.race."
+                + ClientPlayerData.getRace().name().toLowerCase(Locale.ROOT));
+        drawSidebarText(graphics, Component.translatable(KEY + "identity", race, ClientPlayerData.getLevel()),
+                center, top + 145, MUTED);
+        var form = PlayerForms.active(player).map(active -> Component.translatable(active.translationKey()))
+                .orElseGet(() -> Component.translatable(KEY + "base"));
+        drawSidebarText(graphics, form, center, top + 157, MUTED);
+        drawSidebarText(graphics, Component.translatable(KEY + "ki", ClientPlayerData.getCurrentKi(),
+                ClientPlayerData.getMaxKi()), center, top + 169, GOLD);
     }
 
-    private void renderAttributeRow(
-            GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            int x,
-            int y,
-            int width,
-            String name,
-            int value,
-            int xp
-    ) {
-        int requiredXp = AttributeXpCalculator.getRequiredXp(value);
+    private void drawSidebarText(GuiGraphicsExtractor graphics, Component text, int center, int y, int color) {
+        graphics.centeredText(font, font.plainSubstrByWidth(text.getString(), SIDEBAR_WIDTH - 10), center, y, color);
+    }
 
-        boolean hovered =
-                mouseX >= x &&
-                        mouseX < x + width &&
-                        mouseY >= y - 4 &&
-                        mouseY < y + 16;
-
-        if (!hovered) {
-            graphics.text(
-                    this.font,
-                    Component.literal(name + ": " + value),
-                    x,
-                    y,
-                    0xFFFFFFFF
-            );
-
-            return;
+    private void drawStats(GuiGraphicsExtractor graphics) {
+        int balance = ClientPlayerData.getTrainingPoints();
+        int contentX = left + SIDEBAR_WIDTH + 8;
+        for (AttributeType attribute : AttributeType.values()) {
+            int y = statY(attribute);
+            int value = ClientPlayerData.getAttribute(attribute);
+            long cost = AttributeProgressionService.upgradeCost(value);
+            graphics.fill(contentX, y, left + PANEL_WIDTH - 30, y + 18, 0xFF1C2C41);
+            graphics.text(font, attributeName(attribute), contentX + 4, y + 5, TEXT);
+            drawRight(graphics, Component.literal(Integer.toString(value)), contentX + 90, y + 5, TEXT);
+            boolean capped = value >= AttributeProgressionService.MAX_TRAINING_RANK;
+            drawRight(graphics, capped ? Component.translatable(KEY + "max_rank") : Component.translatable(KEY + "cost", cost),
+                    left + PANEL_WIDTH - 34, y + 5, !capped && balance >= cost ? GOLD : MUTED);
         }
-
-        renderXpBar(
-                graphics,
-                x,
-                y - 2,
-                width,
-                13,
-                xp,
-                requiredXp
-        );
     }
 
-    private void renderXpBar(
-            GuiGraphicsExtractor graphics,
-            int x,
-            int y,
-            int width,
-            int height,
-            int xp,
-            int requiredXp
-    ) {
-        int background = 0xFF202020;
-        int fill = 0xFF4C9BE8;
-        int border = 0xFF000000;
+    private void drawAbilities(GuiGraphicsExtractor graphics) {
+        var blast = ModKiTechniques.BASIC_KI_BLAST;
+        drawAbility(graphics, 62, "blast", Component.translatable(KEY + "blast_details",
+                ModKeyMappings.USE_TECHNIQUE_1.getTranslatedKeyMessage(), blast.kiCost()));
+        drawAbility(graphics, 92, "charge", Component.translatable(KEY + "charge_details",
+                ModKeyMappings.CHARGE_KI.getTranslatedKeyMessage(), ModKeyMappings.RAISE_RELEASE.getTranslatedKeyMessage(),
+                ModKeyMappings.LOWER_RELEASE.getTranslatedKeyMessage()));
+        if (minecraft.player != null) {
+            int count = PlayerForms.unlocked(minecraft.player).size();
+            Component forms;
+            if (ClientPlayerData.getRace() == Race.SAIYAN
+                    && !PlayerForms.isUnlocked(minecraft.player, PlayerForms.SUPER_SAIYAN.id())) {
+                forms = Component.translatable(KEY + "unlock_super_saiyan", PlayerForms.SUPER_SAIYAN_LEVEL);
+            } else if (ClientPlayerData.getRace() == Race.SAIYAN
+                    && !PlayerForms.isUnlocked(minecraft.player, PlayerForms.SUPER_SAIYAN_2.id())) {
+                forms = Component.translatable(KEY + "unlock_super_saiyan_2", PlayerForms.SUPER_SAIYAN_2_LEVEL,
+                        PlayerForms.SUPER_SAIYAN_SECONDS_FOR_NEXT_FORM);
+            } else {
+                forms = count == 0 ? Component.translatable("screen.dragonblocksuper.forms.empty")
+                        : Component.translatable(KEY + "forms_details", count, ModKeyMappings.SUPER_SAIYAN.getTranslatedKeyMessage());
+            }
+            drawAbility(graphics, 122, "forms", forms);
+        }
+    }
 
-        graphics.fill(
-                x,
-                y,
-                x + width,
-                y + height,
-                border
-        );
+    private void drawAbility(GuiGraphicsExtractor graphics, int offset, String name, Component detail) {
+        int x = left + SIDEBAR_WIDTH + 8;
+        int y = top + offset;
+        graphics.fill(x, y, left + PANEL_WIDTH - 9, y + 27, 0xFF1C2C41);
+        graphics.text(font, Component.translatable(KEY + name), x + 5, y + 4, TEXT);
+        graphics.text(font, font.plainSubstrByWidth(detail.getString(), PANEL_WIDTH - SIDEBAR_WIDTH - 27),
+                x + 5, y + 15, MUTED);
+    }
 
-        graphics.fill(
-                x + 1,
-                y + 1,
-                x + width - 1,
-                y + height - 1,
-                background
-        );
+    private void drawRight(GuiGraphicsExtractor graphics, Component text, int right, int y, int color) {
+        graphics.text(font, text, right - font.width(text), y, color);
+    }
 
-        float progress = Math.min(
-                (float) xp / requiredXp,
-                1.0F
-        );
+    private int statY(AttributeType attribute) {
+        return top + 62 + attribute.ordinal() * ROW_HEIGHT;
+    }
 
-        int fillWidth = Math.round(
-                (width - 2) * progress
-        );
-
-        graphics.fill(
-                x + 1,
-                y + 1,
-                x + 1 + fillWidth,
-                y + height - 1,
-                fill
-        );
-
-        String text = xp + " / " + requiredXp;
-
-        graphics.centeredText(
-                this.font,
-                Component.literal(text),
-                x + width / 2,
-                y + 2,
-                0xFFFFFFFF
-        );
+    private static Component attributeName(AttributeType attribute) {
+        return Component.translatable(KEY + "attribute." + attribute.name().toLowerCase(Locale.ROOT));
     }
 
     @Override

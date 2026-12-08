@@ -57,13 +57,10 @@ public final class Transformations {
             return;
         }
         var selected = PlayerForms.selected(player).orElse(null);
-        var active = PlayerForms.active(player).orElse(null);
-        if (active != null && (selected == null || active.equals(selected))) {
-            revert(player);
-        } else if (selected != null) {
-            begin(player, selected);
-        } else {
+        if (selected == null) {
             show(player, "none_unlocked");
+        } else if (PlayerForms.active(player).filter(selected::equals).isEmpty()) {
+            begin(player, selected);
         }
     }
 
@@ -152,6 +149,9 @@ public final class Transformations {
             var levels = new HashMap<>(player.getExistingData(ModAttachments.FORM_MASTERY).orElse(Map.of()));
             levels.put(form.id(), mastery);
             player.setData(ModAttachments.FORM_MASTERY, Map.copyOf(levels));
+            if (form.equals(PlayerForms.SUPER_SAIYAN) && mastery == PlayerForms.SUPER_SAIYAN_SECONDS_FOR_NEXT_FORM) {
+                PlayerForms.checkProgressionUnlocks(player);
+            }
             if (state.transformationCharge() == null) {
                 if (mastery == form.masterySeconds()) {
                     show(player, "mastered", label(form));
@@ -215,7 +215,7 @@ public final class Transformations {
         return (cost == 0 && form.initialDrainFraction() == 0) || currentKi(player) > cost;
     }
 
-    private static void revert(ServerPlayer player) {
+    public static void descend(ServerPlayer player) {
         var state = PlayerStateHelper.get(player);
         boolean wasCharging = state.transformationCharge() != null;
         state.setTransformationCharge(null);

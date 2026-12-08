@@ -6,6 +6,7 @@ import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
 
 public final class KiHudLayer {
     private static final int SCREEN_MARGIN = 8;
@@ -30,10 +31,12 @@ public final class KiHudLayer {
         }
 
         String label = currentKi + " / " + maxKi;
+        Component release = Component.translatable("hud.dragonblocksuper.release",
+                ClientPlayerData.getReleasePercent(), ClientPlayerData.getMaxReleasePercent());
         int screenWidth = guiGraphics.guiWidth();
         int screenHeight = guiGraphics.guiHeight();
         int centerX = screenWidth / 2;
-        int minimumWidth = Math.max(64, minecraft.font.width(label) + 8);
+        int minimumWidth = Math.max(64, Math.max(minecraft.font.width(label), minecraft.font.width(release)) + 8);
         int preferredWidth = Math.min(MAX_BAR_WIDTH, Math.max(minimumWidth, screenWidth / 4));
         int sideWidth = centerX - HOTBAR_HALF_WIDTH_WITH_INDICATORS - 2 * SCREEN_MARGIN;
         boolean fitsBesideHotbar = sideWidth >= Math.min(minimumWidth, MAX_BAR_WIDTH);
@@ -47,13 +50,16 @@ public final class KiHudLayer {
         int statusHeight = Math.max(minecraft.gui.leftHeight, minecraft.gui.rightHeight);
         // On narrow screens, leave room for vanilla status rows and the action bar message.
         int bottomInset = fitsBesideHotbar ? 10 : Math.max(68, statusHeight + 9) + minecraft.font.lineHeight + 4;
-        int y = Math.max(SCREEN_MARGIN, screenHeight - bottomInset - BAR_HEIGHT);
+        int y = Math.max(SCREEN_MARGIN + minecraft.font.lineHeight + 2, screenHeight - bottomInset - BAR_HEIGHT);
 
         int auraColor = minecraft.player.getExistingData(ModAttachments.CHARACTER_APPEARANCE)
                 .orElse(CharacterAppearance.DEFAULT).auraColor();
         float fraction = Math.clamp((float) currentKi / maxKi, 0.0F, 1.0F);
         int fillWidth = Math.round((barWidth - 2) * fraction);
 
+        if (minecraft.font.width(release) <= barWidth) {
+            guiGraphics.centeredText(minecraft.font, release, x + barWidth / 2, y - minecraft.font.lineHeight - 2, 0xFFFFFFFF);
+        }
         guiGraphics.fill(x, y, x + barWidth, y + BAR_HEIGHT, 0xC8000000);
         if (fillWidth > 0) {
             guiGraphics.fill(x + 1, y + 1, x + 1 + fillWidth, y + BAR_HEIGHT - 1, 0xFF000000 | auraColor);

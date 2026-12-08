@@ -21,7 +21,7 @@ public class PlayerResourceManager {
 
         int currentKi = data.getResources().getCurrentKi();
 
-        setKi(data, currentKi + value);
+        setKi(data, (int) Math.clamp((long) currentKi + value, 0L, Integer.MAX_VALUE));
     }
 
     public static boolean consumeKi(ServerPlayer player, int amount) {

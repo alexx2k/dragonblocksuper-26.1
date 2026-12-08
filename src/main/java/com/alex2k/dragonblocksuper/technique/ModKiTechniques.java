@@ -7,8 +7,8 @@ public class ModKiTechniques {
 
     public static final KiProjectileTechnique BASIC_KI_BLAST =
             new KiProjectileTechnique(
-                    5,                      // Ki cost
-                    5,                      // Cooldown ticks
+                    8,                      // Ki cost
+                    12,                     // Cooldown ticks
                     4.0F,                   // Damage
                     1.5,                    // Speed
                     60,                     // Lifetime

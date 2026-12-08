@@ -114,8 +114,9 @@ public final class FormRadialScreen extends Screen {
 
         boolean selectedIsActive = selected != null && PlayerForms.active(minecraft.player)
                 .filter(selected::equals).isPresent();
+        var shortcut = selectedIsActive ? ModKeyMappings.DESCEND : ModKeyMappings.SUPER_SAIYAN;
         graphics.centeredText(font, Component.translatable(KEY + (selectedIsActive ? "revert" : "hint"),
-                ModKeyMappings.SUPER_SAIYAN.getTranslatedKeyMessage()), cx, cy + radius + 13, 0xFFB9C3D6);
+                shortcut.getTranslatedKeyMessage()), cx, cy + radius + 13, 0xFFB9C3D6);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 

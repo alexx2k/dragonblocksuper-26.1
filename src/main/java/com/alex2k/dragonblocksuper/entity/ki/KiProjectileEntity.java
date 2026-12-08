@@ -3,8 +3,11 @@ package com.alex2k.dragonblocksuper.entity.ki;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.Transformations;
-import com.alex2k.dragonblocksuper.player.progression.ControlTraining;
+import com.alex2k.dragonblocksuper.player.progression.TrainingRewards;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import com.alex2k.dragonblocksuper.technique.ModKiTechniques;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
@@ -83,7 +86,11 @@ public class KiProjectileEntity
 
         int colour = technique.colour();
         if (owner instanceof Player player) {
-            this.damage *= Transformations.damageMultiplier(player);
+            int willpower = PlayerDataHelper.get(player).getAttributes().getWillpower();
+            float release = PlayerStateHelper.get(player).releasePercent() / 100.0F;
+            this.damage = (this.damage * (0.6F + 0.4F * release)
+                    + PlayerStatCalculator.getKiDamageBonus(willpower) * release)
+                    * Transformations.damageMultiplier(player);
             colour = player.getExistingData(ModAttachments.CHARACTER_APPEARANCE)
                     .orElse(CharacterAppearance.DEFAULT).auraColor();
         }
@@ -186,7 +193,7 @@ public class KiProjectileEntity
         );
 
         if (damaged && basicKiBlast && target instanceof Enemy && owner instanceof ServerPlayer player) {
-            ControlTraining.awardBlastHit(player);
+            TrainingRewards.awardBlastHit(player);
         }
         KiProjectileImpactHandler.handleEntityImpact(
                 this,

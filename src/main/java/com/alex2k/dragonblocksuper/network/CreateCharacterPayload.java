@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -47,7 +48,8 @@ public record CreateCharacterPayload(int race, String hairStyle, int auraColor) 
         PlayerDataHelper.get(player).setRace(races[payload.race()]);
         player.setData(ModAttachments.CHARACTER_APPEARANCE, new CharacterAppearance(
                 true, payload.hairStyle(), CharacterAppearance.DEFAULT_HAIR_COLOR, payload.auraColor()));
-        PlayerForms.initializeUnlocks(player);
+        player.setData(ModAttachments.UNLOCKED_FORM_IDS, List.of());
+        PlayerForms.checkProgressionUnlocks(player);
         PlayerDataSync.sync(player);
     }
 }

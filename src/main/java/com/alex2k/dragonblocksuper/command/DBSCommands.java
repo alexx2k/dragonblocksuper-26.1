@@ -2,17 +2,19 @@ package com.alex2k.dragonblocksuper.command;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
-import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -276,108 +278,10 @@ public class DBSCommands {
                                         )
 
                                         .then(
-                                                Commands.literal("xp")
-
+                                                Commands.literal("tp")
                                                         .then(
-                                                                Commands.literal("strength")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.STRENGTH
-                                                                                                        )
-                                                                                        )
-                                                                        )
-                                                        )
-
-                                                        .then(
-                                                                Commands.literal("vitality")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.VITALITY
-                                                                                                        )
-                                                                                        )
-                                                                        )
-                                                        )
-
-                                                        .then(
-                                                                Commands.literal("spirit")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.SPIRIT
-                                                                                                        )
-                                                                                        )
-                                                                        )
-                                                        )
-
-                                                        .then(
-                                                                Commands.literal("agility")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.AGILITY
-                                                                                                        )
-                                                                                        )
-                                                                        )
-                                                        )
-
-                                                        .then(
-                                                                Commands.literal("control")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.CONTROL
-                                                                                                        )
-                                                                                        )
-                                                                        )
-                                                        )
-
-                                                        .then(
-                                                                Commands.literal("willpower")
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                IntegerArgumentType.integer(1)
-                                                                                        )
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        addAttributeXp(
-                                                                                                                context,
-                                                                                                                AttributeType.WILLPOWER
-                                                                                                        )
-                                                                                        )
-                                                                        )
+                                                                Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                                        .executes(DBSCommands::addTrainingPoints)
                                                         )
                                         )
                         )
@@ -403,6 +307,7 @@ public class DBSCommands {
             case "willpower" -> attributes.setWillpower(value);
         }
 
+        refreshStats(player);
         player.sendSystemMessage(
                 Component.literal(attribute + " set to " + value)
         );
@@ -440,6 +345,7 @@ public class DBSCommands {
                     attributes.setWillpower(attributes.getWillpower() + amount);
         }
 
+        refreshStats(player);
         player.sendSystemMessage(
                 Component.literal(attribute + " increased by " + amount)
         );
@@ -447,29 +353,22 @@ public class DBSCommands {
         return 1;
     }
 
-    private static int addAttributeXp(
-            CommandContext<CommandSourceStack> context,
-            AttributeType type
-    ) throws CommandSyntaxException {
+    private static void refreshStats(ServerPlayer player) {
+        var data = PlayerDataHelper.get(player);
+        PlayerResourceManager.setKi(data, data.getResources().getCurrentKi());
+        PlayerStatModifiers.apply(player);
+        PlayerForms.checkProgressionUnlocks(player);
+        PlayerDataSync.sync(player);
+    }
 
+    private static int addTrainingPoints(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         int amount = IntegerArgumentType.getInteger(context, "amount");
-
-        AttributeProgressionService.addXp(
-                player,
-                type,
-                amount
-        );
-
+        int gained = AttributeProgressionService.awardTrainingPoints(player, amount);
         PlayerDataSync.sync(player);
-
-        player.sendSystemMessage(
-                Component.literal(
-                        "Added " + amount + " XP to " + type.name()
-                )
-        );
-
-        return 1;
+        player.sendSystemMessage(Component.translatable("message.dragonblocksuper.training_points_added", gained));
+        return gained;
     }
 
     private static int setKi(
@@ -482,6 +381,7 @@ public class DBSCommands {
         var data = PlayerDataHelper.get(player);
 
         PlayerResourceManager.setKi(data, value);
+        PlayerDataSync.sync(player);
 
         player.sendSystemMessage(
                 Component.literal("Ki set to " + data.getResources().getCurrentKi())
@@ -501,6 +401,7 @@ public class DBSCommands {
         var data = PlayerDataHelper.get(player);
 
         PlayerResourceManager.addKi(data, amount);
+        PlayerDataSync.sync(player);
 
         player.sendSystemMessage(
                 Component.literal(
@@ -519,6 +420,7 @@ public class DBSCommands {
         var player = context.getSource().getPlayerOrException();
 
         PlayerDataHelper.get(player).setRace(race);
+        refreshStats(player);
 
         player.sendSystemMessage(
                 Component.literal("Race set to " + race.name())

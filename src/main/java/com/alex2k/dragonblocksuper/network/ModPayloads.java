@@ -12,7 +12,10 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("6");
+        PayloadRegistrar registrar = event.registrar("9");
+
+        registrar.playToServer(PowerControlPayload.TYPE, PowerControlPayload.STREAM_CODEC,
+                PowerControlPayload::handle);
 
         registrar.playToServer(FormSelectionPayload.TYPE, FormSelectionPayload.STREAM_CODEC,
                 FormSelectionPayload::handle);

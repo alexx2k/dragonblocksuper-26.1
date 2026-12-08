@@ -3,7 +3,6 @@ package com.alex2k.dragonblocksuper.client;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
 
 public class ClientPayloadHandler {
 
@@ -19,15 +18,13 @@ public class ClientPayloadHandler {
                 payload.control(),
                 payload.willpower(),
 
-                payload.strengthXp(),
-                payload.vitalityXp(),
-                payload.spiritXp(),
-                payload.agilityXp(),
-                payload.controlXp(),
-                payload.willpowerXp(),
+                payload.trainingPoints(),
+                payload.race(),
 
                 payload.currentKi(),
-                payload.maxKi()
+                payload.maxKi(),
+                payload.releasePercent(),
+                payload.maxReleasePercent()
         );
     }
 }

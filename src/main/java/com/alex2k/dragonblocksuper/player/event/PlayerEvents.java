@@ -6,7 +6,9 @@ import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,7 +41,11 @@ public class PlayerEvents {
         */
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            PlayerStatModifiers.apply(serverPlayer);
             PlayerForms.initializeUnlocks(serverPlayer);
+            PlayerForms.checkProgressionUnlocks(serverPlayer);
+            var resources = PlayerDataHelper.get(serverPlayer);
+            PlayerResourceManager.setKi(resources, resources.getResources().getCurrentKi());
             if (serverPlayer.hasData(ModAttachments.CHARACTER_APPEARANCE)) {
                 serverPlayer.syncData(ModAttachments.CHARACTER_APPEARANCE);
             } else {
@@ -61,6 +67,10 @@ public class PlayerEvents {
         }
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            PlayerStatModifiers.apply(serverPlayer);
+            if (event.isWasDeath()) {
+                serverPlayer.setHealth(serverPlayer.getMaxHealth());
+            }
             PlayerDataSync.sync(serverPlayer);
         }
     }

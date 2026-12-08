@@ -2,8 +2,10 @@ package com.alex2k.dragonblocksuper.player.data;
 
 import com.alex2k.dragonblocksuper.player.resource.PlayerResources;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 
 public class PlayerData {
 
@@ -11,42 +13,43 @@ public class PlayerData {
             instance.group(
                     Race.CODEC.fieldOf("race").forGetter(PlayerData::getRace),
                     Attributes.CODEC.fieldOf("attributes").forGetter(PlayerData::getAttributes),
-                    AttributeProgress.CODEC.fieldOf("attribute_progress").forGetter(PlayerData::getAttributeProgress),
+                    Codec.INT.optionalFieldOf("training_points").forGetter(data -> Optional.of(data.trainingPoints)),
+                    AttributeProgress.CODEC.codec().optionalFieldOf("attribute_progress").forGetter(data -> Optional.empty()),
                     PlayerResources.CODEC.fieldOf("resources").forGetter(PlayerData::getResources)
-            ).apply(instance, PlayerData::new)
+            ).apply(instance, (race, attributes, trainingPoints, legacyPoints, resources) ->
+                    new PlayerData(race, attributes, trainingPoints.orElseGet(() -> legacyPoints.map(AttributeProgress::total).orElse(0)), resources))
     );
 
     private Race race;
     private Attributes attributes;
     private PlayerResources resources;
-    private AttributeProgress attributeProgress;
+    private int trainingPoints;
 
     public PlayerData() {
         this.race = Race.HUMAN;
         this.attributes = new Attributes();
-        this.attributeProgress = new AttributeProgress();
 
         this.resources = new PlayerResources(
                 PlayerStatCalculator.getMaxKi(this.attributes)
         );
     }
 
-    public PlayerData(
+    private PlayerData(
             Race race,
             Attributes attributes,
-            AttributeProgress attributeProgress,
+            int trainingPoints,
             PlayerResources resources
     ) {
         this.race = race;
         this.attributes = attributes;
-        this.attributeProgress = attributeProgress;
+        this.trainingPoints = Math.max(0, trainingPoints);
         this.resources = resources;
     }
 
     public void copyFrom(PlayerData other) {
         this.race = other.race;
         this.attributes.copyFrom(other.attributes);
-        this.attributeProgress.copyFrom(other.attributeProgress);
+        this.trainingPoints = other.trainingPoints;
         this.resources.copyFrom(other.resources);
     }
 
@@ -78,5 +81,11 @@ public class PlayerData {
         return resources;
     }
 
-    public AttributeProgress getAttributeProgress() {return attributeProgress;}
+    public int getTrainingPoints() {
+        return trainingPoints;
+    }
+
+    public void setTrainingPoints(int trainingPoints) {
+        this.trainingPoints = Math.max(0, trainingPoints);
+    }
 }

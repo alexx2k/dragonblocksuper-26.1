@@ -1,5 +1,8 @@
 package com.alex2k.dragonblocksuper.client.data;
 
+import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.progression.AttributeType;
+
 public final class ClientPlayerData {
 
     private static int strength;
@@ -11,13 +14,11 @@ public final class ClientPlayerData {
 
     private static int currentKi;
     private static int maxKi;
+    private static int releasePercent;
+    private static int maxReleasePercent;
 
-    private static int strengthXp;
-    private static int vitalityXp;
-    private static int spiritXp;
-    private static int agilityXp;
-    private static int controlXp;
-    private static int willpowerXp;
+    private static int trainingPoints;
+    private static Race race = Race.HUMAN;
 
     private ClientPlayerData() {
     }
@@ -29,14 +30,12 @@ public final class ClientPlayerData {
             int agility,
             int control,
             int willpower,
-            int strengthXp,
-            int vitalityXp,
-            int spiritXp,
-            int agilityXp,
-            int controlXp,
-            int willpowerXp,
+            int trainingPoints,
+            Race race,
             int currentKi,
-            int maxKi
+            int maxKi,
+            int releasePercent,
+            int maxReleasePercent
     ) {
         ClientPlayerData.strength = strength;
         ClientPlayerData.vitality = vitality;
@@ -45,15 +44,13 @@ public final class ClientPlayerData {
         ClientPlayerData.control = control;
         ClientPlayerData.willpower = willpower;
 
-        ClientPlayerData.strengthXp = strengthXp;
-        ClientPlayerData.vitalityXp = vitalityXp;
-        ClientPlayerData.spiritXp = spiritXp;
-        ClientPlayerData.agilityXp = agilityXp;
-        ClientPlayerData.controlXp = controlXp;
-        ClientPlayerData.willpowerXp = willpowerXp;
+        ClientPlayerData.trainingPoints = trainingPoints;
+        ClientPlayerData.race = race;
 
         ClientPlayerData.currentKi = currentKi;
         ClientPlayerData.maxKi = maxKi;
+        ClientPlayerData.releasePercent = releasePercent;
+        ClientPlayerData.maxReleasePercent = maxReleasePercent;
     }
 
     public static int getStrength() {
@@ -88,6 +85,14 @@ public final class ClientPlayerData {
         return maxKi;
     }
 
+    public static int getReleasePercent() {
+        return releasePercent;
+    }
+
+    public static int getMaxReleasePercent() {
+        return maxReleasePercent;
+    }
+
     public static int getLevel() {
         return strength
                 + vitality
@@ -97,27 +102,22 @@ public final class ClientPlayerData {
                 + willpower;
     }
 
-    public static int getStrengthXp() {
-        return strengthXp;
+    public static int getTrainingPoints() {
+        return trainingPoints;
     }
 
-    public static int getVitalityXp() {
-        return vitalityXp;
+    public static Race getRace() {
+        return race;
     }
 
-    public static int getSpiritXp() {
-        return spiritXp;
-    }
-
-    public static int getAgilityXp() {
-        return agilityXp;
-    }
-
-    public static int getControlXp() {
-        return controlXp;
-    }
-
-    public static int getWillpowerXp() {
-        return willpowerXp;
+    public static int getAttribute(AttributeType attribute) {
+        return switch (attribute) {
+            case STRENGTH -> strength;
+            case VITALITY -> vitality;
+            case SPIRIT -> spirit;
+            case AGILITY -> agility;
+            case CONTROL -> control;
+            case WILLPOWER -> willpower;
+        };
     }
 }

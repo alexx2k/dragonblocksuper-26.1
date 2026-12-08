@@ -1,8 +1,7 @@
 package com.alex2k.dragonblocksuper.technique;
 
 import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
-import com.alex2k.dragonblocksuper.player.data.PlayerData;
-import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
@@ -16,6 +15,10 @@ public class KiTechniqueService {
             ServerPlayer player,
             int slot
     ) {
+        if (!player.isAlive() || player.isSpectator()
+                || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
+            return;
+        }
         KiTechnique technique = resolveEquippedTechnique(slot);
 
         if (!(technique instanceof KiProjectileTechnique projectileTechnique)) {

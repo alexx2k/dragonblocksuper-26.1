@@ -1,127 +1,63 @@
 package com.alex2k.dragonblocksuper.player.progression;
 
-import com.alex2k.dragonblocksuper.player.data.AttributeProgress;
-import com.alex2k.dragonblocksuper.player.data.Attributes;
-import com.alex2k.dragonblocksuper.player.data.PlayerData;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
-import net.minecraft.world.entity.player.Player;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
+import net.minecraft.server.level.ServerPlayer;
 
-public class AttributeProgressionService {
-
+public final class AttributeProgressionService {
+    public static final int MAX_TRAINING_RANK = 100;
     private AttributeProgressionService() {
     }
 
-    public static void addXp(Player player, AttributeType type, int amount) {
-        if (amount <= 0) {
-            return;
-        }
-
-        PlayerData data = PlayerDataHelper.get(player);
-        AttributeProgress progress = data.getAttributeProgress();
-
-        switch (type) {
-            case STRENGTH ->
-                    progress.setStrengthXp(progress.getStrengthXp() + amount);
-
-            case VITALITY ->
-                    progress.setVitalityXp(progress.getVitalityXp() + amount);
-
-            case SPIRIT ->
-                    progress.setSpiritXp(progress.getSpiritXp() + amount);
-
-            case AGILITY ->
-                    progress.setAgilityXp(progress.getAgilityXp() + amount);
-
-            case CONTROL ->
-                    progress.setControlXp(progress.getControlXp() + amount);
-
-            case WILLPOWER ->
-                    progress.setWillpowerXp(progress.getWillpowerXp() + amount);
-        }
+    public static int awardTrainingPoints(ServerPlayer player, int amount) {
+        var data = PlayerDataHelper.get(player);
+        int previous = data.getTrainingPoints();
+        int balance = (int) Math.min((long) previous + Math.max(0, amount), Integer.MAX_VALUE);
+        data.setTrainingPoints(balance);
+        return balance - previous;
     }
 
-    public static boolean redeemUpgrade(Player player, AttributeType type) {
-        PlayerData data = PlayerDataHelper.get(player);
-        Attributes attributes = data.getAttributes();
-        AttributeProgress progress = data.getAttributeProgress();
+    public static long upgradeCost(int currentValue) {
+        long previousUpgrades = Math.max(1, currentValue) - 1L;
+        return 70 + 12 * previousUpgrades + previousUpgrades * previousUpgrades / 8;
+    }
 
-        int currentValue;
-        int currentXp;
-
-        switch (type) {
-            case STRENGTH -> {
-                currentValue = attributes.getStrength();
-                currentXp = progress.getStrengthXp();
-            }
-
-            case VITALITY -> {
-                currentValue = attributes.getVitality();
-                currentXp = progress.getVitalityXp();
-            }
-
-            case SPIRIT -> {
-                currentValue = attributes.getSpirit();
-                currentXp = progress.getSpiritXp();
-            }
-
-            case AGILITY -> {
-                currentValue = attributes.getAgility();
-                currentXp = progress.getAgilityXp();
-            }
-
-            case CONTROL -> {
-                currentValue = attributes.getControl();
-                currentXp = progress.getControlXp();
-            }
-
-            case WILLPOWER -> {
-                currentValue = attributes.getWillpower();
-                currentXp = progress.getWillpowerXp();
-            }
-
-            default -> {
-                return false;
-            }
+    public static boolean redeemUpgrade(ServerPlayer player, AttributeType type) {
+        if (!player.isAlive() || player.isSpectator()
+                || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
+            return false;
         }
+        var data = PlayerDataHelper.get(player);
+        var attributes = data.getAttributes();
+        int currentValue = switch (type) {
+            case STRENGTH -> attributes.getStrength();
+            case VITALITY -> attributes.getVitality();
+            case SPIRIT -> attributes.getSpirit();
+            case AGILITY -> attributes.getAgility();
+            case CONTROL -> attributes.getControl();
+            case WILLPOWER -> attributes.getWillpower();
+        };
 
-        int requiredXp = AttributeXpCalculator.getRequiredXp(currentValue);
-
-        if (currentXp < requiredXp) {
+        long cost = upgradeCost(currentValue);
+        int balance = data.getTrainingPoints();
+        if (currentValue >= MAX_TRAINING_RANK || balance < cost) {
             return false;
         }
 
+        int upgraded = currentValue + 1;
         switch (type) {
-            case STRENGTH -> {
-                progress.setStrengthXp(currentXp - requiredXp);
-                attributes.setStrength(currentValue + 1);
-            }
-
-            case VITALITY -> {
-                progress.setVitalityXp(currentXp - requiredXp);
-                attributes.setVitality(currentValue + 1);
-            }
-
-            case SPIRIT -> {
-                progress.setSpiritXp(currentXp - requiredXp);
-                attributes.setSpirit(currentValue + 1);
-            }
-
-            case AGILITY -> {
-                progress.setAgilityXp(currentXp - requiredXp);
-                attributes.setAgility(currentValue + 1);
-            }
-
-            case CONTROL -> {
-                progress.setControlXp(currentXp - requiredXp);
-                attributes.setControl(currentValue + 1);
-            }
-
-            case WILLPOWER -> {
-                progress.setWillpowerXp(currentXp - requiredXp);
-                attributes.setWillpower(currentValue + 1);
-            }
+            case STRENGTH -> attributes.setStrength(upgraded);
+            case VITALITY -> attributes.setVitality(upgraded);
+            case SPIRIT -> attributes.setSpirit(upgraded);
+            case AGILITY -> attributes.setAgility(upgraded);
+            case CONTROL -> attributes.setControl(upgraded);
+            case WILLPOWER -> attributes.setWillpower(upgraded);
         }
-
+        data.setTrainingPoints(balance - (int) cost);
+        PlayerStatModifiers.apply(player);
+        PlayerForms.checkProgressionUnlocks(player);
         return true;
     }
 }
