@@ -20,6 +20,12 @@ public class ModEntities {
                     builder -> builder.sized(0.7F, 2.36F).eyeHeight(1.75F).clientTrackingRange(8)
             );
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SaibamanEntity>> SAIBAMAN =
+            ENTITY_TYPES.registerEntityType(
+                    "saibaman", SaibamanEntity::new, MobCategory.MONSTER,
+                    builder -> builder.sized(0.5F, 1.15F).eyeHeight(0.98F).clientTrackingRange(8)
+            );
+
     public static final DeferredHolder<EntityType<?>, EntityType<KiProjectileEntity>>
             KI_PROJECTILE = ENTITY_TYPES.registerEntityType(
             "ki_projectile",
@@ -32,6 +38,7 @@ public class ModEntities {
     );
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
+        event.put(SAIBAMAN.get(), SaibamanEntity.createAttributes().build());
         event.put(GOKU.get(), Mob.createMobAttributes().build());
     }
 }

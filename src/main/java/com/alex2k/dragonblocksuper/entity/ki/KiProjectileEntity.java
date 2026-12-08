@@ -1,6 +1,9 @@
 package com.alex2k.dragonblocksuper.entity.ki;
 
 import com.alex2k.dragonblocksuper.entity.ModEntities;
+import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.form.Transformations;
 import com.alex2k.dragonblocksuper.player.progression.ControlTraining;
 import com.alex2k.dragonblocksuper.technique.ModKiTechniques;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
@@ -17,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -77,10 +81,13 @@ public class KiProjectileEntity
         this.impactType = technique.impactType();
         this.basicKiBlast = technique == ModKiTechniques.BASIC_KI_BLAST;
 
-        this.entityData.set(
-                DATA_COLOUR,
-                technique.colour()
-        );
+        int colour = technique.colour();
+        if (owner instanceof Player player) {
+            this.damage *= Transformations.damageMultiplier(player);
+            colour = player.getExistingData(ModAttachments.CHARACTER_APPEARANCE)
+                    .orElse(CharacterAppearance.DEFAULT).auraColor();
+        }
+        this.entityData.set(DATA_COLOUR, colour);
 
         this.setDeltaMovement(
                 direction.normalize().scale(technique.speed())

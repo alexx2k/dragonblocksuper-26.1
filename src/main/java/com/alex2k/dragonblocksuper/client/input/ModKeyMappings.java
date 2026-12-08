@@ -25,6 +25,16 @@ public class ModKeyMappings {
             DRAGON_BLOCK_BEYOND
     );
 
+    public static final KeyMapping SUPER_SAIYAN = new KeyMapping(
+            "key.dragonblocksuper.super_saiyan",
+            GLFW.GLFW_KEY_G,
+            DRAGON_BLOCK_BEYOND
+    );
+
+    public static final KeyMapping OPEN_FORM_MENU = new KeyMapping(
+            "key.dragonblocksuper.forms.open", GLFW.GLFW_KEY_K, DRAGON_BLOCK_BEYOND
+    );
+
     public static final KeyMapping USE_TECHNIQUE_1 = new KeyMapping(
             "key.dragonblocksuper.use_technique_1",
             GLFW.GLFW_KEY_R,
@@ -47,6 +57,8 @@ public class ModKeyMappings {
         public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.registerCategory(DRAGON_BLOCK_BEYOND);
             event.register(CHARGE_KI);
+            event.register(SUPER_SAIYAN);
+            event.register(OPEN_FORM_MENU);
             event.register(USE_TECHNIQUE_1);
             event.register(OPEN_CHARACTER_SCREEN);
         }

@@ -12,12 +12,26 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("6");
+
+        registrar.playToServer(FormSelectionPayload.TYPE, FormSelectionPayload.STREAM_CODEC,
+                FormSelectionPayload::handle);
+
+        registrar.playToServer(
+                CreateCharacterPayload.TYPE,
+                CreateCharacterPayload.STREAM_CODEC,
+                CreateCharacterPayload::handle
+        );
 
         registrar.playToServer(
                 ChargingPayload.TYPE,
                 ChargingPayload.STREAM_CODEC,
                 ChargingPayloadHandler::handle
+        );
+        registrar.playToServer(
+                SuperSaiyanPayload.TYPE,
+                SuperSaiyanPayload.STREAM_CODEC,
+                SuperSaiyanPayload::handle
         );
 
         registrar.playToServer(

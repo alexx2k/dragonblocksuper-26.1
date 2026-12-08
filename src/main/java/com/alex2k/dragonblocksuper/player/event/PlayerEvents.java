@@ -3,9 +3,11 @@ package com.alex2k.dragonblocksuper.player.event;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,6 +39,12 @@ public class PlayerEvents {
         */
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            PlayerForms.initializeUnlocks(serverPlayer);
+            if (serverPlayer.hasData(ModAttachments.CHARACTER_APPEARANCE)) {
+                serverPlayer.syncData(ModAttachments.CHARACTER_APPEARANCE);
+            } else {
+                serverPlayer.getData(ModAttachments.CHARACTER_APPEARANCE);
+            }
             PlayerDataSync.sync(serverPlayer);
         }
     }

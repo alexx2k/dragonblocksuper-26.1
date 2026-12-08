@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper;
 
+import com.alex2k.dragonblocksuper.block.ModBlocks;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.item.ModCreativeTabs;
 import com.alex2k.dragonblocksuper.item.ModItems;
@@ -21,6 +22,7 @@ public class DragonBlockSuper {
         modContainer.registerConfig(ModConfig.Type.SERVER, TrainingConfig.SPEC);
 
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);

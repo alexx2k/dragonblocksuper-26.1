@@ -16,6 +16,7 @@ public class ModEntityRenderers {
 
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterStandalone event) {
+        SaibamanModelPart.registerAll(event);
         GokuModelPart.registerAll(event);
     }
 
@@ -23,6 +24,7 @@ public class ModEntityRenderers {
     public static void registerRenderers(
             EntityRenderersEvent.RegisterRenderers event
     ) {
+        event.registerEntityRenderer(ModEntities.SAIBAMAN.get(), SaibamanRenderer::new);
         event.registerEntityRenderer(ModEntities.GOKU.get(), GokuRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.KI_PROJECTILE.get(),

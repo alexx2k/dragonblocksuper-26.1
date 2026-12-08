@@ -8,6 +8,9 @@ public class ModCreativeTabs {
     public static void addCreativeTabItems(
             BuildCreativeModeTabContentsEvent event
     ) {
+        if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(ModItems.SAIBAMAN_SEED.get());
+        }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.CAPSULE_STORAGE_SMALL.get());
         }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "dragonblocksuper:block/saibaman_plant_2"
+  }
+}
