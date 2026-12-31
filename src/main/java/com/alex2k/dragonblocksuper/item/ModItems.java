@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.item;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.block.ModBlocks;
+import com.alex2k.dragonblocksuper.item.storage.CapsuleSize;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BlockItem;
@@ -22,18 +23,26 @@ public class ModItems {
             );
 
     public static final DeferredItem<CapsuleStorageItem> CAPSULE_STORAGE_SMALL =
-            ITEMS.registerItem(
-                    "capsule_storage_small",
-                    CapsuleStorageItem::new,
-                    properties -> properties
-                            .stacksTo(1)
-                            .component(
-                                    DataComponents.TOOLTIP_DISPLAY,
-                                    TooltipDisplay.DEFAULT.withHidden(
-                                            DataComponents.CONTAINER,
-                                            true
-                                    )
-                            )
-            );
+            capsule("capsule_storage_small", CapsuleSize.SMALL);
+    public static final DeferredItem<CapsuleStorageItem> CAPSULE_STORAGE_MEDIUM =
+            capsule("capsule_storage_medium", CapsuleSize.MEDIUM);
+    public static final DeferredItem<CapsuleStorageItem> CAPSULE_STORAGE_LARGE =
+            capsule("capsule_storage_large", CapsuleSize.LARGE);
+
+    private static DeferredItem<CapsuleStorageItem> capsule(String name, CapsuleSize size) {
+        return ITEMS.registerItem(
+                name,
+                properties -> new CapsuleStorageItem(properties, size),
+                properties -> properties
+                        .stacksTo(1)
+                        .component(
+                                DataComponents.TOOLTIP_DISPLAY,
+                                TooltipDisplay.DEFAULT.withHidden(
+                                        DataComponents.CONTAINER,
+                                        true
+                                )
+                        )
+        );
+    }
 
 }

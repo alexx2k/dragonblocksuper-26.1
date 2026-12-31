@@ -38,3 +38,9 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Local environment ###
+__pycache__/
+.env
+.env.*
+*.blend[0-9]*

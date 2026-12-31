@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -31,6 +32,9 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID, value = Dist.CLIENT)
 public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    /** Lets the character creator show a hair colour the player has not chosen yet. */
+    public static final ContextKey<Integer> PREVIEW_COLOR =
+            new ContextKey<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "preview_hair_color"));
     private static final Identifier TINT_TEXTURE =
             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "textures/entity/player/hair_tint.png");
     private static final Identifier BASE_HAIR =
@@ -70,7 +74,12 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
                 : HAIR_MODELS.computeIfAbsent(formMesh, PlayerHairLayer::loadMesh);
         List<Triangle> mesh = transformedHair.isEmpty()
                 ? HAIR_MODELS.computeIfAbsent(BASE_HAIR, PlayerHairLayer::loadMesh) : transformedHair;
-        int color = 0xFF000000 | (transformedHair.isEmpty() ? appearance.hairColor() : form.hairColor());
+        int color = transformedHair.isEmpty() ? appearance.hairColor() : form.hairColor();
+        Integer preview = state.getRenderData(PREVIEW_COLOR);
+        if (preview != null) {
+            color = preview;
+        }
+        int tint = color;
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 
         poseStack.pushPose();
@@ -78,20 +87,26 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         getParentModel().head.translateAndRotate(poseStack);
         collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(TINT_TEXTURE), (pose, buffer) -> {
             for (Triangle face : mesh) {
-                vertex(buffer, pose, face.a(), face.normal(), color, light, overlay);
-                vertex(buffer, pose, face.b(), face.normal(), color, light, overlay);
-                vertex(buffer, pose, face.c(), face.normal(), color, light, overlay);
+                vertex(buffer, pose, face.a(), HairShading.color(tint, face.a(), face.normal()),
+                        light, overlay);
+                vertex(buffer, pose, face.b(), HairShading.color(tint, face.b(), face.normal()),
+                        light, overlay);
+                vertex(buffer, pose, face.c(), HairShading.color(tint, face.c(), face.normal()),
+                        light, overlay);
                 // The entity pipeline consumes quads. Repeat the last corner for this triangle.
-                vertex(buffer, pose, face.c(), face.normal(), color, light, overlay);
+                vertex(buffer, pose, face.c(), HairShading.color(tint, face.c(), face.normal()),
+                        light, overlay);
             }
         });
         poseStack.popPose();
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vector3f vertex, Vector3f normal,
+    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vector3f vertex,
                                int color, int light, int overlay) {
         buffer.addVertex(pose, vertex.x, vertex.y, vertex.z).setColor(color).setUv(0.5F, 0.5F)
-                .setOverlay(overlay).setLight(light).setNormal(pose, normal.x, normal.y, normal.z);
+                .setOverlay(overlay).setLight(light)
+                // HairShading does the shading. Pointing every normal up stops entity lighting muddying it.
+                .setNormal(pose, 0.0F, -1.0F, 0.0F);
     }
 
     private static List<Triangle> loadMesh(Identifier path) {

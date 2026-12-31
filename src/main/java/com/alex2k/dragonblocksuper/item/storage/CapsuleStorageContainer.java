@@ -7,12 +7,10 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 public class CapsuleStorageContainer extends SimpleContainer {
 
-    public static final int SIZE = 9;
-
     private final ItemStack stack;
 
-    public CapsuleStorageContainer(ItemStack stack) {
-        super(SIZE);
+    public CapsuleStorageContainer(ItemStack stack, CapsuleSize size) {
+        super(size.slots());
 
         this.stack = stack;
 
@@ -23,6 +21,11 @@ public class CapsuleStorageContainer extends SimpleContainer {
                 );
 
         contents.copyInto(this.getItems());
+    }
+
+    /** The capsule these contents are written to. */
+    public ItemStack stack() {
+        return this.stack;
     }
 
     @Override

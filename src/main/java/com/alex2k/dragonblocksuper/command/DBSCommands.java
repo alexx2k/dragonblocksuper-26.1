@@ -62,6 +62,8 @@ public class DBSCommands {
 
                         .then(
                                 Commands.literal("set")
+                                        // Changes progression, so operators only, like /xp.
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 
                                         .then(
                                                 Commands.literal("strength")
@@ -181,6 +183,8 @@ public class DBSCommands {
 
                         .then(
                                 Commands.literal("add")
+                                        // Changes progression, so operators only, like /xp.
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 
                                         .then(
                                                 Commands.literal("strength")

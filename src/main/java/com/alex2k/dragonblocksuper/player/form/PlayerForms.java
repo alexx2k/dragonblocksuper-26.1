@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Player;
 public final class PlayerForms {
     private static final Map<Identifier, PlayerForm> FORMS = new LinkedHashMap<>();
     public static final Identifier BASE = id("base");
+    /** Every Super Saiyan form shares one blond; only the style changes. */
+    private static final int SUPER_SAIYAN_HAIR = 0xFFC91A;
     public static final int SUPER_SAIYAN_LEVEL = 18;
     public static final int SUPER_SAIYAN_2_LEVEL = 36;
     public static final int SUPER_SAIYAN_SECONDS_FOR_NEXT_FORM = 90;
@@ -130,7 +132,7 @@ public final class PlayerForms {
                                     float activation, float drain, float masteredDrain, float multiplier) {
         return new PlayerForm(id(path), "screen.dragonblocksuper.forms." + path, chargeTicks, masterySeconds,
                 activation, drain, masteredDrain, multiplier, color,
-                id("models/entity/player/" + path + ".mesh"), color, PlayerForms::isSaiyan);
+                id("models/entity/player/" + path + ".mesh"), SUPER_SAIYAN_HAIR, PlayerForms::isSaiyan);
     }
 
     private static Identifier id(String path) {

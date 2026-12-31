@@ -25,6 +25,11 @@ public class ClientInputHandler {
     private static Action heldRelease;
     private static int nextReleaseTick;
 
+    /** Whether this client is currently asking to charge Ki. The HUD uses it for feedback only. */
+    public static boolean isCharging() {
+        return wasCharging;
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();

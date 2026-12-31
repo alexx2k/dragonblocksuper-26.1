@@ -13,6 +13,8 @@ public class ModCreativeTabs {
         }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.CAPSULE_STORAGE_SMALL.get());
+            event.accept(ModItems.CAPSULE_STORAGE_MEDIUM.get());
+            event.accept(ModItems.CAPSULE_STORAGE_LARGE.get());
         }
     }
 }

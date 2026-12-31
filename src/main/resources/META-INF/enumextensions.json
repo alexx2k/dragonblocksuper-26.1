@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "DRAGONBLOCKSUPER_CAPSULE_PRESS",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/alex2k/dragonblocksuper/client/capsule/CapsulePressPose",
+        "field": "PROXY"
+      }
+    }
+  ]
+}

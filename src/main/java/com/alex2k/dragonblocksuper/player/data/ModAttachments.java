@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.player.data;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.player.aura.AuraState;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
 import com.mojang.serialization.Codec;
@@ -76,6 +77,13 @@ public class ModAttachments {
                             .serialize(Identifier.CODEC.fieldOf("form"))
                             .copyOnDeath()
                             .sync(Identifier.STREAM_CODEC)
+                            .build());
+
+    // Live visual state only: synced to viewers, never saved.
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AuraState>> AURA =
+            ATTACHMENT_TYPES.register("aura",
+                    () -> AttachmentType.builder(() -> AuraState.NONE)
+                            .sync(AuraState.STREAM_CODEC)
                             .build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, Integer>>> FORM_MASTERY =

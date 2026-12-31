@@ -1,0 +1,35 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "dragonblocksuper:item/capsule/medium_body"
+      },
+      {
+        "type": "minecraft:range_dispatch",
+        "property": "dragonblocksuper:capsule_press",
+        "entries": [
+          {
+            "threshold": 0.25,
+            "model": {
+              "type": "minecraft:model",
+              "model": "dragonblocksuper:item/capsule/medium_button_1"
+            }
+          },
+          {
+            "threshold": 0.75,
+            "model": {
+              "type": "minecraft:model",
+              "model": "dragonblocksuper:item/capsule/medium_button_2"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "dragonblocksuper:item/capsule/medium_button_0"
+        }
+      }
+    ]
+  }
+}

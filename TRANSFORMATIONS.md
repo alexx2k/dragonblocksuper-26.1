@@ -17,6 +17,6 @@ PlayerForms.register(new PlayerForm(
 ));
 ```
 
-Add the form's name to your language files. For custom hair, pass the full resource ID in your namespace, such as `myaddon:models/entity/player/my_form.mesh`. The mesh format is a big-endian triangle count followed by three XYZ float triplets per triangle in player head coordinates. A null mesh uses the character's normal hair.
+Add the form's name to your language files. For custom hair, pass the full resource ID in your namespace, such as `myaddon:models/entity/player/my_form.mesh`. The mesh format is a big-endian triangle count followed by three XYZ float triplets per triangle in player head coordinates. A null mesh uses the character's normal hair. Wind triangles counter-clockwise seen from outside. The hair colour is one RGB value; shadows and highlights are derived from it, so meshes carry no colour.
 
 On the server, call `PlayerForms.unlock(player, MY_FORM)` on the server thread after the player has created a character and met your progression requirements. The unlock is saved and synced to the wheel. Keep the eligibility check free of side effects because it also runs during charging and while the form is active. Charge, status messages, Ki, mastery, and damage then use the shared system automatically.

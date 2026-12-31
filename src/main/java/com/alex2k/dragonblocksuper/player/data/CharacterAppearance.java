@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 public record CharacterAppearance(boolean created, String hairStyle, int hairColor, int auraColor) {
     public static final String SPIKY_HAIR = "spiky";
-    public static final int DEFAULT_HAIR_COLOR = 0x282B35;
+    public static final int DEFAULT_HAIR_COLOR = HairColor.BLACK.rgb();
     public static final int DEFAULT_AURA_COLOR = 0x3F9DFF;
     public static final CharacterAppearance DEFAULT =
             new CharacterAppearance(false, SPIKY_HAIR, DEFAULT_HAIR_COLOR, DEFAULT_AURA_COLOR);

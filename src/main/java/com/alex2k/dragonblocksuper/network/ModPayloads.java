@@ -12,7 +12,7 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("9");
+        PayloadRegistrar registrar = event.registrar("11");
 
         registrar.playToServer(PowerControlPayload.TYPE, PowerControlPayload.STREAM_CODEC,
                 PowerControlPayload::handle);
@@ -42,6 +42,8 @@ public class ModPayloads {
                 UseTechniquePayload.STREAM_CODEC,
                 UseTechniquePayloadHandler::handle
         );
+
+        registrar.playToClient(CapsulePressPayload.TYPE, CapsulePressPayload.STREAM_CODEC);
 
         registrar.playToClient(
                 PlayerDataSyncPayload.TYPE,

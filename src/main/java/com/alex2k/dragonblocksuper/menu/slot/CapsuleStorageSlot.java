@@ -1,6 +1,6 @@
 package com.alex2k.dragonblocksuper.menu.slot;
 
-import com.alex2k.dragonblocksuper.item.ModItems;
+import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +18,6 @@ public class CapsuleStorageSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return !stack.is(ModItems.CAPSULE_STORAGE_SMALL.get());
+        return !(stack.getItem() instanceof CapsuleStorageItem);
     }
 }

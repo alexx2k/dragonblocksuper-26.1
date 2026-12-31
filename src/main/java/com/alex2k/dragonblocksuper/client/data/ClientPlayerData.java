@@ -23,6 +23,11 @@ public final class ClientPlayerData {
     private ClientPlayerData() {
     }
 
+    /** Forget the previous character when leaving a world or server. */
+    public static void reset() {
+        set(0, 0, 0, 0, 0, 0, 0, Race.HUMAN, 0, 0, 0, 0);
+    }
+
     public static void set(
             int strength,
             int vitality,

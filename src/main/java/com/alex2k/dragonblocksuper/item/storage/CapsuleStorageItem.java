@@ -1,12 +1,9 @@
 package com.alex2k.dragonblocksuper.item.storage;
 
-import com.alex2k.dragonblocksuper.menu.CapsuleStorageMenu;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,8 +19,15 @@ import java.util.function.Consumer;
 
 public class CapsuleStorageItem extends Item {
 
-    public CapsuleStorageItem(Properties properties) {
+    private final CapsuleSize size;
+
+    public CapsuleStorageItem(Properties properties, CapsuleSize size) {
         super(properties);
+        this.size = size;
+    }
+
+    public CapsuleSize size() {
+        return size;
     }
 
     @Override
@@ -32,26 +36,12 @@ public class CapsuleStorageItem extends Item {
             Player player,
             InteractionHand hand
     ) {
-        ItemStack stack = player.getItemInHand(hand);
-
         if (player instanceof ServerPlayer serverPlayer) {
-
-            serverPlayer.openMenu(
-                    new SimpleMenuProvider(
-                            (containerId, playerInventory, openingPlayer) ->
-                                    new CapsuleStorageMenu(
-                                            containerId,
-                                            playerInventory,
-                                            new CapsuleStorageContainer(stack)
-                                    ),
-                            Component.translatable(
-                                    "menu.dragonblocksuper.capsule_storage"
-                            )
-                    )
-            );
+            CapsulePress.begin(serverPlayer, hand);
         }
 
-        return InteractionResult.SUCCESS;
+        // No arm swing: the press animation takes its place.
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -67,9 +57,9 @@ public class CapsuleStorageItem extends Item {
                 ItemContainerContents.EMPTY
         );
 
-        if (!Minecraft.getInstance().hasShiftDown()) {
+        if (!flag.hasShiftDown()) {
             tooltip.accept(
-                    Component.literal("Hold Shift to view contents")
+                    Component.translatable("tooltip.dragonblocksuper.capsule.hold_shift")
                             .withStyle(ChatFormatting.GRAY)
             );
 
@@ -79,7 +69,7 @@ public class CapsuleStorageItem extends Item {
 
         if (contents.equals(ItemContainerContents.EMPTY)) {
             tooltip.accept(
-                    Component.literal("Empty")
+                    Component.translatable("tooltip.dragonblocksuper.capsule.empty")
                             .withStyle(ChatFormatting.DARK_GRAY)
             );
         } else {
