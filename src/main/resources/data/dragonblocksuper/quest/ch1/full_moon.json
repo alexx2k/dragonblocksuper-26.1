@@ -1,0 +1,49 @@
+{
+  "requires": [
+    "ch1/emperors_wish"
+  ],
+  "reminder": "goku",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "site": "castle_cell",
+      "npc": "goku",
+      "lines": [
+        "goku",
+        "goku",
+        "bulma",
+        "bulma",
+        "you"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "castle",
+      "encounter": "great_ape"
+    },
+    {
+      "type": "talk",
+      "site": "castle_cell",
+      "npc": "goku",
+      "lines": [
+        "goku",
+        "bulma"
+      ]
+    },
+    {
+      "type": "talk",
+      "site": "castle_cell",
+      "npc": "bulma",
+      "lines": [
+        "bulma",
+        "bulma",
+        "bulma",
+        "goku"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 160
+  }
+}

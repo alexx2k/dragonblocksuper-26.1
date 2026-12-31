@@ -1,0 +1,137 @@
+package com.alex2k.dragonblocksuper.player.dodge;
+
+import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.move.MoveCasting;
+import com.alex2k.dragonblocksuper.network.DodgeStartPayload;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.guard.Guard;
+import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
+import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * A short burst with a brief window where attacks miss. The server decides whether it happens, what it costs and when
+ * attacks miss. The player's own client then moves them, as it does for walking.
+ */
+@EventBusSubscriber(modid = DragonBlockSuper.MODID)
+public final class Dodge {
+    // Placeholders until balancing.
+    public static final int COOLDOWN_TICKS = 30;
+    public static final int BURST_TICKS = 5;
+    public static final int SAFE_TICKS = 8;
+
+    private Dodge() {
+    }
+
+    public static void request(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping()
+                || player.isFallFlying() || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
+                || !Abilities.has(player, Abilities.DODGE)) {
+            return;
+        }
+        var state = PlayerStateHelper.get(player).dodge();
+        long tick = player.level().getGameTime();
+        int maxKi = PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes());
+        if (!state.isReady(tick) || !PlayerResourceManager.consumeKi(player, PlayerStatCalculator.getDodgeCost(maxKi))) {
+            return;
+        }
+        state.start(tick);
+        KiRecovery.interrupt(player);
+        Guard.drop(player);
+        MoveCasting.interrupt(player);
+
+        // The keys the player is holding, turned to face the way they look. Backward when none are held.
+        Vec3 direction = player.getLastClientMoveIntent();
+        if (direction.lengthSqr() < 1.0E-4) {
+            direction = Vec3.directionFromRotation(0, player.getYRot()).reverse();
+        }
+        direction = direction.normalize();
+        PacketDistributor.sendToPlayer(player,
+                new DodgeStartPayload((float) direction.x, (float) direction.z, COOLDOWN_TICKS));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.8F, 1.6F);
+    }
+
+    /** Call on the server each tick. Leaves a trail anyone nearby can see. */
+    public static void tick(ServerPlayer player) {
+        if (player.isAlive() && PlayerStateHelper.get(player).dodge().isBursting(player.level().getGameTime())) {
+            player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.15, player.getZ(),
+                    3, 0.15, 0.05, 0.15, 0.01);
+        }
+    }
+
+    private static boolean isSafe(ServerPlayer player) {
+        return PlayerStateHelper.get(player).dodge().isSafe(player.level().getGameTime());
+    }
+
+    /** Attacks by someone or something else. Falls, fire, drowning and commands have no attacker and still hurt. */
+    private static boolean canEvade(ServerPlayer player, DamageSource source) {
+        var attacker = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
+        return attacker != null && attacker != player && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    private static void showEvade(ServerPlayer player) {
+        if (PlayerStateHelper.get(player).dodge().claimEvadeCue()) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS, 0.9F, 1.3F);
+            player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.5), player.getZ(),
+                    14, 0.3, 0.45, 0.3, 0.25);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void evadeDamage(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isSafe(player)
+                && canEvade(player, event.getSource())) {
+            event.setCanceled(true);
+            showEvade(player);
+        }
+    }
+
+    /** Projectiles fly on past, so they neither push the player nor vanish. */
+    @SubscribeEvent
+    public static void evadeProjectile(ProjectileImpactEvent event) {
+        if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof ServerPlayer player
+                && event.getProjectile().getOwner() != player && isSafe(player)) {
+            event.setCanceled(true);
+            showEvade(player);
+        }
+    }
+
+    // Going on the offensive gives up the safe window, so nobody can strike while untouchable.
+
+    @SubscribeEvent
+    public static void endOnAttack(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerStateHelper.get(player).dodge().endSafety();
+        }
+    }
+
+    @SubscribeEvent
+    public static void endOnFire(EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() && event.getEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof ServerPlayer player) {
+            PlayerStateHelper.get(player).dodge().endSafety();
+        }
+    }
+}

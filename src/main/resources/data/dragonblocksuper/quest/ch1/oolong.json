@@ -1,0 +1,53 @@
+{
+  "requires": [
+    "ch1/turtle_hermit"
+  ],
+  "reminder": "grandma",
+  "radar": true,
+  "steps": [
+    {
+      "type": "reach",
+      "site": "village",
+      "radius": 24
+    },
+    {
+      "type": "talk",
+      "site": "village",
+      "npc": "grandma",
+      "lines": [
+        "grandma",
+        "grandma",
+        "oolong"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "village",
+      "encounter": "oolong",
+      "lines": [
+        "oolong",
+        "goku"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "village",
+      "encounter": "oolong_chase"
+    },
+    {
+      "type": "talk",
+      "site": "village",
+      "npc": "grandma",
+      "lines": [
+        "oolong",
+        "grandma"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 70,
+    "dragon_balls": [
+      6
+    ]
+  }
+}

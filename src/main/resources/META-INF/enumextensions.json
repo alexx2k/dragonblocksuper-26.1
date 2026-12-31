@@ -8,6 +8,24 @@
         "class": "com/alex2k/dragonblocksuper/client/capsule/CapsulePressPose",
         "field": "PROXY"
       }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "DRAGONBLOCKSUPER_GUARD",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/alex2k/dragonblocksuper/client/guard/GuardPose",
+        "field": "PROXY"
+      }
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "DRAGONBLOCKSUPER_CAST",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {
+        "class": "com/alex2k/dragonblocksuper/client/ki/CastPose",
+        "field": "PROXY"
+      }
     }
   ]
 }

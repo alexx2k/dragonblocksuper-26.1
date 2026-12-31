@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 197312045,
+    "separation": 12,
+    "spacing": 32,
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "dragonblocksuper:korin_village",
+      "weight": 1
+    }
+  ]
+}

@@ -40,7 +40,7 @@ public final class CharacterCreatorScreen extends Screen {
     private final List<ClassicButton> raceButtons = new ArrayList<>();
     private final List<ClassicButton> hairColorButtons = new ArrayList<>();
     private final List<ClassicButton> auraButtons = new ArrayList<>();
-    private Race race = Race.HUMAN;
+    private Race race = Race.SAIYAN;
     private String hairStyle = CharacterAppearance.SPIKY_HAIR;
     private Aura aura = Aura.BLUE;
     private HairColor hairColor = HairColor.BLACK;

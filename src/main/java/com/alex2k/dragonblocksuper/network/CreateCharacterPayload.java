@@ -1,12 +1,14 @@
 package com.alex2k.dragonblocksuper.network;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.HairColor;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
+import com.alex2k.dragonblocksuper.story.Story;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -54,5 +56,7 @@ public record CreateCharacterPayload(int race, String hairStyle, int hairColor, 
         player.setData(ModAttachments.UNLOCKED_FORM_IDS, List.of());
         PlayerForms.checkProgressionUnlocks(player);
         PlayerDataSync.sync(player);
+        Abilities.grantBasics(player);
+        Story.refresh(player);
     }
 }

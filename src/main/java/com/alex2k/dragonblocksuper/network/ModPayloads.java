@@ -12,7 +12,20 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("11");
+        PayloadRegistrar registrar = event.registrar("18");
+
+        registrar.playToClient(StorySyncPayload.TYPE, StorySyncPayload.STREAM_CODEC);
+        registrar.playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC);
+        registrar.playToServer(DialogueClosedPayload.TYPE, DialogueClosedPayload.STREAM_CODEC,
+                DialogueClosedPayload::handle);
+
+        registrar.playToServer(LearnAbilityPayload.TYPE, LearnAbilityPayload.STREAM_CODEC,
+                LearnAbilityPayload::handle);
+
+        registrar.playToServer(DodgePayload.TYPE, DodgePayload.STREAM_CODEC, DodgePayload::handle);
+        registrar.playToClient(DodgeStartPayload.TYPE, DodgeStartPayload.STREAM_CODEC);
+
+        registrar.playToServer(GuardPayload.TYPE, GuardPayload.STREAM_CODEC, GuardPayload::handle);
 
         registrar.playToServer(PowerControlPayload.TYPE, PowerControlPayload.STREAM_CODEC,
                 PowerControlPayload::handle);
@@ -37,11 +50,9 @@ public class ModPayloads {
                 SuperSaiyanPayload::handle
         );
 
-        registrar.playToServer(
-                UseTechniquePayload.TYPE,
-                UseTechniquePayload.STREAM_CODEC,
-                UseTechniquePayloadHandler::handle
-        );
+        registrar.playToServer(FireMovePayload.TYPE, FireMovePayload.STREAM_CODEC, FireMovePayload::handle);
+        registrar.playToServer(MoveActionPayload.TYPE, MoveActionPayload.STREAM_CODEC, MoveActionPayload::handle);
+        registrar.playToServer(SaveMovePayload.TYPE, SaveMovePayload.STREAM_CODEC, SaveMovePayload::handle);
 
         registrar.playToClient(CapsulePressPayload.TYPE, CapsulePressPayload.STREAM_CODEC);
 

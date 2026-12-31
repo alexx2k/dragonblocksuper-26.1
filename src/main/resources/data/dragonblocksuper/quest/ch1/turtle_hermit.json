@@ -1,0 +1,55 @@
+{
+  "requires": [
+    "ch1/lost_turtle"
+  ],
+  "reminder": "master_roshi",
+  "radar": true,
+  "steps": [
+    {
+      "type": "reach",
+      "site": "kame_house",
+      "radius": 24
+    },
+    {
+      "type": "talk",
+      "site": "kame_house",
+      "npc": "master_roshi",
+      "lines": [
+        "master_roshi",
+        "master_roshi",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "interact",
+      "site": "kame_house",
+      "npc": "flying_nimbus",
+      "rewards": {
+        "items": [
+          "dragonblocksuper:flying_nimbus"
+        ]
+      }
+    },
+    {
+      "type": "encounter",
+      "site": "kame_house",
+      "encounter": "nimbus_rings"
+    },
+    {
+      "type": "talk",
+      "site": "kame_house",
+      "npc": "master_roshi",
+      "lines": [
+        "master_roshi",
+        "bulma",
+        "master_roshi"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 40,
+    "dragon_balls": [
+      3
+    ]
+  }
+}

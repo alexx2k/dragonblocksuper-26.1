@@ -35,9 +35,10 @@ public final class TrainingRewards {
         }
     }
 
-    public static void awardBlastHit(ServerPlayer player) {
+    /** @param weight against 1 for a Basic Ki Blast. Each use of a move pays once at most */
+    public static void awardMoveHit(ServerPlayer player, float weight) {
         if (canTrain(player)) {
-            award(player, TrainingConfig.TP_PER_BASIC_KI_BLAST_HIT.get());
+            award(player, Math.round(TrainingConfig.TP_PER_BASIC_KI_BLAST_HIT.get() * weight));
         }
     }
 

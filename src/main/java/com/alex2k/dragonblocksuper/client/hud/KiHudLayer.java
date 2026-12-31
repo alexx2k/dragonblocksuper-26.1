@@ -70,8 +70,8 @@ public final class KiHudLayer {
         PlayerForm form = PlayerForms.active(minecraft.player).orElse(null);
         int maxKi = ClientPlayerData.getMaxKi();
         boolean low = ClientPlayerData.getCurrentKi() < maxKi * LOW_KI;
-        // Local input only. The server regenerates Ki while charging in base form.
-        boolean charging = ClientInputHandler.isCharging() && form == null && ClientPlayerData.getCurrentKi() < maxKi;
+        // Local input only. The server regenerates Ki while charging.
+        boolean charging = ClientInputHandler.isCharging() && ClientPlayerData.getCurrentKi() < maxKi;
 
         if (wide(g.guiWidth())) {
             int x = 4;

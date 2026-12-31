@@ -1,0 +1,11 @@
+{
+  "requires": ["ch1/radar_girl"],
+  "reminder": "turtle",
+  "radar": true,
+  "steps": [
+    { "type": "reach", "site": "turtle_road", "radius": 16, "lines": ["bear_thief", "turtle"] },
+    { "type": "encounter", "site": "turtle_road", "encounter": "bear_thief" },
+    { "type": "talk", "site": "turtle_road", "npc": "turtle", "lines": ["turtle", "goku", "turtle"] }
+  ],
+  "rewards": { "training_points": 40 }
+}

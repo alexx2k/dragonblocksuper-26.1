@@ -2,16 +2,38 @@
 
 A Dragon Ball-inspired mod for Minecraft 26.1, built with NeoForge. It brings free-form training, exploration and character progression into a survival world.
 
-The mod is in early development.
+This is an early alpha: Chapter 1 can be played from start to finish, but numbers and balance will change. Back up worlds you care about. See the [changelog](CHANGELOG.md).
 
 ## Features
 
 - Character creation: Human or Saiyan, hair and Ki colour
 - Six trainable attributes, earned through combat
-- Ki, power release and a basic Ki blast
+- Ki, power release and four kinds of attack: blasts, waves, bombs and an energy burst that spreads out around you
+- A move creator: make your own versions, preview them, pick their colours and name, and level them up with Training Points
 - Transformations with mastery, custom hair and auras
+- Eight survival quests in Chapter 1, The Seven Dragon Balls, with places to find such as Kame House, Pilaf's castle and Korin's village
+- Flight: double-tap jump, sprint to fly wherever you look, and you catch yourself before a bad fall. Costs Ki, and Agility makes it faster
+- Dodge: a quick burst with R that makes attacks miss for a moment. Costs Ki
+- Block: hold F to raise your guard. Too many hits break it, and a well-timed block takes no damage
+- Health shown as a percentage bar
 - Capsule storage in three sizes
 - Plantable Saibamen
+
+## Playing Chapter 1
+
+Create a fighter in Survival and follow the marker to Goku’s house in the woods. Bring Goku three cooked meat or fish items. Use **V** for your profile and the Quests tab. Block (**F**), Dodge (**R**) and Basic Ki Blast (**Ctrl + right click**) are available immediately.
+
+The radar points to your next destination. Fights start automatically as you approach. Use the yellow cloud beside Roshi to earn Nimbus, then use the item to call it back. Move forward where you look, jump to rise and sneak to dismount. Fight on foot. Bulma replaces a lost radar and Roshi replaces a lost cloud.
+
+### Attacks
+
+Hold **Ctrl + right click** to charge the chosen move and let go to fire. The blast fires at once. Letting go early costs less and hits for less, and a heavy hit breaks the charge. **Ctrl + 1 to 4** picks a move.
+
+Learn attacks with Training Points on the Moves tab of your profile (**V**). Roshi shows you the Ki Wave in the story, and Energy Burst, Ki Wave and Ki Bomb also open at levels 10, 14 and 20. On the same tab, **Create a move** makes your own version, and **Edit** changes its look or raises its Power, Size and Focus. Deleting a version returns the points spent on it.
+
+### Flight
+
+Personal Flight is a separate skill reserved for a later chapter. For testing, an operator can teach it with `/dbs learn skills flight`, then you can learn it with Training Points in the profile.
 
 ## Requirements
 
@@ -29,7 +51,7 @@ The jar is written to `build/libs/`. Use `./gradlew runClient` for a development
 
 ## Addons
 
-Other mods can register their own transformations. See [TRANSFORMATIONS.md](TRANSFORMATIONS.md).
+Other mods can add their own moves, skills and transformations. Start with [ADDONS.md](ADDONS.md). Transformations have more detail in [TRANSFORMATIONS.md](TRANSFORMATIONS.md).
 
 ## Model sources
 

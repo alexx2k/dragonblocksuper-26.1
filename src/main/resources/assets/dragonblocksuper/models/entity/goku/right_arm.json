@@ -1,0 +1,11 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dragonblocksuper:models/entity/goku/right_arm.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "skin": "dragonblocksuper:entity/goku/base",
+    "details": "dragonblocksuper:entity/goku/details",
+    "particle": "#skin"
+  }
+}

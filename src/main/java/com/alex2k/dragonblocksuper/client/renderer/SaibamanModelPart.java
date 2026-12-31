@@ -9,16 +9,17 @@ import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneMod
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 enum SaibamanModelPart {
+    HEAD("head", 0, 0.725F, -0.025F, 0),
     BODY("body", 0, 0, 0, 0),
-    LEFT_ARM("left_arm", -0.1806F, 0.8091F, 0.0039F, 1),
-    RIGHT_ARM("right_arm", 0.1806F, 0.8091F, 0.0039F, -1),
-    LEFT_LEG("left_leg", -0.0635F, 0.4565F, 0.0039F, -1),
-    RIGHT_LEG("right_leg", 0.0635F, 0.4565F, 0.0039F, 1);
+    LEFT_ARM("left_arm", -0.2175F, 0.675F, -0.0125F, 1),
+    RIGHT_ARM("right_arm", 0.2175F, 0.675F, -0.0125F, -1),
+    LEFT_LEG("left_leg", -0.09F, 0.39F, 0.0125F, -1),
+    RIGHT_LEG("right_leg", 0.09F, 0.39F, 0.0125F, 1);
 
     private final Identifier id;
     private final StandaloneModelKey<BlockStateModelPart> key;
 
-    // Joint positions in the exported OBJ, measured from the common foot origin.
+    // Joint positions in blocks from the common foot origin. They match tools/saibaman/build_saibaman.py.
     final float pivotX;
     final float pivotY;
     final float pivotZ;

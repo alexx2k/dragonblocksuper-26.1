@@ -2,10 +2,16 @@ package com.alex2k.dragonblocksuper.item;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.block.ModBlocks;
+import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleSize;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,6 +34,20 @@ public class ModItems {
             capsule("capsule_storage_medium", CapsuleSize.MEDIUM);
     public static final DeferredItem<CapsuleStorageItem> CAPSULE_STORAGE_LARGE =
             capsule("capsule_storage_large", CapsuleSize.LARGE);
+
+    /** Shows the way to the current quest. The needle and the tracker both read the client's story. */
+    public static final DeferredItem<Item> DRAGON_RADAR =
+            ITEMS.registerSimpleItem("dragon_radar", properties -> properties.stacksTo(1));
+
+    public static final DeferredItem<NimbusItem> FLYING_NIMBUS =
+            ITEMS.registerItem("flying_nimbus", NimbusItem::new, properties -> properties.stacksTo(1));
+
+    /** One for every character, in story order. */
+    public static final List<DeferredItem<SpawnEggItem>> CHARACTER_EGGS = CharacterKind.all()
+            .map(kind -> ITEMS.registerItem(kind.id() + "_spawn_egg", SpawnEggItem::new,
+                    properties -> properties.spawnEgg(BuiltInRegistries.ENTITY_TYPE.getValue(
+                            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, kind.id())))))
+            .toList();
 
     private static DeferredItem<CapsuleStorageItem> capsule(String name, CapsuleSize size) {
         return ITEMS.registerItem(

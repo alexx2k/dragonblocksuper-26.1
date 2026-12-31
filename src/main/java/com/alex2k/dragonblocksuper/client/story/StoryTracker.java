@@ -1,0 +1,103 @@
+package com.alex2k.dragonblocksuper.client.story;
+
+import com.alex2k.dragonblocksuper.ClientConfig;
+import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
+import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
+import com.alex2k.dragonblocksuper.story.Quest;
+import com.alex2k.dragonblocksuper.story.Story;
+import com.alex2k.dragonblocksuper.story.encounter.Encounters;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+/** The current step in the top left corner, with an arrow and a distance when it leads somewhere. */
+public final class StoryTracker {
+    private static final String KEY = "hud.dragonblocksuper.story.";
+    private static final int WIDTH = 132;
+    /** Half a boss bar, which sits in the middle of the top edge. */
+    private static final int BOSS_BAR_HALF_WIDTH = 91;
+    private static final int BOSS_BAR_HEIGHT = 32;
+
+    private StoryTracker() {
+    }
+
+    public static void render(GuiGraphicsExtractor g, DeltaTracker deltaTracker) {
+        Minecraft minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || minecraft.options.hideGui || player.isSpectator()
+                || minecraft.getDebugOverlay().showDebugScreen() || !ClientConfig.SHOW_STORY_TRACKER.get()) {
+            return;
+        }
+        Component title = title();
+        if (title == null) {
+            return;
+        }
+        var font = minecraft.font;
+        var lines = font.split(objective(), WIDTH - 11);
+        var destination = ClientStory.destination();
+        int rows = Math.min(3, lines.size());
+        int height = 15 + rows * 9 + (destination.isPresent() ? 11 : 0);
+        int x = 4;
+        int y = g.guiWidth() / 2 - BOSS_BAR_HALF_WIDTH < x + WIDTH + 4 ? BOSS_BAR_HEIGHT : 4;
+
+        g.fill(x, y, x + WIDTH, y + height, 0xD0111B2E);
+        g.outline(x, y, WIDTH, height, ClassicUi.FRAME);
+        g.fill(x + 1, y + 1, x + 3, y + height - 1, ClassicUi.GOLD);
+        ClassicUi.text(g, font, title, x + 7, y + 4, WIDTH - 11, ClassicUi.GOLD);
+        for (int i = 0; i < rows; i++) {
+            g.text(font, lines.get(i), x + 7, y + 14 + i * 9, ClassicUi.TEXT);
+        }
+        if (destination.isPresent()) {
+            way(g, minecraft, destination.get(), x + 7, y + 15 + rows * 9,
+                    deltaTracker.getGameTimeDeltaPartialTick(false));
+        }
+    }
+
+    private static Component title() {
+        var progress = ClientStory.progress();
+        if (progress.quest().isPresent()) {
+            return ClientStory.step().isEmpty() ? null
+                    : Component.translatable(Quest.titleKey(progress.quest().get()));
+        }
+        return progress.completed().isEmpty() ? null : Component.translatable(KEY + "chapter");
+    }
+
+    /** The current step's text, for the tracker and the Quests page. */
+    static Component objective() {
+        var progress = ClientStory.progress();
+        var step = ClientStory.step().orElse(null);
+        if (step == null) {
+            return Component.translatable(KEY + (progress.completed().contains(Story.FINALE) ? "finished" : "more_to_come"));
+        }
+        if (ClientStory.needsRadar()) {
+            return Component.translatable(KEY + "needs_radar");
+        }
+        var text = Component.translatable(Quest.stepKey(progress.quest().orElseThrow(), progress.step()));
+        int goal = switch (step.type()) {
+            case DELIVER -> step.count();
+            case ENCOUNTER -> Encounters.goal(step.encounter().orElseThrow());
+            default -> 0;
+        };
+        return goal == 0 ? text
+                : Component.translatable(KEY + "count", text, Math.min(progress.count(), goal), goal);
+    }
+
+    private static void way(GuiGraphicsExtractor g, Minecraft minecraft, BlockPos to, int x, int y,
+                            float partialTick) {
+        var from = minecraft.player.getEyePosition(partialTick);
+        double dx = to.getX() + 0.5 - from.x;
+        double dz = to.getZ() + 0.5 - from.z;
+        float turn = (float) Mth.atan2(-dx, dz) - minecraft.player.getViewYRot(partialTick) * Mth.DEG_TO_RAD;
+        g.pose().pushMatrix();
+        g.pose().translate(x + 3.5F, y + 3.5F);
+        g.pose().rotate(turn);
+        g.pose().translate(-3.5F, -3.5F);
+        PixelIcon.ARROW.draw(g, 0, 0, ClassicUi.CYAN);
+        g.pose().popMatrix();
+        g.text(minecraft.font, Component.translatable(KEY + "distance", Math.round(Math.sqrt(dx * dx + dz * dz))),
+                x + 12, y, ClassicUi.CYAN);
+    }
+}

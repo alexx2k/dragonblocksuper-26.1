@@ -2,14 +2,15 @@ package com.alex2k.dragonblocksuper.player.event;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerData;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
-import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -51,6 +52,9 @@ public class PlayerEvents {
             } else {
                 serverPlayer.getData(ModAttachments.CHARACTER_APPEARANCE);
             }
+            Abilities.grantBasics(serverPlayer);
+            serverPlayer.syncData(ModAttachments.ABILITIES);
+            serverPlayer.syncData(ModAttachments.MOVE_BOOK);
             PlayerDataSync.sync(serverPlayer);
         }
     }

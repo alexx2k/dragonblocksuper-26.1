@@ -5,9 +5,9 @@ package com.alex2k.dragonblocksuper.client.aura;
  * inner ring. Colour fades in from a clear middle and the outline is made only of the flames. Everything is generated,
  * so no aura textures are needed.
  */
-final class AuraMesh {
+public final class AuraMesh {
     /** Receives the quads, four vertices at a time. */
-    interface Sink {
+    public interface Sink {
         void vertex(float x, float y, float depth, int argb);
     }
 
@@ -162,7 +162,7 @@ final class AuraMesh {
         sink.vertex(x, y, depth, (int) (Math.clamp(alpha, 0.0F, 1.0F) * 255) << 24 | color);
     }
 
-    static int lighten(int rgb, float amount) {
+    public static int lighten(int rgb, float amount) {
         int r = (rgb >> 16) & 255;
         int g = (rgb >> 8) & 255;
         int b = rgb & 255;
@@ -172,14 +172,14 @@ final class AuraMesh {
         return r << 16 | g << 8 | b;
     }
 
-    private static int shade(int rgb, float amount) {
+    public static int shade(int rgb, float amount) {
         int r = (int) (((rgb >> 16) & 255) * amount);
         int g = (int) (((rgb >> 8) & 255) * amount * amount);
         int b = (int) ((rgb & 255) * amount * amount);
         return r << 16 | g << 8 | b;
     }
 
-    private static float hash(int value) {
+    public static float hash(int value) {
         int x = value * 0x45d9f3b;
         x = ((x >>> 16) ^ x) * 0x45d9f3b;
         x = (x >>> 16) ^ x;

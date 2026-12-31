@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dragonblocksuper:models/entity/saibaman/head.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "skin": "dragonblocksuper:entity/saibaman",
+    "particle": "#skin"
+  }
+}

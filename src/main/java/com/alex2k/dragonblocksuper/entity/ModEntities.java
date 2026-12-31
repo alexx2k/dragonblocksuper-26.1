@@ -1,10 +1,23 @@
 package com.alex2k.dragonblocksuper.entity;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
+import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
+import com.alex2k.dragonblocksuper.entity.ki.KiBurstEntity;
 import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
+import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
+import com.alex2k.dragonblocksuper.story.entity.BearThief;
+import com.alex2k.dragonblocksuper.story.entity.Nimbus;
+import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
+import com.alex2k.dragonblocksuper.story.entity.StoryProp;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -37,8 +50,81 @@ public class ModEntities {
                     .updateInterval(1)
     );
 
+    // Both are over within seconds and never saved.
+    public static final DeferredHolder<EntityType<?>, EntityType<KiWaveEntity>> KI_WAVE =
+            ENTITY_TYPES.registerEntityType("ki_wave", KiWaveEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.1F, 0.1F).clientTrackingRange(8).updateInterval(1).fireImmune()
+                            .noSummon().noSave());
+    public static final DeferredHolder<EntityType<?>, EntityType<KiBurstEntity>> KI_BURST =
+            ENTITY_TYPES.registerEntityType("ki_burst", KiBurstEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.1F, 0.1F).clientTrackingRange(8).fireImmune().noSummon().noSave());
+
+    // Characters of the story. They are placed by the world's story sites and never saved with it. IDs are permanent.
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> BULMA =
+            friendly("bulma", StoryNpc.BULMA, 0.6F, 1.7F, 1.55F);
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> CHILD_GOKU =
+            friendly("child_goku", StoryNpc.GOKU, 0.6F, 1.25F, 1.05F);
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> TURTLE =
+            friendly("turtle", StoryNpc.TURTLE, 1.2F, 0.45F, 0.3F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BearThief>> BEAR_THIEF =
+            ENTITY_TYPES.registerEntityType("bear_thief", BearThief::new, MobCategory.MISC,
+                    builder -> builder.sized(0.6F, 1.95F).eyeHeight(1.74F).clientTrackingRange(8)
+                            .fireImmune().noLootTable().noSave());
+
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> GRANDMA =
+            friendly("grandma", Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "grandma"), 0.6F, 1.95F, 1.65F);
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryProp>> CAPSULE = prop("dropped_capsule");
+    public static final DeferredHolder<EntityType<?>, EntityType<StoryProp>> RUBBLE = prop("rubble");
+
+    private static DeferredHolder<EntityType<?>, EntityType<StoryProp>> prop(String path) {
+        return ENTITY_TYPES.registerEntityType(path, (type, level) -> new StoryProp(type, level, path),
+                MobCategory.MISC, builder -> builder.sized(0.9F, 0.9F).eyeHeight(0.55F).clientTrackingRange(8)
+                        .fireImmune().noLootTable().noSave());
+    }
+
+    /** Story sites use the same permanent entity types and models as the spawn eggs. */
+    public static final Map<CharacterKind, DeferredHolder<EntityType<?>, EntityType<CharacterEntity>>> CHARACTERS =
+            characters(CharacterKind.MASTER_ROSHI, CharacterKind.FLYING_NIMBUS, CharacterKind.OOLONG,
+                    CharacterKind.YAMCHA, CharacterKind.PUAR, CharacterKind.OX_KING, CharacterKind.CHILD_CHI_CHI,
+                    CharacterKind.PILAF, CharacterKind.SHU, CharacterKind.MAI, CharacterKind.PILAF_MACHINE,
+                    CharacterKind.GREAT_APE, CharacterKind.SHENRON);
+
+    private static Map<CharacterKind, DeferredHolder<EntityType<?>, EntityType<CharacterEntity>>> characters(
+            CharacterKind... kinds) {
+        var types = new LinkedHashMap<CharacterKind, DeferredHolder<EntityType<?>, EntityType<CharacterEntity>>>();
+        for (var kind : kinds) {
+            var form = kind.form(0);
+            types.put(kind, ENTITY_TYPES.registerEntityType(kind.id(),
+                    (type, level) -> kind == CharacterKind.FLYING_NIMBUS
+                            ? new Nimbus(type, level) : new StoryNpc(type, level, kind), MobCategory.MISC,
+                    builder -> builder.sized(form.width(), form.height()).eyeHeight(form.eyes())
+                            .clientTrackingRange(form.height() > 5 ? 12 : 8)
+                            .updateInterval(kind == CharacterKind.FLYING_NIMBUS ? 1 : 3).noLootTable()));
+        }
+        return Collections.unmodifiableMap(types);
+    }
+
+    private static DeferredHolder<EntityType<?>, EntityType<StoryNpc>> friendly(
+            String name, Identifier npc, float width, float height, float eyes) {
+        return ENTITY_TYPES.registerEntityType(name, (type, level) -> new StoryNpc(type, level, npc),
+                MobCategory.MISC, builder -> builder.sized(width, height).eyeHeight(eyes).clientTrackingRange(8)
+                        .fireImmune().noLootTable().noSave());
+    }
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(SAIBAMAN.get(), SaibamanEntity.createAttributes().build());
         event.put(GOKU.get(), Mob.createMobAttributes().build());
+        event.put(BULMA.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25).build());
+        event.put(CHILD_GOKU.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.32).build());
+        event.put(GRANDMA.get(), Mob.createMobAttributes().build());
+        event.put(CAPSULE.get(), Mob.createMobAttributes().build());
+        event.put(RUBBLE.get(), Mob.createMobAttributes().build());
+        event.put(TURTLE.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.1).build());
+        event.put(BEAR_THIEF.get(), BearThief.createAttributes().build());
+        CHARACTERS.forEach((kind, type) -> event.put(type.get(), Mob.createMobAttributes()
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                // The giants step over what would stop a person.
+                .add(Attributes.STEP_HEIGHT, Math.max(0.6, kind.form(0).height() * 0.3)).build()));
     }
 }

@@ -2,8 +2,12 @@ package com.alex2k.dragonblocksuper.client;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.aura.AuraRenderer;
+import com.alex2k.dragonblocksuper.client.flight.FlightHud;
+import com.alex2k.dragonblocksuper.client.hud.HealthHud;
 import com.alex2k.dragonblocksuper.client.hud.KiHudLayer;
+import com.alex2k.dragonblocksuper.client.hud.SkillHud;
 import com.alex2k.dragonblocksuper.client.screen.CapsuleStorageScreen;
+import com.alex2k.dragonblocksuper.client.story.StoryTracker;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
 import net.minecraft.resources.Identifier;
@@ -45,6 +49,27 @@ public class ClientModEvents {
         event.registerBelowAll(
                 Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "first_person_aura"),
                 AuraRenderer::renderFirstPerson
+        );
+
+        event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, HealthHud::render);
+
+        event.registerAbove(
+                VanillaGuiLayers.HOTBAR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "flight_icon"),
+                FlightHud::render
+        );
+
+        event.registerAbove(
+                VanillaGuiLayers.HOTBAR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "skill_icons"),
+                SkillHud::render
+        );
+
+        // Under the boss bars and everything after them, so it never covers those.
+        event.registerBelow(
+                VanillaGuiLayers.BOSS_OVERLAY,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "story_tracker"),
+                StoryTracker::render
         );
 
         // Just above the air bubbles, so the narrow layout can stack on vanilla's status rows.

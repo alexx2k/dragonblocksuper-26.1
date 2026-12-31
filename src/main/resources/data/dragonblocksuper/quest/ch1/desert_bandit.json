@@ -1,0 +1,42 @@
+{
+  "requires": [
+    "ch1/oolong"
+  ],
+  "reminder": "bulma",
+  "radar": true,
+  "steps": [
+    {
+      "type": "reach",
+      "site": "hideout",
+      "radius": 24,
+      "lines": [
+        "yamcha",
+        "puar"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "hideout",
+      "encounter": "yamcha",
+      "lines": [
+        "bulma",
+        "yamcha"
+      ]
+    },
+    {
+      "type": "interact",
+      "site": "hideout",
+      "npc": "dropped_capsule",
+      "lines": [
+        "oolong",
+        "puar"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 70,
+    "items": [
+      "dragonblocksuper:capsule_storage_small"
+    ]
+  }
+}

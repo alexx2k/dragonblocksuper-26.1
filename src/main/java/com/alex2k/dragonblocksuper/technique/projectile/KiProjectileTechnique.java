@@ -1,6 +1,5 @@
 package com.alex2k.dragonblocksuper.technique.projectile;
 
-import com.alex2k.dragonblocksuper.technique.KiTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
 
 public record KiProjectileTechnique(
@@ -12,7 +11,7 @@ public record KiProjectileTechnique(
         int colour,
         float knockback,
         KiImpactType impactType
-) implements KiTechnique {
+) {
 
     public KiProjectileTechnique {
         if (kiCost < 0) {

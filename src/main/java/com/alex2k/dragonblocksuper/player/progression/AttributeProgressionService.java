@@ -1,9 +1,11 @@
 package com.alex2k.dragonblocksuper.player.progression;
 
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
+import com.alex2k.dragonblocksuper.story.Story;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class AttributeProgressionService {
@@ -31,14 +33,7 @@ public final class AttributeProgressionService {
         }
         var data = PlayerDataHelper.get(player);
         var attributes = data.getAttributes();
-        int currentValue = switch (type) {
-            case STRENGTH -> attributes.getStrength();
-            case VITALITY -> attributes.getVitality();
-            case SPIRIT -> attributes.getSpirit();
-            case AGILITY -> attributes.getAgility();
-            case CONTROL -> attributes.getControl();
-            case WILLPOWER -> attributes.getWillpower();
-        };
+        int currentValue = type.get(attributes);
 
         long cost = upgradeCost(currentValue);
         int balance = data.getTrainingPoints();
@@ -46,18 +41,12 @@ public final class AttributeProgressionService {
             return false;
         }
 
-        int upgraded = currentValue + 1;
-        switch (type) {
-            case STRENGTH -> attributes.setStrength(upgraded);
-            case VITALITY -> attributes.setVitality(upgraded);
-            case SPIRIT -> attributes.setSpirit(upgraded);
-            case AGILITY -> attributes.setAgility(upgraded);
-            case CONTROL -> attributes.setControl(upgraded);
-            case WILLPOWER -> attributes.setWillpower(upgraded);
-        }
+        type.set(attributes, currentValue + 1);
         data.setTrainingPoints(balance - (int) cost);
         PlayerStatModifiers.apply(player);
         PlayerForms.checkProgressionUnlocks(player);
+        Abilities.checkLevel(player);
+        Story.attributeRaised(player);
         return true;
     }
 }

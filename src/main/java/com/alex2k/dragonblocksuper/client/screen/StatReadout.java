@@ -1,5 +1,7 @@
 package com.alex2k.dragonblocksuper.client.screen;
 
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import net.minecraft.client.Minecraft;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.player.data.Attributes;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
@@ -38,8 +40,11 @@ record StatReadout(Component effect, Component next, Component detail) {
             case AGILITY -> make("speed", capped,
                     "+" + decimal(PlayerStatCalculator.getMovementSpeedBonus(rank) * 100) + "%",
                     "+" + decimal(PlayerStatCalculator.getMovementSpeedBonus(after) * 100) + "%",
-                    line("armor", decimal(PlayerStatCalculator.getArmorBonus(rank)),
-                            decimal(PlayerStatCalculator.getArmorBonus(after))));
+                    knowsFlight()
+                            ? line("armor_flight", decimal(PlayerStatCalculator.getArmorBonus(rank)),
+                                    decimal(PlayerStatCalculator.getArmorBonus(after)), flight(rank), flight(after))
+                            : line("armor", decimal(PlayerStatCalculator.getArmorBonus(rank)),
+                                    decimal(PlayerStatCalculator.getArmorBonus(after))));
             case CONTROL -> make("ki", capped,
                     Integer.toString(PlayerStatCalculator.getMaxKi(spirit, rank)),
                     Integer.toString(PlayerStatCalculator.getMaxKi(spirit, after)),
@@ -59,12 +64,12 @@ record StatReadout(Component effect, Component next, Component detail) {
         return Component.translatable(KEY + name, values);
     }
 
-    private static Component recovery(int now, int next) {
-        return now == next ? line("recovery_same", now) : line("recovery", now, next);
+    private static Component recovery(String now, String next) {
+        return now.equals(next) ? line("recovery_same", now) : line("recovery", now, next);
     }
 
-    private static int regen(int spirit, int control) {
-        return PlayerStatCalculator.getKiRegen(new Attributes(1, 1, spirit, 1, control, 1));
+    private static String regen(int spirit, int control) {
+        return decimal(PlayerStatCalculator.getKiRegen(new Attributes(1, 1, spirit, 1, control, 1)));
     }
 
     /** The reward bonus as a percentage, read from the shared formula with a base of 100. */
@@ -72,7 +77,18 @@ record StatReadout(Component effect, Component next, Component detail) {
         return PlayerStatCalculator.getTrainingReward(100, control) - 100;
     }
 
-    private static String decimal(double value) {
+    /** Flight is not mentioned to anyone who has never been taught it. */
+    static boolean knowsFlight() {
+        var player = Minecraft.getInstance().player;
+        return player != null && Abilities.book(player).knows(Abilities.FLIGHT);
+    }
+
+    /** Flying speed as a percentage of Creative's. */
+    private static int flight(int agility) {
+        return Math.round(PlayerStatCalculator.getFlightSpeed(agility) / 0.05F * 100);
+    }
+
+    static String decimal(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 }

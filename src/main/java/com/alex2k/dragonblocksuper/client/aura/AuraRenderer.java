@@ -1,9 +1,11 @@
 package com.alex2k.dragonblocksuper.client.aura;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.flight.FlightClientEvents;
 import com.alex2k.dragonblocksuper.player.aura.AuraState;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.flight.FlightMode;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import java.util.HashMap;
@@ -14,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -96,6 +99,18 @@ public final class AuraRenderer {
             int seed = player.getId();
             AuraShape shape = AuraShape.at(visual.refinement).surged(visual.surge, visual.time);
             Visual drawn = visual;
+            // Sprint flight swings the flames round so they trail behind, on screen, like a comet tail.
+            float trail = 0.0F;
+            if (FlightClientEvents.mode(player) == FlightMode.SPRINT) {
+                Vec3 motion = player.position().subtract(player.xo, player.yo, player.zo);
+                motion = motion.lengthSqr() > 1.0E-4 ? motion.normalize() : player.getLookAngle();
+                float right = (float) (motion.z * awayX - motion.x * awayZ);
+                float up = (float) motion.y;
+                float onScreen = Math.min(1.0F, (float) Math.sqrt(right * right + up * up) * 1.5F);
+                trail = (float) Math.atan2(right, -up) * onScreen;
+            }
+            float sin = Mth.sin(trail);
+            float cos = Mth.cos(trail);
 
             var poseStack = event.getPoseStack();
             poseStack.pushPose();
@@ -103,11 +118,13 @@ public final class AuraRenderer {
             poseStack.translate(dx + awayX * 0.28, position.y - camera.y, dz + awayZ * 0.28);
             // Position and colour only, so the flames are not shaded like a solid surface.
             event.getSubmitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.debugQuads(),
-                    (pose, buffer) -> new AuraMesh((x, y, depth, argb) -> buffer
-                            // x runs along the viewer's right, depth away from the camera.
-                            .addVertex(pose, depth * awayX - x * awayZ, y, x * awayX + depth * awayZ)
-                            .setColor(argb))
-                            .draw(shape, drawn.color, drawn.strength, time, seed));
+                    (pose, buffer) -> new AuraMesh((x, y, depth, argb) -> {
+                        // x runs along the viewer's right, depth away from the camera. Turned about mid-body.
+                        float across = x * cos - (y - 0.9F) * sin;
+                        float height = 0.9F + x * sin + (y - 0.9F) * cos;
+                        buffer.addVertex(pose, depth * awayX - across * awayZ, height, across * awayX + depth * awayZ)
+                                .setColor(argb);
+                    }).draw(shape, drawn.color, drawn.strength, time, seed));
             poseStack.popPose();
         }
     }

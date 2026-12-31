@@ -1,0 +1,13 @@
+{
+  "reminder": "bulma",
+  "steps": [
+    { "type": "talk", "site": "camp", "npc": "bulma", "lines": ["bulma", "bulma", "bulma"] },
+    { "type": "deliver", "site": "camp", "npc": "goku", "item": "#dragonblocksuper:cooked_meals", "count": 3,
+      "intro": ["goku"], "lines": ["goku", "goku"] },
+    { "type": "encounter", "site": "camp", "encounter": "goku_spar", "lines": ["goku"],
+      "rewards": { "training_points": 70 } },
+    { "type": "upgrade" },
+    { "type": "talk", "site": "camp", "npc": "bulma", "lines": ["bulma", "bulma"] }
+  ],
+  "rewards": { "items": ["dragonblocksuper:dragon_radar"], "dragon_balls": [2, 4, 5] }
+}

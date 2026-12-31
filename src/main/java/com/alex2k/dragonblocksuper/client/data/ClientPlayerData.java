@@ -1,5 +1,8 @@
 package com.alex2k.dragonblocksuper.client.data;
 
+import com.alex2k.dragonblocksuper.move.MoveStats;
+import com.alex2k.dragonblocksuper.move.Moves;
+import com.alex2k.dragonblocksuper.move.PlayerMove;
 import com.alex2k.dragonblocksuper.player.data.Race;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 
@@ -124,5 +127,11 @@ public final class ClientPlayerData {
             case CONTROL -> control;
             case WILLPOWER -> willpower;
         };
+    }
+
+    /** What one of the local player's moves does right now, or null if its mod is gone. */
+    public static MoveStats moveStats(PlayerMove own) {
+        return Moves.find(own.move()).map(move -> MoveStats.of(move, own, getAttribute(AttributeType.WILLPOWER),
+                getReleasePercent() / 100.0F)).orElse(null);
     }
 }

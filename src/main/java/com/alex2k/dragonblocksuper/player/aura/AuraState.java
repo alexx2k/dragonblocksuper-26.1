@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.player.aura;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.flight.FlightMode;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.form.Transformations.Charge;
@@ -19,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
  * @param source   {@link #NONE}, {@link PlayerForms#BASE} while charging Ki in base form, or a form ID
  * @param mastery  how mastered that form is, from 0 to 1000
  * @param rising   true while the transformation is still charging
- * @param charging true while the player holds Charge Ki. The aura surges, in or out of a form
+ * @param charging true while the player holds Charge Ki or is sprint flying. The aura surges, in or out of a form
  */
 public record AuraState(Identifier source, int mastery, boolean rising, boolean charging) {
     public static final Identifier NO_AURA =
@@ -45,15 +46,17 @@ public record AuraState(Identifier source, int mastery, boolean rising, boolean 
         if (!player.isAlive() || player.isSpectator()) {
             return NONE;
         }
+        // Sprint flight flares the aura the way charging does.
+        boolean surging = state.isCharging() || FlightMode.of(player) == FlightMode.SPRINT;
         Charge charge = state.transformationCharge();
         if (charge != null) {
-            return of(player, charge.form(), true, state.isCharging());
+            return of(player, charge.form(), true, surging);
         }
         PlayerForm active = PlayerForms.active(player).orElse(null);
         if (active != null) {
-            return of(player, active, false, state.isCharging());
+            return of(player, active, false, surging);
         }
-        return state.isCharging() ? new AuraState(PlayerForms.BASE, 0, false, true) : NONE;
+        return surging ? new AuraState(PlayerForms.BASE, 0, false, true) : NONE;
     }
 
     private static AuraState of(ServerPlayer player, PlayerForm form, boolean rising, boolean charging) {

@@ -1,0 +1,452 @@
+package com.alex2k.dragonblocksuper.story;
+
+import com.alex2k.dragonblocksuper.item.ModItems;
+import com.alex2k.dragonblocksuper.move.Moves;
+import com.alex2k.dragonblocksuper.network.DialoguePayload;
+import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
+import com.alex2k.dragonblocksuper.player.progression.AttributeType;
+import com.alex2k.dragonblocksuper.story.encounter.Encounters;
+import com.alex2k.dragonblocksuper.story.entity.Nimbus;
+import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.IntFunction;
+import java.util.stream.IntStream;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * The server rules of the story. Every step ends in {@link #finishStep}, which first checks that the player is still on
+ * that step, then moves them on, then pays. So nothing can pay twice, however often it is asked for.
+ */
+public final class Story {
+    public static final Identifier FINALE = StorySites.id("ch1/full_moon");
+    public static final Identifier WISH = StorySites.id("ch1/emperors_wish");
+    private static final Identifier MOUNTAIN = StorySites.id("ch1/fire_mountain");
+    private static final Identifier SAIYAN_ASIDE = StorySites.id("you");
+    private static final Identifier ROSHI = StorySites.id("master_roshi");
+    private static final double TALK_RANGE = 10;
+
+    private enum Kind { TALK, DELIVER, PLAIN }
+
+    /** Dialogue a player has open. Only the server's own record of it counts when the client says it was closed. */
+    private record Dialogue(int id, Kind kind, Identifier quest, int step, StoryNpc npc) {
+    }
+
+    private static final Map<UUID, Dialogue> OPEN = new HashMap<>();
+    private static int nextDialogue;
+
+    private Story() {
+    }
+
+    public static StoryProgress progress(Player player) {
+        return player.getExistingData(ModAttachments.STORY).orElse(StoryProgress.EMPTY);
+    }
+
+    private static void save(ServerPlayer player, StoryProgress progress) {
+        player.setData(ModAttachments.STORY, progress);
+    }
+
+    private static boolean canPlay(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator()
+                && player.getData(ModAttachments.CHARACTER_APPEARANCE).created();
+    }
+
+    /** Begins the next quest for a character without one: a new one, one from before the story, or after an update. */
+    public static void refresh(ServerPlayer player) {
+        var progress = progress(player);
+        if (player.getData(ModAttachments.CHARACTER_APPEARANCE).created() && progress.quest().isEmpty()) {
+            var next = startNext(progress);
+            if (!next.equals(progress)) {
+                save(player, next);
+            }
+        }
+    }
+
+    private static StoryProgress startNext(StoryProgress progress) {
+        return Quests.next(progress.completed()).map(id -> progress.at(id, 0)).orElse(progress);
+    }
+
+    private static Optional<Quest> current(StoryProgress progress) {
+        // A changed data pack may have dropped the quest or shortened it. Progress waits, untouched.
+        return progress.quest().flatMap(Quests::find)
+                .filter(quest -> progress.step() >= 0 && progress.step() < quest.steps().size());
+    }
+
+    static boolean needsProp(ServerPlayer player, Identifier site) {
+        var progress = progress(player);
+        return current(progress).map(quest -> quest.steps().get(progress.step()))
+                .filter(step -> step.type() == Quest.Type.INTERACT)
+                .flatMap(Quest.Step::site).filter(site::equals).isPresent();
+    }
+
+    // Talking
+
+    /** A player used a character. */
+    public static void interact(ServerPlayer player, StoryNpc npc) {
+        if (!canPlay(player) || npc.site() == null || npc.isRemoved() || npc.level() != player.level()
+                || player.distanceTo(npc) > TALK_RANGE) {
+            return;
+        }
+        var progress = progress(player);
+        var quest = current(progress).orElse(null);
+        if (quest != null) {
+            Identifier id = progress.quest().orElseThrow();
+            int index = progress.step();
+            var step = quest.steps().get(index);
+            boolean here = step.site().isEmpty() || step.site().get().equals(npc.site());
+            if (here && step.npc().filter(npc.npcId()::equals).isPresent()) {
+                if (step.type() == Quest.Type.INTERACT) {
+                    finishStep(player, id, index, true);
+                    if (npc instanceof Nimbus) {
+                        Nimbus.summon(player);
+                    }
+                    return;
+                }
+                if (step.type() == Quest.Type.TALK) {
+                    open(player, Kind.TALK, id, index, npc, step.lines(), line -> Quest.lineKey(id, index, line));
+                    return;
+                }
+                if (step.type() == Quest.Type.DELIVER) {
+                    if (progress.count() == 0 && !step.intro().isEmpty()) {
+                        open(player, Kind.DELIVER, id, index, npc, step.intro(),
+                                line -> Quest.introKey(id, index, line));
+                    } else {
+                        deliver(player, npc);
+                    }
+                    return;
+                }
+            }
+        }
+        if (npc.npcId().equals(StoryNpc.BULMA) && hasEarnedRadar(progress) && !carriesRadar(player)) {
+            replaceRadar(player);
+            return;
+        }
+        if (npc.npcId().equals(ROSHI) && Nimbus.earned(player)) {
+            if (!player.getInventory().contains(stack -> stack.is(ModItems.FLYING_NIMBUS))) {
+                boolean given = player.getInventory().add(new ItemStack(ModItems.FLYING_NIMBUS.get()));
+                say(player, ROSHI, "npc.dragonblocksuper.master_roshi." + (given ? "new_nimbus" : "no_room"));
+                return;
+            }
+            if (progress.completed().contains(FINALE)) {
+                say(player, ROSHI, "npc.dragonblocksuper.master_roshi.later");
+                return;
+            }
+        }
+        remind(player, npc, progress);
+    }
+
+    private static void open(ServerPlayer player, Kind kind, Identifier quest, int step, StoryNpc npc,
+                             List<Identifier> speakers, IntFunction<String> key) {
+        var lines = IntStream.range(0, speakers.size())
+                .filter(i -> !speakers.get(i).equals(SAIYAN_ASIDE)
+                        || PlayerDataHelper.get(player).getRace() == Race.SAIYAN)
+                .mapToObj(i -> new DialoguePayload.Line(Quest.speakerKey(speakers.get(i)), key.apply(i))).toList();
+        if (!lines.isEmpty()) {
+            var dialogue = new Dialogue(++nextDialogue, kind, quest, step, npc);
+            OPEN.put(player.getUUID(), dialogue);
+            PacketDistributor.sendToPlayer(player, new DialoguePayload(dialogue.id(), lines));
+        }
+    }
+
+    private static void say(ServerPlayer player, Identifier speaker, String key) {
+        open(player, Kind.PLAIN, null, 0, null, List.of(speaker), ignored -> key);
+    }
+
+    /** The client closed or skipped a dialogue. Both count as having heard it. */
+    public static void closeDialogue(ServerPlayer player, int id) {
+        var dialogue = OPEN.get(player.getUUID());
+        if (dialogue == null || dialogue.id() != id) {
+            return;
+        }
+        OPEN.remove(player.getUUID());
+        if (dialogue.kind() == Kind.PLAIN || !canPlay(player) || dialogue.npc().isRemoved()
+                || dialogue.npc().level() != player.level() || player.distanceTo(dialogue.npc()) > TALK_RANGE
+                || !progress(player).isOn(dialogue.quest(), dialogue.step())) {
+            return;
+        }
+        if (dialogue.kind() == Kind.TALK) {
+            finishStep(player, dialogue.quest(), dialogue.step(), false);
+        } else {
+            deliver(player, dialogue.npc());
+        }
+    }
+
+    public static boolean isListening(ServerPlayer player) {
+        return OPEN.containsKey(player.getUUID());
+    }
+
+    static void forgetDialogue(Player player) {
+        OPEN.remove(player.getUUID());
+    }
+
+    /** With nothing new to say, a character repeats its own reminder, or else the current quest's. */
+    private static void remind(ServerPlayer player, StoryNpc npc, StoryProgress progress) {
+        var recent = new ArrayList<Identifier>();
+        progress.quest().ifPresent(recent::add);
+        recent.addAll(progress.completed().reversed());
+        recent.removeIf(id -> Quests.find(id).isEmpty());
+        if (recent.isEmpty()) {
+            return;
+        }
+        Identifier chosen = recent.stream()
+                .filter(id -> Quests.find(id).orElseThrow().reminder().equals(npc.npcId()))
+                .findFirst().orElse(recent.getFirst());
+        say(player, Quests.find(chosen).orElseThrow().reminder(), Quest.reminderKey(chosen));
+    }
+
+    private static void deliver(ServerPlayer player, StoryNpc npc) {
+        var progress = progress(player);
+        var quest = current(progress).orElse(null);
+        if (quest == null) {
+            return;
+        }
+        int index = progress.step();
+        var step = quest.steps().get(index);
+        if (step.type() != Quest.Type.DELIVER) {
+            return;
+        }
+        int wanted = step.count() - progress.count();
+        int taken = wanted <= 0 ? 0 : player.getInventory().clearOrCountMatchingItems(
+                stack -> stack.is(step.item().orElseThrow()), wanted, player.inventoryMenu.getCraftSlots());
+        if (taken > 0) {
+            player.containerMenu.broadcastChanges();
+            save(player, progress.withCount(progress.count() + taken));
+            npc.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
+        }
+        if (taken >= wanted) {
+            finishStep(player, progress.quest().orElseThrow(), index, true);
+        } else {
+            player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.story.still_needs",
+                    npc.getDisplayName(), wanted - taken));
+        }
+    }
+
+    // Moving on
+
+    /** @param speak whether the step's lines still have to be shown */
+    private static void finishStep(ServerPlayer player, Identifier id, int index, boolean speak) {
+        var progress = progress(player);
+        var quest = current(progress).orElse(null);
+        if (quest == null || !progress.isOn(id, index)) {
+            return;
+        }
+        var step = quest.steps().get(index);
+        boolean last = index == quest.steps().size() - 1;
+        save(player, last ? startNext(progress.complete(id)) : progress.at(id, index + 1));
+        give(player, step.rewards());
+        if (id.equals(MOUNTAIN) && index == 2 && step.npc().filter(ROSHI::equals).isPresent()) {
+            StorySites.bring(player, StorySites.MOUNTAIN);
+        }
+        if (id.equals(MOUNTAIN) && index == 3) {
+            // They have just watched how it is done.
+            Abilities.find(Moves.KI_WAVE.id()).ifPresent(wave -> Abilities.teach(player, wave));
+            // Under cover of the blast, to the place the mountain was.
+            StorySites.bring(player, StorySites.RUINS);
+            player.level().sendParticles(player, ParticleTypes.EXPLOSION_EMITTER, true, true,
+                    player.getX(), player.getY() + 2, player.getZ() - 9, 3, 4, 1, 1, 0);
+            player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
+                    SoundSource.PLAYERS, 1, 0.7F);
+        }
+        if (last) {
+            give(player, quest.rewards());
+            if (id.equals(FINALE)) {
+                player.connection.send(new ClientboundSetTitleTextPacket(
+                        Component.translatable("message.dragonblocksuper.story.finished")));
+            }
+            player.sendSystemMessage(Component.translatable("message.dragonblocksuper.story.complete",
+                    Component.translatable(Quest.titleKey(id))));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
+                    0.7F, 1.0F);
+        }
+        if (speak) {
+            open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, index, line));
+        }
+    }
+
+    private static void give(ServerPlayer player, Quest.Rewards rewards) {
+        if (rewards.trainingPoints() > 0) {
+            int gained = AttributeProgressionService.awardTrainingPoints(player, rewards.trainingPoints());
+            PlayerDataSync.sync(player);
+            player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.training_points_gained", gained));
+        }
+        rewards.items().forEach(item -> giveItem(player, item));
+    }
+
+    private static void giveItem(ServerPlayer player, Item item) {
+        var stack = new ItemStack(item);
+        Component name = stack.getHoverName();
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+            player.sendSystemMessage(Component.translatable("message.dragonblocksuper.story.inventory_full", name));
+        }
+    }
+
+    /** Called about once a second. */
+    static void tick(ServerPlayer player, Set<Identifier> missingSites) {
+        if (!canPlay(player)) {
+            return;
+        }
+        refresh(player);
+        var progress = progress(player);
+        var quest = current(progress).orElse(null);
+        if (quest == null) {
+            return;
+        }
+        Identifier id = progress.quest().orElseThrow();
+        var server = player.level().getServer();
+        missingSites.addAll(sitesOf(quest));
+        // Look one quest ahead, so the way is known by the time it starts.
+        var after = new ArrayList<>(progress.completed());
+        after.add(id);
+        Quests.next(after).flatMap(Quests::find).ifPresent(next -> missingSites.addAll(sitesOf(next)));
+        missingSites.removeAll(StorySites.positions(server).keySet());
+
+        for (int i = progress.step(); i < Math.min(progress.step() + 2, quest.steps().size()); i++) {
+            var step = quest.steps().get(i);
+            if (step.type() == Quest.Type.ENCOUNTER) {
+                Identifier site = step.site().orElseThrow();
+                Identifier encounter = step.encounter().orElseThrow();
+                StorySites.position(server, site)
+                        .ifPresent(middle -> Encounters.prepare(player, encounter, site, middle));
+            }
+        }
+
+        int index = progress.step();
+        var step = quest.steps().get(index);
+        if (id.equals(MOUNTAIN) && index <= 3 && player.level().dimension() == Level.OVERWORLD) {
+            StorySites.position(server, StorySites.MOUNTAIN).filter(pos -> player.distanceToSqr(pos.getCenter()) < 128 * 128)
+                    .ifPresent(pos -> {
+                        var peak = pos.offset(0, 27, -24).getCenter();
+                        player.level().sendParticles(player, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true,
+                                peak.x, peak.y, peak.z, 20, 3, 2, 3, 0.03);
+                        player.level().sendParticles(player, ParticleTypes.FLAME, true, true,
+                                peak.x, peak.y - 4, peak.z, 80, 3, 2, 3, 0.02);
+                    });
+        }
+        if (step.type() == Quest.Type.REACH && player.level().dimension() == Level.OVERWORLD) {
+            StorySites.position(server, step.site().orElseThrow()).ifPresent(middle -> {
+                double x = player.getX() - middle.getX() - 0.5;
+                double z = player.getZ() - middle.getZ() - 0.5;
+                if (x * x + z * z <= (double) step.radius() * step.radius()
+                        && (step.radius() > 4 || Math.abs(player.getY() - middle.getY()) <= step.radius())) {
+                    finishStep(player, id, index, true);
+                }
+            });
+        } else if (step.type() == Quest.Type.UPGRADE && Arrays.stream(AttributeType.values()).allMatch(type ->
+                type.get(PlayerDataHelper.get(player).getAttributes()) >= AttributeProgressionService.MAX_TRAINING_RANK)) {
+            // Nothing left to raise.
+            finishStep(player, id, index, true);
+        }
+    }
+
+    private static Set<Identifier> sitesOf(Quest quest) {
+        var sites = new HashSet<Identifier>();
+        quest.steps().forEach(step -> step.site().ifPresent(sites::add));
+        if (sites.contains(StorySites.VILLAGE)) {
+            sites.add(StorySites.OOLONG_HOUSE);
+        }
+        return sites;
+    }
+
+    /** The player bought a rank of an attribute. */
+    public static void attributeRaised(ServerPlayer player) {
+        var progress = progress(player);
+        current(progress).ifPresent(quest -> {
+            if (quest.steps().get(progress.step()).type() == Quest.Type.UPGRADE) {
+                finishStep(player, progress.quest().orElseThrow(), progress.step(), true);
+            }
+        });
+    }
+
+    // Encounters
+
+    public static boolean isOnEncounter(ServerPlayer player, Identifier encounter) {
+        var progress = progress(player);
+        return canPlay(player) && current(progress)
+                .flatMap(quest -> quest.steps().get(progress.step()).encounter())
+                .filter(encounter::equals).isPresent();
+    }
+
+    public static void sceneDialogue(ServerPlayer player, Identifier encounter) {
+        if (isOnEncounter(player, encounter)) {
+            var progress = progress(player);
+            Identifier id = progress.quest().orElseThrow();
+            int index = progress.step();
+            var lines = current(progress).orElseThrow().steps().get(index).lines();
+            open(player, Kind.PLAIN, id, index, null, lines, line -> Quest.lineKey(id, index, line));
+        }
+    }
+
+    public static void encounterWon(ServerPlayer player, Identifier encounter) {
+        encounterWon(player, encounter, true);
+    }
+
+    public static void encounterWon(ServerPlayer player, Identifier encounter, boolean speak) {
+        if (isOnEncounter(player, encounter)) {
+            var progress = progress(player);
+            finishStep(player, progress.quest().orElseThrow(), progress.step(), speak);
+        }
+    }
+
+    public static void showEncounterCount(ServerPlayer player, Identifier encounter, int count) {
+        var progress = progress(player);
+        if (progress.count() != count && isOnEncounter(player, encounter)) {
+            save(player, progress.withCount(count));
+        }
+    }
+
+    // The radar
+
+    public static boolean carriesRadar(Player player) {
+        return player.getInventory().contains(stack -> stack.is(ModItems.DRAGON_RADAR));
+    }
+
+    private static boolean hasEarnedRadar(StoryProgress progress) {
+        return progress.completed().stream().map(Quests::find).flatMap(Optional::stream)
+                .anyMatch(quest -> quest.rewards().items().contains(ModItems.DRAGON_RADAR.get()));
+    }
+
+    private static void replaceRadar(ServerPlayer player) {
+        boolean given = player.getInventory().add(new ItemStack(ModItems.DRAGON_RADAR.get()));
+        say(player, StoryNpc.BULMA, "npc.dragonblocksuper.bulma." + (given ? "new_radar" : "no_room"));
+    }
+
+    // For the operator command
+
+    /** Puts a player at the start of a step, counted from 0. One past the end means finished. */
+    public static void set(ServerPlayer player, Identifier id, int step) {
+        forgetDialogue(player);
+        var progress = new StoryProgress(Optional.empty(), 0, 0, Quests.before(id));
+        boolean done = step >= Quests.find(id).orElseThrow().steps().size();
+        save(player, done ? startNext(progress.complete(id)) : progress.at(id, step));
+    }
+
+    public static void reset(ServerPlayer player) {
+        forgetDialogue(player);
+        save(player, StoryProgress.EMPTY);
+        refresh(player);
+    }
+}

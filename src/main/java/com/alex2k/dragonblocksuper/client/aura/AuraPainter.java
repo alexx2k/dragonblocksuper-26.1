@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.client.aura;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
+import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -24,6 +25,13 @@ public final class AuraPainter {
         AuraShape shape = AuraShape.at(AuraRenderer.BASE_REFINEMENT);
         new AuraMesh((x, y, depth, argb) -> canvas.vertex(footX + x * pixelsPerBlock, footY - y * pixelsPerBlock, argb))
                 .draw(shape, color, 0.85F, time, 1);
+        canvas.submit(g, x0, y0, x1, y1);
+    }
+
+    /** Draws anything made of the same flames, clipped to a box. The sink takes screen positions and ignores depth. */
+    public static void paint(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, Consumer<AuraMesh.Sink> drawing) {
+        var canvas = new Canvas();
+        drawing.accept((x, y, depth, argb) -> canvas.vertex(x, y, argb));
         canvas.submit(g, x0, y0, x1, y1);
     }
 
@@ -61,7 +69,7 @@ public final class AuraPainter {
         }
     }
 
-    static float seconds() {
+    public static float seconds() {
         return (Util.getMillis() % 3_600_000L) / 1000.0F;
     }
 

@@ -1,0 +1,10 @@
+{
+  "type": "dragonblocksuper:level_ground",
+  "biomes": "#dragonblocksuper:has_structure/korin_village",
+  "max_slope": 6,
+  "radius": 17,
+  "spawn_overrides": {},
+  "start_pool": "dragonblocksuper:korin_village",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

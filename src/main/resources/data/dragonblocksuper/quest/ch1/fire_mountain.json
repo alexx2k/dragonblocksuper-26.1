@@ -1,0 +1,58 @@
+{
+  "requires": [
+    "ch1/desert_bandit"
+  ],
+  "reminder": "ox_king",
+  "radar": true,
+  "steps": [
+    {
+      "type": "reach",
+      "site": "fire_mountain",
+      "radius": 32
+    },
+    {
+      "type": "talk",
+      "site": "fire_mountain",
+      "npc": "ox_king",
+      "lines": [
+        "ox_king",
+        "ox_king"
+      ]
+    },
+    {
+      "type": "talk",
+      "site": "kame_house",
+      "npc": "master_roshi",
+      "lines": [
+        "child_chi_chi",
+        "master_roshi",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "fire_mountain",
+      "encounter": "first_kamehameha",
+      "lines": [
+        "ox_king",
+        "master_roshi",
+        "goku",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "interact",
+      "site": "fire_mountain_ruins",
+      "npc": "rubble",
+      "lines": [
+        "bulma"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 60,
+    "dragon_balls": [
+      7
+    ]
+  }
+}

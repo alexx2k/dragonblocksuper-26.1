@@ -1,10 +1,18 @@
 package com.alex2k.dragonblocksuper.player.data;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.move.MoveBook;
+import com.alex2k.dragonblocksuper.move.MoveCast;
+import com.alex2k.dragonblocksuper.move.MoveCooldown;
+import com.alex2k.dragonblocksuper.player.ability.AbilityBook;
 import com.alex2k.dragonblocksuper.player.aura.AuraState;
+import com.alex2k.dragonblocksuper.player.flight.FlightMode;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
+import com.alex2k.dragonblocksuper.player.guard.GuardMode;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
+import com.alex2k.dragonblocksuper.story.StoryProgress;
 import com.mojang.serialization.Codec;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -84,6 +92,71 @@ public class ModAttachments {
             ATTACHMENT_TYPES.register("aura",
                     () -> AttachmentType.builder(() -> AuraState.NONE)
                             .sync(AuraState.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AbilityBook>> ABILITIES =
+            ATTACHMENT_TYPES.register("abilities",
+                    () -> AttachmentType.builder(() -> AbilityBook.EMPTY)
+                            .serialize(AbilityBook.CODEC)
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer, AbilityBook.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<MoveBook>> MOVE_BOOK =
+            ATTACHMENT_TYPES.register("move_book",
+                    () -> AttachmentType.builder(() -> MoveBook.EMPTY)
+                            .serialize(MoveBook.CODEC)
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer, MoveBook.STREAM_CODEC)
+                            .build());
+
+    // Live state only: synced to viewers, never saved.
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<MoveCast>> MOVE_CAST =
+            ATTACHMENT_TYPES.register("move_cast",
+                    () -> AttachmentType.builder(() -> MoveCast.NONE)
+                            .sync(MoveCast.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, MoveCooldown>>> MOVE_COOLDOWNS =
+            ATTACHMENT_TYPES.register("move_cooldowns",
+                    () -> AttachmentType.<Map<Identifier, MoveCooldown>>builder(() -> Map.of())
+                            .sync((holder, viewer) -> holder == viewer, ByteBufCodecs.map(HashMap::new,
+                                    Identifier.STREAM_CODEC, MoveCooldown.STREAM_CODEC))
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<StoryProgress>> STORY =
+            ATTACHMENT_TYPES.register("story",
+                    () -> AttachmentType.builder(() -> StoryProgress.EMPTY)
+                            .serialize(StoryProgress.CODEC)
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer, StoryProgress.STREAM_CODEC)
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<FlightMode>> FLIGHT =
+            ATTACHMENT_TYPES.register("flight",
+                    () -> AttachmentType.builder(() -> FlightMode.NONE)
+                            .sync(FlightMode.STREAM_CODEC)
+                            .build());
+
+    // Live state only: synced to viewers, never saved.
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GuardMode>> GUARD =
+            ATTACHMENT_TYPES.register("guard",
+                    () -> AttachmentType.builder(() -> GuardMode.DOWN)
+                            .sync(GuardMode.STREAM_CODEC)
+                            .build());
+
+    /** How much more the guard can take, in percent. Only its owner sees it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> GUARD_STRENGTH =
+            ATTACHMENT_TYPES.register("guard_strength",
+                    () -> AttachmentType.builder(() -> 100)
+                            .sync((holder, viewer) -> holder == viewer, ByteBufCodecs.VAR_INT)
+                            .build());
+
+    // Saved, so logging out mid-drift does not turn it into a fall.
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> FLIGHT_DRIFT =
+            ATTACHMENT_TYPES.register("flight_drift",
+                    () -> AttachmentType.builder(() -> false)
+                            .serialize(Codec.BOOL.fieldOf("drifting"))
                             .build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, Integer>>> FORM_MASTERY =

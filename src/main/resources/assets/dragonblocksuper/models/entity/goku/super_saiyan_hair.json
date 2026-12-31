@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "dragonblocksuper:models/entity/goku/super_saiyan_hair.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "textures": {
+    "gold": "dragonblocksuper:entity/goku/super_saiyan",
+    "particle": "#gold"
+  }
+}

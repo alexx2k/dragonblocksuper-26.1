@@ -1,0 +1,57 @@
+{
+  "requires": [
+    "ch1/fire_mountain"
+  ],
+  "reminder": "bulma",
+  "radar": true,
+  "steps": [
+    {
+      "type": "encounter",
+      "site": "fire_mountain_ruins",
+      "encounter": "theft",
+      "lines": [
+        "bulma",
+        "yamcha"
+      ]
+    },
+    {
+      "type": "reach",
+      "site": "castle",
+      "radius": 32,
+      "lines": [
+        "mai",
+        "shu"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "castle",
+      "encounter": "pilaf_machine"
+    },
+    {
+      "type": "reach",
+      "site": "castle_cell",
+      "radius": 3,
+      "lines": [
+        "oolong",
+        "yamcha"
+      ]
+    },
+    {
+      "type": "encounter",
+      "site": "castle_cell",
+      "encounter": "shenron",
+      "lines": [
+        "pilaf",
+        "shenron",
+        "pilaf",
+        "oolong",
+        "shenron",
+        "pilaf"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 90
+  }
+}

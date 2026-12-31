@@ -9,17 +9,20 @@ import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneMod
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 
 enum GokuModelPart {
-    BODY("goku"),
-    BASE_HAIR("goku_base_hair"),
-    SUPER_SAIYAN_HAIR("goku_super_saiyan_hair"),
-    LEFT_ARM("goku_left_arm"),
-    RIGHT_ARM("goku_right_arm");
+    HEAD("head"),
+    TORSO("torso"),
+    BASE_HAIR("base_hair"),
+    SUPER_SAIYAN_HAIR("super_saiyan_hair"),
+    LEFT_ARM("left_arm"),
+    RIGHT_ARM("right_arm"),
+    LEFT_LEG("left_leg"),
+    RIGHT_LEG("right_leg");
 
     private final Identifier id;
     private final StandaloneModelKey<BlockStateModelPart> key;
 
     GokuModelPart(String path) {
-        this.id = Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "entity/" + path);
+        this.id = Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "entity/goku/" + path);
         this.key = new StandaloneModelKey<>(id::toString);
     }
 
