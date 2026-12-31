@@ -1,0 +1,7 @@
+{
+  "parent": "dragonblocksuper:item/scouter/right",
+  "textures": {
+    "casing": "dragonblocksuper:item/scouter/blue_casing",
+    "lens": "dragonblocksuper:item/scouter/blue_lens"
+  }
+}

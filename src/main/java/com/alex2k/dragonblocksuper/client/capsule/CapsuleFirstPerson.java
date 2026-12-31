@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.client.capsule;
 
+import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -9,7 +10,6 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
@@ -129,13 +129,13 @@ final class CapsuleFirstPerson {
 
         AvatarRenderer<net.minecraft.client.player.AbstractClientPlayer> renderer =
                 Minecraft.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
-        var skin = player.getSkin().body().texturePath();
+        var skin = PlayerLooks.skin(player).body().texturePath();
         if (arm == HumanoidArm.RIGHT) {
             renderer.renderRightHand(pose, event.getSubmitNodeCollector(), event.getPackedLight(), skin,
-                    player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE), player);
+                    true, player);
         } else {
             renderer.renderLeftHand(pose, event.getSubmitNodeCollector(), event.getPackedLight(), skin,
-                    player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE), player);
+                    true, player);
         }
         pose.popPose();
     }

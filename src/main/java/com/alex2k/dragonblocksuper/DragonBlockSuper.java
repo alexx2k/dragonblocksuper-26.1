@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper;
 import com.alex2k.dragonblocksuper.block.ModBlocks;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.item.ModCreativeTabs;
+import com.alex2k.dragonblocksuper.item.ModDataComponents;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.move.Moves;
@@ -30,6 +31,7 @@ public class DragonBlockSuper {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModStructures.TYPES.register(modEventBus);
+        ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);

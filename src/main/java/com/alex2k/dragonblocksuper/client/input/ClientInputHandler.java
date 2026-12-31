@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.input;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.FormRadialScreen;
+import com.alex2k.dragonblocksuper.client.combat.LockOn;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.client.screen.CharacterScreen;
 import com.alex2k.dragonblocksuper.move.MoveBook;
@@ -89,6 +90,9 @@ public class ClientInputHandler {
         handleTransformationInput(canFight);
         if (consumePress(ModKeyMappings.DODGE) && canFight && Abilities.has(inputPlayer, Abilities.DODGE)) {
             ClientPacketDistributor.sendToServer(new DodgePayload());
+        }
+        if (consumePress(ModKeyMappings.LOCK_ON) && canFight) {
+            LockOn.toggle(inputPlayer);
         }
         handleMoveSlots(canFight);
         handleFireInput(canFight && !blocking);

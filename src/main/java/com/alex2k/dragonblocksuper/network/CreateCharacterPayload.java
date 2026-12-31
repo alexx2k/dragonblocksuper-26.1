@@ -3,7 +3,6 @@ package com.alex2k.dragonblocksuper.network;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
-import com.alex2k.dragonblocksuper.player.data.HairColor;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
@@ -18,15 +17,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record CreateCharacterPayload(int race, String hairStyle, int hairColor, int auraColor) implements CustomPacketPayload {
+/** A finished character, or a new look for one that already exists. The race is only read the first time. */
+public record CreateCharacterPayload(int race, CharacterAppearance appearance) implements CustomPacketPayload {
     public static final Type<CreateCharacterPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "create_character"));
 
     public static final StreamCodec<ByteBuf, CreateCharacterPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, CreateCharacterPayload::race,
-            ByteBufCodecs.stringUtf8(32), CreateCharacterPayload::hairStyle,
-            ByteBufCodecs.INT, CreateCharacterPayload::hairColor,
-            ByteBufCodecs.INT, CreateCharacterPayload::auraColor,
+            CharacterAppearance.STREAM_CODEC, CreateCharacterPayload::appearance,
             CreateCharacterPayload::new);
 
     @Override
@@ -38,21 +36,21 @@ public record CreateCharacterPayload(int race, String hairStyle, int hairColor, 
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        if (player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
-            player.syncData(ModAttachments.CHARACTER_APPEARANCE);
+        var appearance = payload.appearance().asCreated();
+        var current = player.getData(ModAttachments.CHARACTER_APPEARANCE);
+        if (current.created()) {
+            if (!current.equals(appearance) && appearance.isValidAfter(current)) {
+                player.setData(ModAttachments.CHARACTER_APPEARANCE, appearance);
+            }
             return;
         }
         Race[] races = Race.values();
-        if (payload.race() < 0 || payload.race() >= races.length
-                || !CharacterAppearance.SPIKY_HAIR.equals(payload.hairStyle())
-                || !HairColor.isSelectable(payload.hairColor())
-                || (payload.auraColor() & 0xFF000000) != 0) {
+        if (payload.race() < 0 || payload.race() >= races.length || !appearance.isValid()) {
             return;
         }
 
         PlayerDataHelper.get(player).setRace(races[payload.race()]);
-        player.setData(ModAttachments.CHARACTER_APPEARANCE, new CharacterAppearance(
-                true, payload.hairStyle(), payload.hairColor(), payload.auraColor()));
+        player.setData(ModAttachments.CHARACTER_APPEARANCE, appearance);
         player.setData(ModAttachments.UNLOCKED_FORM_IDS, List.of());
         PlayerForms.checkProgressionUnlocks(player);
         PlayerDataSync.sync(player);

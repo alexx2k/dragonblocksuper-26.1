@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.client.aura.AuraMesh;
 import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
 import com.alex2k.dragonblocksuper.client.guard.ArmBends;
 import com.alex2k.dragonblocksuper.client.guard.BentArms;
+import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.move.KiAttacks;
 import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
@@ -322,11 +322,11 @@ public final class CastClientEvents {
         pose.scale(-1, -1, 1);
         pose.translate(shoulder.x / 16, shoulder.y / 16, shoulder.z / 16);
         pose.mulPose(new Quaternionf(reach.shoulder()));
-        var skin = player.getSkin();
+        var skin = PlayerLooks.skin(player);
         BentArms.draw(pose, event.getSubmitNodeCollector(),
                 RenderTypes.entityTranslucent(skin.body().texturePath()), event.getPackedLight(),
                 OverlayTexture.NO_OVERLAY, right, skin.model() == PlayerModelType.SLIM,
-                player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE),
+                true,
                 reach.bend(), 0);
         pose.popPose();
     }

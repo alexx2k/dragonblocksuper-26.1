@@ -1,10 +1,10 @@
 package com.alex2k.dragonblocksuper.client.renderer;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
-import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.data.CharacterParts;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
-import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.io.DataInputStream;
@@ -14,8 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -23,23 +23,24 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.context.ContextKey;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID, value = Dist.CLIENT)
 public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    /** Lets the character creator show a hair colour the player has not chosen yet. */
-    public static final ContextKey<Integer> PREVIEW_COLOR =
-            new ContextKey<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "preview_hair_color"));
     private static final Identifier TINT_TEXTURE =
             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "textures/entity/player/hair_tint.png");
-    private static final Identifier BASE_HAIR =
-            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "models/entity/player/spiky.mesh");
-    private static final Map<Identifier, List<Triangle>> HAIR_MODELS = new HashMap<>();
+    private static final String HAIR_FOLDER = "models/entity/player/";
+    private static final String MESH = ".mesh";
+    /** Hair starts to follow the body here, just under the jaw, and does so fully a head's height below. */
+    private static final float FOLLOWS_FROM = -2.0F / 16;
+    private static final float FOLLOWS_FULLY = 4.0F / 16;
+    private static final Map<Identifier, Hair> HAIR_MODELS = new HashMap<>();
 
     private PlayerHairLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -62,43 +63,92 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         if (state.isInvisible || state.isInvisibleToPlayer) {
             return;
         }
-        var level = Minecraft.getInstance().level;
-        CharacterAppearance appearance = CharacterAppearance.DEFAULT;
-        PlayerForm form = null;
-        if (level != null && level.getEntity(state.id) instanceof AbstractClientPlayer player) {
-            appearance = player.getExistingData(ModAttachments.CHARACTER_APPEARANCE).orElse(appearance);
-            form = PlayerForms.active(player).orElse(null);
+        var shown = state.getRenderData(PlayerLooks.SHOWN);
+        CharacterAppearance appearance = shown == null ? CharacterAppearance.DEFAULT : shown.appearance();
+        PlayerForm form = shown == null ? null : shown.form();
+        if (CharacterParts.BALD.equals(appearance.hairStyle())) {
+            return;
         }
-        Identifier formMesh = form == null ? null : form.hairMesh();
-        List<Triangle> transformedHair = formMesh == null ? List.of()
-                : HAIR_MODELS.computeIfAbsent(formMesh, PlayerHairLayer::loadMesh);
-        List<Triangle> mesh = transformedHair.isEmpty()
-                ? HAIR_MODELS.computeIfAbsent(BASE_HAIR, PlayerHairLayer::loadMesh) : transformedHair;
-        int color = transformedHair.isEmpty() ? appearance.hairColor() : form.hairColor();
-        Integer preview = state.getRenderData(PREVIEW_COLOR);
-        if (preview != null) {
-            color = preview;
-        }
-        int tint = color;
+        Hair transformed = form == null || form.hairMesh() == null ? Hair.NONE
+                : transformedHair(form.hairMesh(), appearance.hairStyle());
+        boolean own = transformed.faces().isEmpty();
+        Hair hair = own ? ownHair(appearance.hairStyle()) : transformed;
+        int tint = own ? appearance.hairColor() : form.hairColor();
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 
         poseStack.pushPose();
         getParentModel().root().translateAndRotate(poseStack);
-        getParentModel().head.translateAndRotate(poseStack);
+        Matrix4f head = placed(getParentModel().head);
+        // Long hair hangs from the head but rests on the back, so it must not swing through the body with every look.
+        // It lifts a little when running, as a cape does.
+        Matrix4f body = placed(getParentModel().body)
+                .rotateX(Mth.clamp(state.capeLean * 0.35F, 0, 28) * Mth.DEG_TO_RAD);
         collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(TINT_TEXTURE), (pose, buffer) -> {
-            for (Triangle face : mesh) {
-                vertex(buffer, pose, face.a(), HairShading.color(tint, face.a(), face.normal()),
-                        light, overlay);
-                vertex(buffer, pose, face.b(), HairShading.color(tint, face.b(), face.normal()),
-                        light, overlay);
-                vertex(buffer, pose, face.c(), HairShading.color(tint, face.c(), face.normal()),
-                        light, overlay);
+            for (Triangle face : hair.faces()) {
+                Vector3f a = place(face.a(), head, body, hair.isLong());
+                Vector3f b = place(face.b(), head, body, hair.isLong());
+                Vector3f c = place(face.c(), head, body, hair.isLong());
+                vertex(buffer, pose, a, HairShading.color(tint, face.a(), face.normal()), light, overlay);
+                vertex(buffer, pose, b, HairShading.color(tint, face.b(), face.normal()), light, overlay);
+                int last = HairShading.color(tint, face.c(), face.normal());
+                vertex(buffer, pose, c, last, light, overlay);
                 // The entity pipeline consumes quads. Repeat the last corner for this triangle.
-                vertex(buffer, pose, face.c(), HairShading.color(tint, face.c(), face.normal()),
-                        light, overlay);
+                vertex(buffer, pose, c, last, light, overlay);
             }
         });
         poseStack.popPose();
+    }
+
+    private static Matrix4f placed(ModelPart part) {
+        var pose = new PoseStack();
+        part.translateAndRotate(pose);
+        return new Matrix4f(pose.last().pose());
+    }
+
+    /** Model height grows downward, with the neck at zero. */
+    private static Vector3f place(Vector3f point, Matrix4f head, Matrix4f body, boolean isLong) {
+        Vector3f onHead = head.transformPosition(point, new Vector3f());
+        float follow = !isLong || point.z < 0 ? 0
+                : Mth.clamp((point.y - FOLLOWS_FROM) / (FOLLOWS_FULLY - FOLLOWS_FROM), 0, 1);
+        if (follow > 0) {
+            onHead.lerp(body.transformPosition(point, new Vector3f()), follow * follow * (3 - 2 * follow));
+        }
+        return onHead;
+    }
+
+    private static Hair ownHair(String style) {
+        var hair = CharacterParts.isHair(style) ? mesh(ownMesh(style)) : Hair.NONE;
+        return hair.faces().isEmpty() ? mesh(ownMesh(CharacterAppearance.SPIKY_HAIR)) : hair;
+    }
+
+    private static Identifier ownMesh(String style) {
+        return CharacterParts.id(style).withPath(path -> HAIR_FOLDER + path + MESH);
+    }
+
+    /**
+     * A form may have a version for each hair style, in a folder named after its mesh. For an addon's style the folder is
+     * in the addon that made the style.
+     */
+    private static Hair transformedHair(Identifier formMesh, String style) {
+        String path = formMesh.getPath();
+        if (path.endsWith(MESH) && CharacterParts.isHair(style)) {
+            var id = CharacterParts.id(style);
+            var folder = style.contains(":") ? id : formMesh;
+            var forStyle = mesh(folder.withPath(
+                    path.substring(0, path.length() - MESH.length()) + "/" + id.getPath() + MESH));
+            if (!forStyle.faces().isEmpty()) {
+                return forStyle;
+            }
+        }
+        return mesh(formMesh);
+    }
+
+    private static Hair mesh(Identifier path) {
+        return HAIR_MODELS.computeIfAbsent(path, id -> {
+            var faces = loadMesh(id);
+            boolean isLong = faces.stream().anyMatch(face -> face.a().y > 0.1F || face.b().y > 0.1F || face.c().y > 0.1F);
+            return new Hair(faces, isLong);
+        });
     }
 
     private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vector3f vertex,
@@ -110,8 +160,13 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
     }
 
     private static List<Triangle> loadMesh(Identifier path) {
-        // The Blender export stores a face count followed by three XYZ vectors per triangle.
-        try (DataInputStream input = new DataInputStream(Minecraft.getInstance().getResourceManager().open(path))) {
+        var resource = Minecraft.getInstance().getResourceManager().getResource(path);
+        if (resource.isEmpty()) {
+            // Usual for a form without its own version of a hair style.
+            return List.of();
+        }
+        // A face count followed by three XYZ vectors per triangle.
+        try (DataInputStream input = new DataInputStream(resource.get().open())) {
             int faceCount = input.readInt();
             if (faceCount < 0 || faceCount > 65536) {
                 throw new IOException("Invalid triangle count " + faceCount);
@@ -133,6 +188,10 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
 
     private static Vector3f readVertex(DataInputStream input) throws IOException {
         return new Vector3f(input.readFloat(), input.readFloat(), input.readFloat());
+    }
+
+    private record Hair(List<Triangle> faces, boolean isLong) {
+        private static final Hair NONE = new Hair(List.of(), false);
     }
 
     private record Triangle(Vector3f a, Vector3f b, Vector3f c, Vector3f normal) {}

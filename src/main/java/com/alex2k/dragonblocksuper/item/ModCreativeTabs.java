@@ -19,6 +19,7 @@ public class ModCreativeTabs {
             event.accept(ModItems.CAPSULE_STORAGE_MEDIUM.get());
             event.accept(ModItems.CAPSULE_STORAGE_LARGE.get());
             event.accept(ModItems.DRAGON_RADAR.get());
+            ModItems.SCOUTERS.forEach(scouter -> event.accept(scouter.get()));
         }
     }
 }

@@ -1,6 +1,6 @@
 # Making an addon
 
-Other mods can add their own moves, skills and transformations. Everything here is still an alpha, so signatures may change between versions. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Other mods can add their own moves, skills, transformations, hair styles and clothes. Everything here is still an alpha, so signatures may change between versions. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Setup
 
@@ -78,6 +78,46 @@ Leave out the action if your skill works some other way, and check `Abilities.ha
 
 See [TRANSFORMATIONS.md](TRANSFORMATIONS.md).
 
+## Hair and clothes
+
+Both appear in the character creator, after the mod's own. Colours, saving, other players and character codes work without extra code. Register them on both sides, or the server refuses the look.
+
+```java
+CharacterParts.registerHair(Identifier.fromNamespaceAndPath("myaddon", "afro"));
+CharacterParts.registerOutfit(Identifier.fromNamespaceAndPath("myaddon", "tunic"));
+```
+
+### Files for a hair style
+
+All under `assets/myaddon/`:
+
+| File | What it is |
+|---|---|
+| `models/entity/player/afro.mesh` | The hair |
+| `textures/gui/creator/hair/afro.png` | Its 48×48 picture for the creator, in grey |
+| `models/entity/player/super_saiyan/afro.mesh` | Optional. Its Super Saiyan version |
+| `models/entity/player/super_saiyan_2/afro.mesh` | Optional. Its Super Saiyan 2 version |
+
+Without its own version, a transformed player gets the form's general hair. Forms from addons work the same way: the folder is named after the form's mesh.
+
+`tools/hair/convert_hair.py` in this repository makes the mesh and the picture from an OBJ file, for example one exported from Blender. It needs Python with NumPy and Pillow, and explains the size and direction to model in. It also warns if the hair covers the eyes or the space for a scouter lens.
+
+```sh
+python3 tools/hair/convert_hair.py afro.obj my_addon/src/main/resources/assets/myaddon afro
+python3 tools/hair/convert_hair.py afro_gold.obj my_addon/src/main/resources/assets/myaddon super_saiyan/afro
+```
+
+Hair has one colour, chosen by the player. Light and shadow come from the shape.
+
+### Files for clothes
+
+Clothes are a picture in the layout of a Minecraft skin, laid over the body. Use 128×128, or 64×64 for normal Minecraft pixels, and leave bare skin transparent:
+
+- `assets/myaddon/textures/entity/player/look/outfit/tunic.png` for wide arms
+- `assets/myaddon/textures/entity/player/look/outfit/tunic_slim.png` for slim arms. Without it the wide picture is used, which fits slim arms less well
+
+Pure red pixels take the player's main colour, pure green the second colour and pure blue the skin colour. A value of 200 is the plain shade, so `(150, 0, 0)` is a darker fold and `(230, 0, 0)` a highlight. Every other colour stays as you drew it. The mod's own clothes in the same folder are good examples.
+
 ## Text
 
 Names and descriptions come from your language file:
@@ -87,7 +127,9 @@ Names and descriptions come from your language file:
   "ability.myaddon.triple_blast": "Triple Blast",
   "ability.myaddon.triple_blast.description": "Three bolts in a fan.",
   "ability.myaddon.second_wind": "Second Wind",
-  "ability.myaddon.second_wind.description": "Slowly heals you."
+  "ability.myaddon.second_wind.description": "Slowly heals you.",
+  "hair.myaddon.afro": "Afro",
+  "outfit.myaddon.tunic": "Tunic"
 }
 ```
 

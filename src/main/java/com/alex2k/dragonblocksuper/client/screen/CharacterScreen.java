@@ -73,6 +73,7 @@ public class CharacterScreen extends Screen {
     private final EnumMap<AttributeType, Long> tooltipState = new EnumMap<>(AttributeType.class);
     private Tab tab = Tab.STATS;
     private ClassicButton formsButton;
+    private ClassicButton lookButton;
     private final List<Card> cards = new ArrayList<>();
     private final List<MoveRow> moveRows = new ArrayList<>();
     private final Map<Ability, ClassicButton> learnButtons = new LinkedHashMap<>();
@@ -138,7 +139,19 @@ public class CharacterScreen extends Screen {
                         rebuildWidgets();
                     }));
         }
+        addLookButton();
         refreshButtons();
+    }
+
+    /** In the corner of the figure: change hair, face, clothes and colours at any time. */
+    private void addLookButton() {
+        var name = Component.translatable("screen.dragonblocksuper.creator.edit_title");
+        var button = new ClassicButton(left + 78, top + 24, 14, 14, Component.empty(), ClassicButton.Style.NORMAL,
+                pressed -> minecraft.setScreen(CharacterCreatorScreen.edit(
+                        minecraft.player.getData(ModAttachments.CHARACTER_APPEARANCE))),
+                ignored -> name.copy());
+        button.setTooltip(Tooltip.create(name));
+        lookButton = addRenderableWidget(button);
     }
 
     private void addTab(Tab page, int x) {
@@ -245,6 +258,7 @@ public class CharacterScreen extends Screen {
             drawCards(g);
         }
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        PixelIcon.SHIRT.draw(g, lookButton.getX() + 4, lookButton.getY() + 3, ClassicUi.TEXT);
     }
 
     private void drawIdentity(GuiGraphicsExtractor g, float partialTick) {

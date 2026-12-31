@@ -20,8 +20,8 @@ public class ModKeyMappings {
     public static final KeyMapping.Category DRAGON_BLOCK_BEYOND =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "dragon_block_beyond"));
 
-    // Laid out as in Dragon Block C: C, Ctrl+C, G, H, X, V and Ctrl+right click do the same there. Its Z (lock on),
-    // L (story) and K (info) are kept free for when those exist here. Ctrl+number picks a move, as it does there.
+    // Laid out as in Dragon Block C: C, Ctrl+C, G, H, X, V and Ctrl+right click do the same there, and so does Z.
+    // Its L (story) and K (info) are kept free for when those exist here. Ctrl+number picks a move, as it does there.
     // Saved key settings go by these names. A new default only reaches existing players under a new name.
     public static final KeyMapping CHARGE_KI = keyboard("charge_ki", KeyModifier.NONE, GLFW.GLFW_KEY_C);
     public static final KeyMapping RAISE_RELEASE = keyboard("raise_power", KeyModifier.ALT, GLFW.GLFW_KEY_C);
@@ -30,6 +30,7 @@ public class ModKeyMappings {
     public static final KeyMapping DESCEND = keyboard("descend", KeyModifier.NONE, GLFW.GLFW_KEY_H);
     public static final KeyMapping OPEN_FORM_MENU = keyboard("action_menu", KeyModifier.NONE, GLFW.GLFW_KEY_X);
     public static final KeyMapping DODGE = keyboard("dodge", KeyModifier.NONE, GLFW.GLFW_KEY_R);
+    public static final KeyMapping LOCK_ON = keyboard("lock_on", KeyModifier.NONE, GLFW.GLFW_KEY_Z);
     // Shared with vanilla hand swapping, which gives way once blocking is learned.
     public static final KeyMapping BLOCK = keyboard("block", KeyModifier.NONE, GLFW.GLFW_KEY_F);
     public static final KeyMapping USE_TECHNIQUE_1 = new KeyMapping("key.dragonblocksuper.fire_technique",
@@ -59,6 +60,7 @@ public class ModKeyMappings {
             event.register(DESCEND);
             event.register(OPEN_FORM_MENU);
             event.register(DODGE);
+            event.register(LOCK_ON);
             event.register(BLOCK);
             event.register(USE_TECHNIQUE_1);
             event.register(OPEN_CHARACTER_SCREEN);

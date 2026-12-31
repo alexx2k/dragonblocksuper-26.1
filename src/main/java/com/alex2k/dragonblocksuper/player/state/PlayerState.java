@@ -14,6 +14,16 @@ public class PlayerState {
     private int releasePercent = PlayerStatCalculator.BASE_RELEASE_PERCENT;
     private long nextMeleeTrainingTick;
     private long nextReleaseAdjustmentTick;
+    private long nextScanTick;
+
+    /** Limits how often a scouter answers. */
+    public boolean mayScan(long gameTime) {
+        if (gameTime < nextScanTick) {
+            return false;
+        }
+        nextScanTick = gameTime + 3;
+        return true;
+    }
 
     private final DodgeState dodge = new DodgeState();
 

@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.guard;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
+import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 import java.util.Map;
@@ -21,7 +22,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
@@ -152,11 +152,11 @@ public final class GuardClientEvents {
         pose.translate(side * -SHOULDER_X / 16, 0, 0);
         pose.mulPose(new Quaternionf().rotationZYX(0, -side * GuardPose.SHOULDER_INWARD,
                 GuardPose.SHOULDER_PITCH + (right ? 0 : GuardPose.LEAD_PITCH)));
-        var skin = player.getSkin();
+        var skin = PlayerLooks.skin(player);
         BentArms.draw(pose, event.getSubmitNodeCollector(),
                 RenderTypes.entityTranslucent(skin.body().texturePath()), event.getPackedLight(),
                 OverlayTexture.NO_OVERLAY, right, skin.model() == PlayerModelType.SLIM,
-                player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE),
+                true,
                 BentArms.guardBend(right, 1), 1);
         pose.popPose();
     }

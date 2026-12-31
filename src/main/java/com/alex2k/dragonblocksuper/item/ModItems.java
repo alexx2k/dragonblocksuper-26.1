@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.block.ModBlocks;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleSize;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,6 +42,12 @@ public class ModItems {
 
     public static final DeferredItem<NimbusItem> FLYING_NIMBUS =
             ITEMS.registerItem("flying_nimbus", NimbusItem::new, properties -> properties.stacksTo(1));
+
+    /** One for every lens colour. */
+    public static final List<DeferredItem<ScouterItem>> SCOUTERS = Arrays.stream(ScouterItem.Lens.values())
+            .map(lens -> ITEMS.registerItem(lens.id() + "_scouter", properties -> new ScouterItem(properties, lens),
+                    ScouterItem::equipment))
+            .toList();
 
     /** One for every character, in story order. */
     public static final List<DeferredItem<SpawnEggItem>> CHARACTER_EGGS = CharacterKind.all()

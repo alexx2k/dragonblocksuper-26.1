@@ -2,6 +2,8 @@ package com.alex2k.dragonblocksuper.client;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.aura.AuraRenderer;
+import com.alex2k.dragonblocksuper.client.combat.LockOn;
+import com.alex2k.dragonblocksuper.client.combat.ScouterHud;
 import com.alex2k.dragonblocksuper.client.flight.FlightHud;
 import com.alex2k.dragonblocksuper.client.hud.HealthHud;
 import com.alex2k.dragonblocksuper.client.hud.KiHudLayer;
@@ -10,6 +12,7 @@ import com.alex2k.dragonblocksuper.client.screen.CapsuleStorageScreen;
 import com.alex2k.dragonblocksuper.client.story.StoryTracker;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
+import com.alex2k.dragonblocksuper.network.PowerReadingPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,6 +40,7 @@ public class ClientModEvents {
     public static void registerClientPayloadHandlers(
             RegisterClientPayloadHandlersEvent event
     ) {
+        event.register(PowerReadingPayload.TYPE, (payload, context) -> ScouterHud.read(payload));
         event.register(
                 PlayerDataSyncPayload.TYPE,
                 ClientPayloadHandler::handlePlayerDataSync
@@ -49,6 +53,18 @@ public class ClientModEvents {
         event.registerBelowAll(
                 Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "first_person_aura"),
                 AuraRenderer::renderFirstPerson
+        );
+
+        // Under the crosshair and the rest of the HUD.
+        event.registerBelow(
+                VanillaGuiLayers.CROSSHAIR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "scouter"),
+                ScouterHud::render
+        );
+        event.registerBelow(
+                VanillaGuiLayers.CROSSHAIR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "lock_on"),
+                LockOn::render
         );
 
         event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, HealthHud::render);

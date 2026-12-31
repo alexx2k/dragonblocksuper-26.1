@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "group": "scouter_dye",
+  "input": [
+    "dragonblocksuper:green_scouter",
+    "dragonblocksuper:red_scouter",
+    "dragonblocksuper:purple_scouter",
+    "dragonblocksuper:yellow_scouter"
+  ],
+  "material": "minecraft:light_blue_dye",
+  "result": {
+    "id": "dragonblocksuper:blue_scouter"
+  }
+}
