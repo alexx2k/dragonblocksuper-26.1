@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:cooked_beef"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.radar_girl"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.radar_girl.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

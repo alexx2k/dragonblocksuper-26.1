@@ -12,8 +12,10 @@ import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
@@ -56,6 +58,22 @@ public class PlayerEvents {
             serverPlayer.syncData(ModAttachments.ABILITIES);
             serverPlayer.syncData(ModAttachments.MOVE_BOOK);
             PlayerDataSync.sync(serverPlayer);
+        }
+    }
+
+    /** Bare fists hit harder than vanilla's. */
+    @SubscribeEvent
+    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (event.getSlot() == EquipmentSlot.MAINHAND && event.getEntity() instanceof ServerPlayer player) {
+            PlayerStatModifiers.applyStrength(player);
+        }
+    }
+
+    /** Everything kept over death is there by now, which is not certain while the player is being copied. */
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerStatModifiers.apply(player);
         }
     }
 

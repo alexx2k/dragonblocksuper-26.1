@@ -15,6 +15,7 @@ import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -77,6 +78,39 @@ public class ModAttachments {
                             .serialize(Identifier.CODEC.listOf().fieldOf("forms"))
                             .copyOnDeath()
                             .sync(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                            .build());
+
+    /** What is on the transformation wheel, in order. Missing until the player changes it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<Identifier>>> FORM_WHEEL =
+            ATTACHMENT_TYPES.register("form_wheel",
+                    () -> AttachmentType.<List<Identifier>>builder(() -> List.of())
+                            .serialize(Identifier.CODEC.listOf().fieldOf("forms"))
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer,
+                                    Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()))
+                            .build());
+
+    /** Forms whose first time is over. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<List<Identifier>>> AWAKENED_FORMS =
+            ATTACHMENT_TYPES.register("awakened_forms",
+                    () -> AttachmentType.<List<Identifier>>builder(() -> List.of())
+                            .serialize(Identifier.CODEC.listOf().fieldOf("forms"))
+                            .copyOnDeath()
+                            .build());
+
+    /** World time at which pushing into each form last gave back health. Saved, so rejoining does not reset it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, Long>>> FORM_BOOSTS =
+            ATTACHMENT_TYPES.register("form_boosts",
+                    () -> AttachmentType.<Map<Identifier, Long>>builder(Map::of)
+                            .serialize(Codec.unboundedMap(Identifier.CODEC, Codec.LONG).fieldOf("times"))
+                            .copyOnDeath()
+                            .build());
+
+    /** The form breaking out of a player right now. Everyone near sees it, and it is never saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Identifier>> AWAKENING =
+            ATTACHMENT_TYPES.register("awakening",
+                    () -> AttachmentType.builder(() -> PlayerForms.BASE)
+                            .sync(Identifier.STREAM_CODEC)
                             .build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Identifier>> SELECTED_FORM =
@@ -153,6 +187,13 @@ public class ModAttachments {
                             .build());
 
     // Saved, so logging out mid-drift does not turn it into a fall.
+    /** Whether the player is in the air on Ki. Saved, because the game itself forgets it when they leave. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> ALOFT =
+            ATTACHMENT_TYPES.register("aloft",
+                    () -> AttachmentType.builder(() -> false)
+                            .serialize(Codec.BOOL.fieldOf("aloft"))
+                            .build());
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> FLIGHT_DRIFT =
             ATTACHMENT_TYPES.register("flight_drift",
                     () -> AttachmentType.builder(() -> false)
@@ -165,8 +206,32 @@ public class ModAttachments {
                             .serialize(Codec.unboundedMap(Identifier.CODEC, Codec.intRange(0, Integer.MAX_VALUE))
                                     .fieldOf("seconds"))
                             .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer,
+                                    ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT))
+                            .build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Journey>> JOURNEY =
+            ATTACHMENT_TYPES.register("journey",
+                    () -> AttachmentType.builder(() -> Journey.EMPTY)
+                            .serialize(Journey.CODEC)
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer, Journey.STREAM_CODEC)
+                            .build());
+
+    // Live state only: synced to its owner, never saved.
+    /** The fight a player has asked for, or {@link com.alex2k.dragonblocksuper.story.Challenges#NONE}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Identifier>> CHALLENGE =
+            ATTACHMENT_TYPES.register("challenge",
+                    () -> AttachmentType.builder(() -> com.alex2k.dragonblocksuper.story.Challenges.NONE)
+                            .sync((holder, viewer) -> holder == viewer, Identifier.STREAM_CODEC)
+                            .build());
+
+    /** Where the Dragon Balls of this player's round are, by number of stars. Empty while they sleep. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Integer, BlockPos>>> BALL_PLACES =
+            ATTACHMENT_TYPES.register("ball_places",
+                    () -> AttachmentType.<Map<Integer, BlockPos>>builder(() -> Map.of())
+                            .sync((holder, viewer) -> holder == viewer, ByteBufCodecs.map(HashMap::new,
+                                    ByteBufCodecs.VAR_INT, BlockPos.STREAM_CODEC))
                             .build());
 
 }
-
-

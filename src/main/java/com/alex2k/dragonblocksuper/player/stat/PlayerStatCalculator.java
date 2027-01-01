@@ -83,8 +83,11 @@ public class PlayerStatCalculator {
     }
 
     public static int getTrainingReward(int baseReward, int control) {
-        int bonusPercent = 3 * Math.min(20, pointsAboveBaseline(control));
-        return (int) Math.min((long) baseReward * (100 + bonusPercent) / 100, Integer.MAX_VALUE);
+        return (int) Math.min((long) baseReward * (100 + getTrainingBonusPercent(control)) / 100, Integer.MAX_VALUE);
+    }
+
+    public static int getTrainingBonusPercent(int control) {
+        return 3 * Math.min(20, pointsAboveBaseline(control));
     }
 
     private static int pointsAboveBaseline(int rank) {

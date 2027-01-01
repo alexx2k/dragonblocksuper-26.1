@@ -6,7 +6,7 @@ import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.move.MoveRelease;
 import com.alex2k.dragonblocksuper.move.MoveStyle;
-import com.alex2k.dragonblocksuper.player.progression.TrainingRewards;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +19,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -54,13 +53,15 @@ public class KiWaveEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_FADING =
             SynchedEntityData.defineId(KiWaveEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Integer> DATA_TRIM =
+            SynchedEntityData.defineId(KiWaveEntity.class, EntityDataSerializers.INT);
+
     private record Struck(int hits, int next) {
     }
 
     private final Map<UUID, Struck> struck = new HashMap<>();
     private ServerPlayer caster;
     private float damage;
-    private float training;
     private float reach;
     private int duration;
     private int fadeStart = -1;
@@ -90,8 +91,8 @@ public class KiWaveEntity extends Entity {
                 release.color(), release.core(), MoveStyle.WAVE.releaseTicks() - FADE_TICKS);
         wave.caster = player;
         wave.damage = release.damage();
-        wave.training = release.trainingWeight();
         wave.entityData.set(DATA_OWNER, player.getId());
+        wave.entityData.set(DATA_TRIM, release.trim().packed());
         wave.setRot(player.getYRot(), player.getXRot());
         wave.setPos(hands(player.getEyePosition(), player.getLookAngle()));
         wave.setOldPosAndRot();
@@ -123,6 +124,7 @@ public class KiWaveEntity extends Entity {
         builder.define(DATA_WIDTH, 0.4F);
         builder.define(DATA_LENGTH, 0.0F);
         builder.define(DATA_FADING, false);
+        builder.define(DATA_TRIM, 0);
     }
 
     @Override
@@ -197,11 +199,7 @@ public class KiWaveEntity extends Entity {
             struck.put(target.getUUID(), new Struck(before.hits() + 1, tickCount + HIT_GAP));
             // A shove that keeps them in the beam rather than throwing them out of it.
             Vec3 push = look.multiply(0.45, 0.2, 0.45).add(0, 0.06, 0);
-            if (KiAttacks.hit(level, this, caster, target, damage / HITS, push) && training > 0
-                    && target instanceof Enemy) {
-                TrainingRewards.awardMoveHit(caster, training);
-                training = 0;
-            }
+            KiAttacks.hit(level, this, caster, target, damage / HITS, push);
         }
     }
 
@@ -230,6 +228,10 @@ public class KiWaveEntity extends Entity {
 
     public float getWidth() {
         return entityData.get(DATA_WIDTH);
+    }
+
+    public MoveTrim trim() {
+        return MoveTrim.unpack(entityData.get(DATA_TRIM));
     }
 
     public int getColour() {

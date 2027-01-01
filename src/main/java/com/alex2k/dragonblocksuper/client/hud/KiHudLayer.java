@@ -1,8 +1,10 @@
 package com.alex2k.dragonblocksuper.client.hud;
 
+import com.alex2k.dragonblocksuper.ClientConfig;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
+import com.alex2k.dragonblocksuper.client.gui.FormName;
 import com.alex2k.dragonblocksuper.client.input.ClientInputHandler;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
@@ -74,8 +76,10 @@ public final class KiHudLayer {
         boolean charging = ClientInputHandler.isCharging() && ClientPlayerData.getCurrentKi() < maxKi;
 
         if (wide(g.guiWidth())) {
-            int x = 4;
-            int y = g.guiHeight() - WIDE_HEIGHT - 3;
+            boolean right = ClientConfig.KI_SIDE.get() == ClientConfig.Side.RIGHT;
+            int x = right ? g.guiWidth() - WIDE_WIDTH - 10 : 4;
+            // On the right it goes above the skill icons.
+            int y = g.guiHeight() - WIDE_HEIGHT - (right ? 27 : 3);
             g.fill(x, y, x + WIDE_WIDTH + 6, y + WIDE_HEIGHT, 0xD0111B2E);
             int frame = low && (Util.getMillis() / 500) % 2 == 0 ? ClassicUi.WARNING
                     : charging ? ClassicUi.CYAN : ClassicUi.FRAME;
@@ -103,12 +107,13 @@ public final class KiHudLayer {
         var power = width > STACKED_WIDTH ? Component.translatable("hud.dragonblocksuper.release_short", release)
                 : Component.literal(release + "%");
         ClassicUi.right(g, font, power, x + width, y, ClassicUi.GOLD);
+        int room = width - font.width(power) - 4;
         Component state = charging ? Component.translatable("hud.dragonblocksuper.charging")
                 : low ? Component.translatable("hud.dragonblocksuper.low_ki")
-                : Component.translatable(form == null ? "hud.dragonblocksuper.ki" : form.translationKey());
+                : form == null ? Component.translatable("hud.dragonblocksuper.ki") : FormName.fitting(font, form, room);
         int stateColor = charging ? ClassicUi.CYAN : low ? ClassicUi.WARNING
                 : form == null ? ClassicUi.TEXT : ClassicUi.shade(form.auraColor(), 1.0F);
-        ClassicUi.text(g, font, state, x, y, width - font.width(power) - 4, stateColor);
+        ClassicUi.text(g, font, state, x, y, room, stateColor);
 
         int barY = y + 10;
         ClassicUi.bar(g, x, barY, width, barHeight, (float) current / max, aura);

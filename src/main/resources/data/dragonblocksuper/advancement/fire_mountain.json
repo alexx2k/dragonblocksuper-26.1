@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:desert_bandit",
+  "display": {
+    "icon": {
+      "id": "minecraft:fire_charge"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.fire_mountain"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.fire_mountain.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

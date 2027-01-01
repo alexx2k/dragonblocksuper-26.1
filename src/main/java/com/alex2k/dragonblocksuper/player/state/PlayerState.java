@@ -2,17 +2,25 @@ package com.alex2k.dragonblocksuper.player.state;
 
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.player.dodge.DodgeState;
-import com.alex2k.dragonblocksuper.player.guard.GuardState;
+import com.alex2k.dragonblocksuper.player.form.Awakening;
 import com.alex2k.dragonblocksuper.player.form.Transformations.Charge;
+import com.alex2k.dragonblocksuper.player.guard.GuardState;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 
 public class PlayerState {
+    /** Ticks without training after which a new fight starts counting from nothing. */
+    private static final int TRAINING_PAUSE = 60;
 
     private boolean charging;
     private Charge transformationCharge;
     private int transformedTicks;
+    private double formKi;
+    private double formTraining;
+    private long lastBlow = -1000;
     private int releasePercent = PlayerStatCalculator.BASE_RELEASE_PERCENT;
-    private long nextMeleeTrainingTick;
+    private double unpaidTraining;
+    private int recentTraining;
+    private long trainedAt;
     private long nextReleaseAdjustmentTick;
     private long nextScanTick;
 
@@ -115,12 +123,19 @@ public class PlayerState {
         return true;
     }
 
-    public boolean tryMeleeTraining(long tick) {
-        if (tick < nextMeleeTrainingTick) {
-            return false;
-        }
-        nextMeleeTrainingTick = tick + 12;
-        return true;
+    /** Small hits add up instead of being rounded away. */
+    public int collectTraining(double points) {
+        unpaidTraining += points;
+        int whole = (int) unpaidTraining;
+        unpaidTraining -= whole;
+        return whole;
+    }
+
+    /** What the current fight has earned so far, as one number that grows reads better than many small ones. */
+    public int recentTraining(int gained, long tick) {
+        recentTraining = tick - trainedAt > TRAINING_PAUSE ? gained : recentTraining + gained;
+        trainedAt = tick;
+        return recentTraining;
     }
 
     public PlayerState() {
@@ -143,7 +158,44 @@ public class PlayerState {
         transformationCharge = charge;
     }
 
+    private Awakening.Running awakening;
+
+    /** The scene of a first transformation, or null. */
+    public Awakening.Running awakening() {
+        return awakening;
+    }
+
+    public void setAwakening(Awakening.Running awakening) {
+        this.awakening = awakening;
+    }
+
+    /** Collects training in a form and returns the whole seconds due. */
+    public int collectFormTraining(double seconds) {
+        formTraining += seconds;
+        int whole = (int) formTraining;
+        formTraining -= whole;
+        return whole;
+    }
+
+    /** The game time of the last blow given to or taken from a hostile mob. */
+    public long lastBlow() {
+        return lastBlow;
+    }
+
+    public void setLastBlow(long tick) {
+        lastBlow = tick;
+    }
+
+    /** Collects the Ki a form costs, as it may be less than one point a second. Returns the whole points due. */
+    public int collectFormKi(double amount) {
+        formKi += amount;
+        int whole = (int) formKi;
+        formKi -= whole;
+        return whole;
+    }
+
     public void resetTransformedTicks() {
+        formKi = 0;
         transformedTicks = 0;
     }
 

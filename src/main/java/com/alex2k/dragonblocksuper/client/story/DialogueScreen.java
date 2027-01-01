@@ -63,6 +63,7 @@ public final class DialogueScreen extends Screen {
             return;
         }
         if (line == dialogue.lines().size() - 1) {
+            dialogue.lines().forEach(read -> SceneSkip.markSeen(read.text()));
             onClose();
             return;
         }

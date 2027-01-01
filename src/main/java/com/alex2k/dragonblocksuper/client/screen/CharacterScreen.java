@@ -1,46 +1,54 @@
 package com.alex2k.dragonblocksuper.client.screen;
 
-import com.alex2k.dragonblocksuper.player.ability.AbilityBook;
-import com.alex2k.dragonblocksuper.player.ability.Ability;
-import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.ClientConfig;
+import com.alex2k.dragonblocksuper.client.FormRadialScreen;
+import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
+import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
+import com.alex2k.dragonblocksuper.client.form.FormFigure;
+import com.alex2k.dragonblocksuper.client.gui.ClassicButton;
+import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
+import com.alex2k.dragonblocksuper.client.gui.FormName;
+import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
+import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
+import com.alex2k.dragonblocksuper.client.ki.KiPreview;
+import com.alex2k.dragonblocksuper.client.story.JournalScreen;
+import com.alex2k.dragonblocksuper.client.story.QuestsPage;
 import com.alex2k.dragonblocksuper.move.Move;
 import com.alex2k.dragonblocksuper.move.MoveBook;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.move.PlayerMove;
+import com.alex2k.dragonblocksuper.network.FormSelectionPayload;
+import com.alex2k.dragonblocksuper.network.FormWheelPayload;
 import com.alex2k.dragonblocksuper.network.LearnAbilityPayload;
 import com.alex2k.dragonblocksuper.network.MoveActionPayload;
-import java.util.function.Supplier;
-import java.util.Map;
-import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.ArrayList;
-import com.alex2k.dragonblocksuper.ClientConfig;
-import com.alex2k.dragonblocksuper.client.FormRadialScreen;
-import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
-import com.alex2k.dragonblocksuper.client.gui.ClassicButton;
-import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
-import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
-import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
-import com.alex2k.dragonblocksuper.client.ki.KiPreview;
-import com.alex2k.dragonblocksuper.client.story.QuestsPage;
 import com.alex2k.dragonblocksuper.network.RedeemAttributePayload;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.ability.Ability;
+import com.alex2k.dragonblocksuper.player.ability.AbilityBook;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.dodge.Dodge;
+import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -53,8 +61,6 @@ public class CharacterScreen extends Screen {
     private static final int PANEL_HEIGHT = 224;
     private static final int TABLE_X = 100;
     private static final int TABLE_WIDTH = 208;
-    // Spread evenly across the table, with the last one flush to its right edge.
-    private static final int TAB_WIDTH = 50;
     private static final int ROW_Y = 51;
     private static final int ROW_PITCH = 22;
     private static final int ROW_HEIGHT = 21;
@@ -63,19 +69,21 @@ public class CharacterScreen extends Screen {
     private static final int CARDS_END = 221;
     private static final int FORMS_BUTTON_Y = 197;
     private static final int MOVE_ROW = 29;
+    private static final int FORM_ROW = 46;
 
     /** These have cards of their own that show live numbers. */
     private static final List<Ability> BUILT_IN_SKILLS = List.of(Abilities.FLIGHT, Abilities.DODGE, Abilities.BLOCK);
 
-    private enum Tab { STATS, SKILLS, MOVES, QUESTS }
+    private enum Tab { STATS, SKILLS, MOVES, FORMS, QUESTS }
 
     private final EnumMap<AttributeType, ClassicButton> upgradeButtons = new EnumMap<>(AttributeType.class);
     private final EnumMap<AttributeType, Long> tooltipState = new EnumMap<>(AttributeType.class);
     private Tab tab = Tab.STATS;
-    private ClassicButton formsButton;
     private ClassicButton lookButton;
+    private ClassicButton settingsButton;
     private final List<Card> cards = new ArrayList<>();
     private final List<MoveRow> moveRows = new ArrayList<>();
+    private final List<FormRow> formRows = new ArrayList<>();
     private final Map<Ability, ClassicButton> learnButtons = new LinkedHashMap<>();
     // Cards that do not fit are scrolled to, one at a time.
     private int firstCard;
@@ -85,6 +93,7 @@ public class CharacterScreen extends Screen {
     private boolean moreBelow;
     private AbilityBook shownBook = AbilityBook.EMPTY;
     private MoveBook shownMoves = MoveBook.EMPTY;
+    private FormState shownForms = FormState.NONE;
     private int left;
     private int top;
 
@@ -99,21 +108,36 @@ public class CharacterScreen extends Screen {
         return screen;
     }
 
+    /** Opens on the transformations, for arranging the wheel. */
+    public static CharacterScreen forms() {
+        var screen = new CharacterScreen();
+        screen.tab = Tab.FORMS;
+        return screen;
+    }
+
     @Override
     protected void init() {
         left = (width - PANEL_WIDTH) / 2;
         top = (height - PANEL_HEIGHT) / 2;
         upgradeButtons.clear();
         tooltipState.clear();
-        formsButton = null;
         cards.clear();
         moveRows.clear();
+        formRows.clear();
         learnButtons.clear();
         shownBook = minecraft.player == null ? AbilityBook.EMPTY : Abilities.book(minecraft.player);
         shownMoves = minecraft.player == null ? MoveBook.EMPTY : MoveCasting.book(minecraft.player);
 
-        for (Tab page : Tab.values()) {
-            addTab(page, left + TABLE_X + page.ordinal() * (TABLE_WIDTH - TAB_WIDTH) / (Tab.values().length - 1));
+        shownForms = FormState.of(minecraft.player);
+        // Transformations are a surprise until the first one.
+        var pages = new ArrayList<>(List.of(Tab.values()));
+        if (shownForms.unlocked().isEmpty()) {
+            pages.remove(Tab.FORMS);
+            tab = tab == Tab.FORMS ? Tab.STATS : tab;
+        }
+        for (int i = 0; i < pages.size(); i++) {
+            int from = i * (TABLE_WIDTH + 1) / pages.size();
+            addTab(pages.get(i), left + TABLE_X + from, (i + 1) * (TABLE_WIDTH + 1) / pages.size() - 1 - from);
         }
         if (tab == Tab.STATS) {
             for (AttributeType attribute : AttributeType.values()) {
@@ -128,10 +152,16 @@ public class CharacterScreen extends Screen {
             buildSkills();
         } else if (tab == Tab.MOVES) {
             buildMoves();
+        } else if (tab == Tab.FORMS) {
+            buildForms();
         } else {
             // The story is optional, so its on-screen tracker is too.
             boolean shown = ClientConfig.SHOW_STORY_TRACKER.get();
-            addRenderableWidget(new ClassicButton(left + TABLE_X, top + FORMS_BUTTON_Y, TABLE_WIDTH, 20,
+            addRenderableWidget(new ClassicButton(left + TABLE_X, top + FORMS_BUTTON_Y, TABLE_WIDTH / 2 - 2, 20,
+                    Component.translatable("screen.dragonblocksuper.journal.title"), ClassicButton.Style.PRIMARY,
+                    pressed -> minecraft.setScreen(new JournalScreen(this))));
+            addRenderableWidget(new ClassicButton(left + TABLE_X + TABLE_WIDTH / 2 + 1, top + FORMS_BUTTON_Y,
+                    TABLE_WIDTH - TABLE_WIDTH / 2 - 1, 20,
                     Component.translatable("screen.dragonblocksuper.quests." + (shown ? "hide" : "show")),
                     ClassicButton.Style.NORMAL, pressed -> {
                         ClientConfig.SHOW_STORY_TRACKER.set(!shown);
@@ -152,10 +182,15 @@ public class CharacterScreen extends Screen {
                 ignored -> name.copy());
         button.setTooltip(Tooltip.create(name));
         lookButton = addRenderableWidget(button);
+        var settings = Component.translatable("screen.dragonblocksuper.settings.title");
+        var gear = new ClassicButton(left + 8, top + 24, 14, 14, Component.empty(), ClassicButton.Style.NORMAL,
+                pressed -> minecraft.setScreen(new SettingsScreen(this)), ignored -> settings.copy());
+        gear.setTooltip(Tooltip.create(settings));
+        settingsButton = addRenderableWidget(gear);
     }
 
-    private void addTab(Tab page, int x) {
-        var button = new ClassicButton(x, top + 22, TAB_WIDTH, 16,
+    private void addTab(Tab page, int x, int width) {
+        var button = new ClassicButton(x, top + 22, width, 16,
                 Component.translatable(KEY + page.name().toLowerCase(Locale.ROOT)), ClassicButton.Style.TAB,
                 pressed -> {
                     if (tab != page) {
@@ -184,6 +219,8 @@ public class CharacterScreen extends Screen {
             rebuildWidgets();
         } else if (tab == Tab.MOVES && minecraft.player != null
                 && !MoveCasting.book(minecraft.player).equals(shownMoves)) {
+            rebuildWidgets();
+        } else if (!FormState.of(minecraft.player).equals(shownForms)) {
             rebuildWidgets();
         }
         refreshButtons();
@@ -255,9 +292,10 @@ public class CharacterScreen extends Screen {
         } else if (tab == Tab.QUESTS) {
             QuestsPage.draw(g, font, left + TABLE_X, top + CARDS_Y, TABLE_WIDTH, top + FORMS_BUTTON_Y - 2);
         } else {
-            drawCards(g);
+            drawCards(g, mouseX, mouseY);
         }
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        PixelIcon.GEAR.draw(g, settingsButton.getX() + 4, settingsButton.getY() + 3, ClassicUi.TEXT);
         PixelIcon.SHIRT.draw(g, lookButton.getX() + 4, lookButton.getY() + 3, ClassicUi.TEXT);
     }
 
@@ -441,7 +479,7 @@ public class CharacterScreen extends Screen {
             return;
         }
         var style = Moves.find(own.move()).orElseThrow().style();
-        KiPreview.icon(g, x + 5, y + 5, 19, style, MoveCasting.color(minecraft.player, own), own.core(), 1);
+        KiPreview.icon(g, x + 5, y + 5, 19, style, own.trim(), MoveCasting.color(minecraft.player, own), own.core(), 1);
         var cost = Component.translatable(KEY + "move_cost", stats.kiCost());
         ClassicUi.right(g, font, cost, x + TABLE_WIDTH - 4, y + 4, ClassicUi.GOLD);
         ClassicUi.text(g, font, own.displayName(), x + 28, y + 4, TABLE_WIDTH - 38 - font.width(cost), ClassicUi.TEXT);
@@ -451,8 +489,7 @@ public class CharacterScreen extends Screen {
 
     /** Everything a fighter can do that is not an attack. */
     private void buildSkills() {
-        int forms = minecraft.player == null ? 0 : PlayerForms.unlocked(minecraft.player).size();
-        startCards(forms > 0 ? FORMS_BUTTON_Y - 2 : CARDS_END);
+        startCards(CARDS_END);
         if (shownBook.knows(Abilities.FLIGHT)) {
             addAbilityCard(44, PixelIcon.FLIGHT, Abilities.FLIGHT,
                     () -> Component.translatable(KEY + "flight_details",
@@ -488,14 +525,122 @@ public class CharacterScreen extends Screen {
                         ModKeyMappings.CHARGE_KI.getTranslatedKeyMessage(),
                         ModKeyMappings.RAISE_RELEASE.getTranslatedKeyMessage(),
                         ModKeyMappings.LOWER_RELEASE.getTranslatedKeyMessage()));
-        if (forms > 0) {
-            addCard(44, PixelIcon.CONTROL, Component.translatable(KEY + "forms"),
-                    () -> Component.translatable(KEY + "forms_details", forms,
-                            ModKeyMappings.SUPER_SAIYAN.getTranslatedKeyMessage()));
-            formsButton = addRenderableWidget(new ClassicButton(left + TABLE_X, top + FORMS_BUTTON_Y, TABLE_WIDTH, 20,
-                    Component.translatable(KEY + "open_forms"), ClassicButton.Style.PRIMARY,
-                    pressed -> minecraft.setScreen(new FormRadialScreen())));
+    }
+
+    /** Every unlocked form, in the order they were added to the game. Their place on the wheel is on the button. */
+    private void buildForms() {
+        startCards(FORMS_BUTTON_Y - 2);
+        for (PlayerForm form : shownForms.unlocked()) {
+            int offset = place(FORM_ROW);
+            if (offset >= 0) {
+                formRows.add(new FormRow(offset, form));
+                addFormButtons(offset, form);
+            }
         }
+        addRenderableWidget(new ClassicButton(left + TABLE_X, top + FORMS_BUTTON_Y, TABLE_WIDTH, 20,
+                Component.translatable(KEY + "open_forms", shownForms.wheel().size(), PlayerForms.WHEEL_SIZE),
+                ClassicButton.Style.PRIMARY, pressed -> minecraft.setScreen(new FormRadialScreen())));
+    }
+
+    private void addFormButtons(int offset, PlayerForm form) {
+        int x = left + TABLE_X + 42;
+        int y = top + offset + 30;
+        var name = Component.translatable(form.translationKey());
+        int spot = shownForms.wheel().indexOf(form);
+        boolean pinned = spot >= 0;
+        boolean full = !pinned && shownForms.wheel().size() >= PlayerForms.WHEEL_SIZE;
+        var label = pinned ? Component.translatable(KEY + "form_pinned", spot + 1) : Component.translatable(KEY + "form_pin");
+        var pin = formButton(x, y, 62, label, name, pinned ? "form_unpin_tooltip" : full ? "form_full" : "form_pin_tooltip",
+                () -> arrange(form, pinned ? -1 : shownForms.wheel().size()));
+        pin.setSelected(pinned);
+        pin.setLocked(full);
+        if (pinned) {
+            formButton(x + 65, y, 14, Component.literal("<"), name, "form_earlier", () -> arrange(form, spot - 1))
+                    .setLocked(spot == 0);
+            formButton(x + 81, y, 14, Component.literal(">"), name, "form_later", () -> arrange(form, spot + 1))
+                    .setLocked(spot == shownForms.wheel().size() - 1);
+        }
+        boolean chosen = form.equals(shownForms.selected());
+        formButton(x + 99, y, 63, Component.translatable(KEY + (chosen ? "form_selected" : "form_select")), name,
+                "form_select_tooltip", () -> ClientPacketDistributor.sendToServer(new FormSelectionPayload(form.id())))
+                .setSelected(chosen);
+    }
+
+    private ClassicButton formButton(int x, int y, int width, Component label, Component form, String tooltip,
+                                     Runnable action) {
+        var text = Component.translatable(KEY + tooltip, ModKeyMappings.SUPER_SAIYAN.getTranslatedKeyMessage());
+        var button = new ClassicButton(x, y, width, 13, label,
+                width > 20 ? ClassicButton.Style.CHOICE : ClassicButton.Style.NORMAL, pressed -> action.run(),
+                ignored -> form.copy().append(". ").append(text));
+        button.setTooltip(Tooltip.create(text));
+        return addRenderableWidget(button);
+    }
+
+    /** Puts a form at a place on the wheel, or takes it off for a place below 0. */
+    private void arrange(PlayerForm form, int place) {
+        var wheel = new ArrayList<>(shownForms.wheel());
+        wheel.remove(form);
+        if (place >= 0) {
+            wheel.add(Math.min(place, wheel.size()), form);
+        }
+        ClientPacketDistributor.sendToServer(new FormWheelPayload(wheel.stream().map(PlayerForm::id).toList()));
+    }
+
+    private void drawFormRow(GuiGraphicsExtractor g, FormRow row, int mouseX, int mouseY) {
+        int x = left + TABLE_X;
+        int y = top + row.offset();
+        var form = row.form();
+        boolean active = form.equals(PlayerForms.active(minecraft.player).orElse(null));
+        boolean pinned = shownForms.wheel().contains(form);
+        g.fill(x, y, x + TABLE_WIDTH, y + FORM_ROW, ClassicUi.ROW);
+        g.fill(x, y, x + 2, y + FORM_ROW, pinned ? ClassicUi.GOLD : ClassicUi.FRAME_SHADOW);
+        ClassicUi.inset(g, x + 4, y + 2, 34, FORM_ROW - 4);
+        AuraPainter.preview(g, form.auraColor(), x + 21, y + FORM_ROW - 6, 15, x + 5, y + 3, x + 37, y + FORM_ROW - 3);
+        FormFigure.draw(g, minecraft.player, form, 16, 16.5F, x + 5, y + 3, x + 37, y + FORM_ROW - 3);
+
+        float mastered = PlayerForms.mastery(minecraft.player, form);
+        var power = form.power(mastered);
+        int seconds = PlayerForms.seconds(minecraft.player, form);
+        float control = form.control(seconds);
+        // Rounded down, so it only says 100 when it is done.
+        var mastery = control >= 1 ? Component.translatable(KEY + "form_free")
+                : mastered >= 1 && form.controlSeconds() > form.masterySeconds()
+                ? Component.translatable(KEY + "form_control", (int) (control * 100))
+                : Component.translatable(KEY + "form_mastery", (int) (mastered * 100));
+        ClassicUi.right(g, font, mastery, x + TABLE_WIDTH - 4, y + 4, control > 0 ? ClassicUi.CYAN : ClassicUi.GOLD);
+        int room = TABLE_WIDTH - 52 - font.width(mastery);
+        ClassicUi.text(g, font, FormName.fitting(font, form, room), x + 42, y + 4, room, active ? ClassicUi.CYAN : ClassicUi.TEXT);
+        // The same signs as strength, block and agility elsewhere.
+        int at = drawPower(g, PixelIcon.STRENGTH, FormRadialScreen.multiplier(power), x + 42, y + 16);
+        at = drawPower(g, PixelIcon.BLOCK, FormRadialScreen.taken(power), at, y + 16);
+        drawPower(g, PixelIcon.AGILITY, FormRadialScreen.speed(power), at, y + 16);
+        int from = x + 42;
+        int to = x + TABLE_WIDTH - 4;
+        g.fill(from, y + 26, to, y + 28, ClassicUi.INSET);
+        g.fill(from, y + 26, from + Math.round((to - from) * mastered), y + 28, ClassicUi.GOLD);
+        g.fill(from, y + 26, from + Math.round((to - from) * control), y + 28, ClassicUi.CYAN);
+        if (mouseX >= from && mouseX < to && mouseY >= y + 2 && mouseY < y + 29) {
+            g.setTooltipForNextFrame(font, font.split(masteryDetails(form, seconds), 190), mouseX, mouseY);
+        }
+    }
+
+    private static Component masteryDetails(PlayerForm form, int seconds) {
+        float mastered = Math.min(1, seconds / (float) form.masterySeconds());
+        float drain = form.drain(seconds);
+        String stage = mastered < 1 ? "form_growing" : drain == 0 ? "form_controlled"
+                : form.controlSeconds() > 0 ? "form_controlling" : "form_mastered";
+        return Component.translatable(KEY + stage, FormRadialScreen.multiplier(form.power(mastered)),
+                FormRadialScreen.multiplier(form.power(1)), percent(drain), percent(form.masteredDrainFraction()));
+    }
+
+    private static String percent(float share) {
+        return String.format(Locale.ROOT, "%.1f%%", share * 100);
+    }
+
+    private int drawPower(GuiGraphicsExtractor g, PixelIcon icon, String value, int x, int y) {
+        icon.draw(g, x, y, ClassicUi.CYAN);
+        g.text(font, value, x + 10, y, ClassicUi.MUTED);
+        return x + 18 + font.width(value);
     }
 
     private void startCards(int end) {
@@ -521,7 +666,7 @@ public class CharacterScreen extends Screen {
     }
 
     private boolean scrollCards(int step) {
-        if (tab != Tab.SKILLS && tab != Tab.MOVES || (step > 0 ? !moreBelow : firstCard == 0)) {
+        if (tab != Tab.SKILLS && tab != Tab.MOVES && tab != Tab.FORMS || (step > 0 ? !moreBelow : firstCard == 0)) {
             return false;
         }
         firstCard += step;
@@ -566,7 +711,7 @@ public class CharacterScreen extends Screen {
                 buttonWidth));
     }
 
-    private void drawCards(GuiGraphicsExtractor g) {
+    private void drawCards(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         for (Card card : cards) {
             drawCard(g, card.offset(), card.height(), card.icon(), card.name(), card.detail().get(),
                     card.extra().get(), card.buttonWidth());
@@ -574,10 +719,13 @@ public class CharacterScreen extends Screen {
         for (MoveRow row : moveRows) {
             drawMoveRow(g, row);
         }
+        for (FormRow row : formRows) {
+            drawFormRow(g, row, mouseX, mouseY);
+        }
         if (firstCard > 0 || moreBelow) {
             int x = left + TABLE_X + TABLE_WIDTH + 1;
             int height = cardsEnd - CARDS_Y;
-            int thumb = height * (cards.size() + moveRows.size()) / cardCount;
+            int thumb = height * (cards.size() + moveRows.size() + formRows.size()) / cardCount;
             int y = top + CARDS_Y + height * firstCard / cardCount;
             g.fill(x, top + CARDS_Y, x + 2, top + cardsEnd, ClassicUi.FRAME_SHADOW);
             g.fill(x, y, x + 2, moreBelow ? y + thumb : top + cardsEnd, ClassicUi.GOLD);
@@ -607,6 +755,19 @@ public class CharacterScreen extends Screen {
     }
 
     private record MoveRow(int offset, PlayerMove move) {
+    }
+
+    private record FormRow(int offset, PlayerForm form) {
+    }
+
+    /** Everything about transformations that changes the buttons. */
+    private record FormState(List<PlayerForm> unlocked, List<PlayerForm> wheel, PlayerForm selected) {
+        private static final FormState NONE = new FormState(List.of(), List.of(), null);
+
+        private static FormState of(Player player) {
+            return player == null ? NONE : new FormState(PlayerForms.unlocked(player), PlayerForms.wheel(player),
+                    PlayerForms.selected(player).orElse(null));
+        }
     }
 
     private int rowY(AttributeType attribute) {

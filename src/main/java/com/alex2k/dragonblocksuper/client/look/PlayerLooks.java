@@ -1,7 +1,9 @@
 package com.alex2k.dragonblocksuper.client.look;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
+import com.alex2k.dragonblocksuper.player.data.Look;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
@@ -16,9 +18,11 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.BlockItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,12 +39,36 @@ public final class PlayerLooks {
     public static final ContextKey<Shown> SHOWN =
             new ContextKey<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "character_look"));
 
-    public record Shown(CharacterAppearance appearance, @Nullable PlayerForm form) {
-        private int hairColor() {
-            return form == null || form.hairMesh() == null ? appearance.hairColor() : form.hairColor();
+    /** Whether a block is worn, like a carved pumpkin. The game only keeps its picture, which says nothing of its shape. */
+    public static final ContextKey<Boolean> BLOCK_ON_HEAD =
+            new ContextKey<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "block_on_head"));
+
+    /** @param change how the hair is still turning into that of the form, or null when it is done */
+    public record Shown(CharacterAppearance appearance, @Nullable PlayerForm form, @Nullable HairChange change) {
+        public Shown(CharacterAppearance appearance, @Nullable PlayerForm form) {
+            this(appearance, form, null);
+        }
+
+        private int browColor() {
+            return change == null ? browColor(form) : change.painted(browColor(change.from()), browColor(form)) & 0xFFFFFF;
         }
 
         private int eyeColor() {
+            return change == null ? eyeColor(form) : change.painted(eyeColor(change.from()), eyeColor(form)) & 0xFFFFFF;
+        }
+
+        /** Brows that are gone look like skin. */
+        private int browColor(@Nullable PlayerForm form) {
+            var look = appearance.look();
+            if (form != null && form.hidesBrows()) {
+                return look.skin();
+            } else if (form != null && form.hairMesh() != null) {
+                return form.hairColor();
+            }
+            return look.browColor() == Look.MATCH_HAIR ? appearance.hairColor() : look.browColor();
+        }
+
+        private int eyeColor(@Nullable PlayerForm form) {
             return form == null || form.eyeColor() == PlayerForm.OWN_EYES ? appearance.look().eyeColor()
                     : form.eyeColor();
         }
@@ -59,6 +87,7 @@ public final class PlayerLooks {
         event.<Avatar, AvatarRenderState>registerEntityModifier(rendererType(), (entity, state) -> {
             if (entity instanceof AbstractClientPlayer player) {
                 show(state, shown(player));
+                state.setRenderData(BLOCK_ON_HEAD, player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BlockItem);
             }
         });
     }
@@ -69,8 +98,12 @@ public final class PlayerLooks {
     }
 
     private static Shown shown(AbstractClientPlayer player) {
-        return new Shown(player.getExistingData(ModAttachments.CHARACTER_APPEARANCE).orElse(CharacterAppearance.DEFAULT),
-                PlayerForms.active(player).orElse(null));
+        var appearance = player.getExistingData(ModAttachments.CHARACTER_APPEARANCE).orElse(CharacterAppearance.DEFAULT);
+        var active = PlayerForms.active(player).orElse(null);
+        // Only the first time is gradual.
+        var change = AwakeningScene.hair(player);
+        return change == null ? new Shown(appearance, AwakeningScene.shown(player, active))
+                : new Shown(appearance, AwakeningScene.form(player), change);
     }
 
     /** Dresses a figure. The character creator uses this for choices that are not saved yet. */
@@ -90,7 +123,7 @@ public final class PlayerLooks {
 
     /** The composed picture for a look, for drawing parts of it in a menu. */
     public static Identifier texture(Shown shown, boolean slim) {
-        return LookTextures.get(shown.appearance().look(), shown.hairColor(), shown.eyeColor(), slim);
+        return LookTextures.get(shown.appearance().look(), shown.browColor(), shown.eyeColor(), slim);
     }
 
     private static PlayerSkin dressed(PlayerSkin own, Shown shown) {

@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.client.combat;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.item.ScouterItem;
 import com.alex2k.dragonblocksuper.network.PowerReadingPayload;
@@ -10,6 +11,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +64,10 @@ public final class ScouterHud {
             seen = now;
             seenAt = player.tickCount;
             power = -1;
+            if (looked != null) {
+                Minecraft.getInstance().getSoundManager().play(
+                        SimpleSoundInstance.forUI(ModSounds.GADGET_SCOUTER_READ.get(), 1, 0.25F));
+            }
             askedAt = player.tickCount - ASK_EVERY + 2;
         }
         if (player.tickCount - askedAt >= ASK_EVERY || player.tickCount < askedAt) {

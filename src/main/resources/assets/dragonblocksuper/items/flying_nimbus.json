@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "minecraft:item/yellow_dye"
+    "model": "dragonblocksuper:item/flying_nimbus"
   }
 }

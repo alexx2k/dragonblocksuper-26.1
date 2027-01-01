@@ -6,11 +6,14 @@ import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.entity.ki.KiBurstEntity;
 import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
 import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
+import com.alex2k.dragonblocksuper.entity.wild.WildCreature;
+import com.alex2k.dragonblocksuper.entity.wild.WildEnemy;
 import com.alex2k.dragonblocksuper.story.entity.BearThief;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import com.alex2k.dragonblocksuper.story.entity.StoryProp;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
@@ -59,6 +62,12 @@ public class ModEntities {
             ENTITY_TYPES.registerEntityType("ki_burst", KiBurstEntity::new, MobCategory.MISC,
                     builder -> builder.sized(0.1F, 0.1F).clientTrackingRange(8).fireImmune().noSummon().noSave());
 
+    /** Put there and remembered by {@link com.alex2k.dragonblocksuper.story.DragonHunt}. */
+    public static final DeferredHolder<EntityType<?>, EntityType<DragonBallEntity>> DRAGON_BALL =
+            ENTITY_TYPES.registerEntityType("dragon_ball", DragonBallEntity::new, MobCategory.MISC,
+                    builder -> builder.sized(0.42F, 0.4F).clientTrackingRange(8).updateInterval(10).fireImmune()
+                            .noSummon().noSave().noLootTable());
+
     // Characters of the story. They are placed by the world's story sites and never saved with it. IDs are permanent.
     public static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> BULMA =
             friendly("bulma", StoryNpc.BULMA, 0.6F, 1.7F, 1.55F);
@@ -105,6 +114,27 @@ public class ModEntities {
         return Collections.unmodifiableMap(types);
     }
 
+    /** Dinosaurs, bandits and robots. Saved with the world like any other creature. IDs are permanent. */
+    public static final Map<WildCreature.Species, DeferredHolder<EntityType<?>, EntityType<WildCreature>>> WILD = wild();
+
+    private static Map<WildCreature.Species, DeferredHolder<EntityType<?>, EntityType<WildCreature>>> wild() {
+        var types = new EnumMap<WildCreature.Species, DeferredHolder<EntityType<?>, EntityType<WildCreature>>>(
+                WildCreature.Species.class);
+        for (var species : WildCreature.Species.values()) {
+            var form = species.kind.form(0);
+            types.put(species, ENTITY_TYPES.registerEntityType(species.kind.id(),
+                    (type, level) -> species.hostile() ? new WildEnemy(type, level, species)
+                            : new WildCreature(type, level, species),
+                    species.hostile() ? MobCategory.MONSTER : MobCategory.CREATURE,
+                    builder -> {
+                        builder.sized(form.width(), form.height()).eyeHeight(form.eyes())
+                                .clientTrackingRange(form.height() > 4 ? 10 : 8);
+                        return species.hostile() ? builder.notInPeaceful() : builder;
+                    }));
+        }
+        return Collections.unmodifiableMap(types);
+    }
+
     private static DeferredHolder<EntityType<?>, EntityType<StoryNpc>> friendly(
             String name, Identifier npc, float width, float height, float eyes) {
         return ENTITY_TYPES.registerEntityType(name, (type, level) -> new StoryNpc(type, level, npc),
@@ -122,6 +152,7 @@ public class ModEntities {
         event.put(RUBBLE.get(), Mob.createMobAttributes().build());
         event.put(TURTLE.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.1).build());
         event.put(BEAR_THIEF.get(), BearThief.createAttributes().build());
+        WILD.forEach((species, type) -> event.put(type.get(), species.attributes()));
         CHARACTERS.forEach((kind, type) -> event.put(type.get(), Mob.createMobAttributes()
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
                 // The giants step over what would stop a person.

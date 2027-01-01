@@ -3,8 +3,9 @@ package com.alex2k.dragonblocksuper.client.story;
 import com.alex2k.dragonblocksuper.ClientConfig;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
+import com.alex2k.dragonblocksuper.player.data.Journey;
+import com.alex2k.dragonblocksuper.story.Places;
 import com.alex2k.dragonblocksuper.story.Quest;
-import com.alex2k.dragonblocksuper.story.Story;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -36,12 +37,18 @@ public final class StoryTracker {
             return;
         }
         var font = minecraft.font;
-        var lines = font.split(objective(), WIDTH - 11);
+        var lines = font.split(following(), WIDTH - 11);
         var destination = ClientStory.destination();
         int rows = Math.min(3, lines.size());
         int height = 15 + rows * 9 + (destination.isPresent() ? 11 : 0);
-        int x = 4;
-        int y = g.guiWidth() / 2 - BOSS_BAR_HALF_WIDTH < x + WIDTH + 4 ? BOSS_BAR_HEIGHT : 4;
+        float scale = ClientConfig.TRACKER_SIZE.get() / 100.0F;
+        float top = g.guiWidth() / 2 - BOSS_BAR_HALF_WIDTH < WIDTH * scale + 8 ? BOSS_BAR_HEIGHT : 4;
+        g.pose().pushMatrix();
+        g.pose().translate(ClientConfig.TRACKER_SIDE.get() == ClientConfig.Side.LEFT ? 4
+                : g.guiWidth() - 4 - WIDTH * scale, top);
+        g.pose().scale(scale, scale);
+        int x = 0;
+        int y = 0;
 
         g.fill(x, y, x + WIDTH, y + height, 0xD0111B2E);
         g.outline(x, y, WIDTH, height, ClassicUi.FRAME);
@@ -54,9 +61,20 @@ public final class StoryTracker {
             way(g, minecraft, destination.get(), x + 7, y + 15 + rows * 9,
                     deltaTracker.getGameTimeDeltaPartialTick(false));
         }
+        g.pose().popMatrix();
     }
 
     private static Component title() {
+        if (ClientStory.tracked() != null) {
+            return Component.translatable(KEY + "tracked");
+        }
+        var challenge = ClientStory.challenge();
+        if (challenge.isPresent()) {
+            return Component.translatable(KEY + (challenge.get().spar() ? "sparring" : "rematch"));
+        }
+        if (ClientStory.hunting()) {
+            return Component.translatable("screen.dragonblocksuper.quests.dragon_balls");
+        }
         var progress = ClientStory.progress();
         if (progress.quest().isPresent()) {
             return ClientStory.step().isEmpty() ? null
@@ -65,12 +83,36 @@ public final class StoryTracker {
         return progress.completed().isEmpty() ? null : Component.translatable(KEY + "chapter");
     }
 
+    /** What the arrow leads to: a place from the map or a chosen fight before the story. */
+    private static Component following() {
+        if (ClientStory.tracked() != null) {
+            return Component.translatable(Places.nameKey(ClientStory.tracked()));
+        }
+        return ClientStory.challenge().<Component>map(challenge -> Component.translatable(challenge.nameKey()))
+                .orElseGet(StoryTracker::objective);
+    }
+
+    private static Component hunt() {
+        var journey = Journey.of(Minecraft.getInstance().player);
+        if (journey.hasAllBalls()) {
+            return Component.translatable(KEY + "all_balls");
+        }
+        if (journey.ballsReturn() > Minecraft.getInstance().level.getGameTime()) {
+            return Component.translatable(KEY + "balls_asleep");
+        }
+        return Component.translatable(KEY + "count", Component.translatable(KEY + "hunt"),
+                Integer.bitCount(journey.balls()), Journey.BALLS);
+    }
+
     /** The current step's text, for the tracker and the Quests page. */
     static Component objective() {
         var progress = ClientStory.progress();
+        if (ClientStory.hunting()) {
+            return hunt();
+        }
         var step = ClientStory.step().orElse(null);
         if (step == null) {
-            return Component.translatable(KEY + (progress.completed().contains(Story.FINALE) ? "finished" : "more_to_come"));
+            return Component.translatable(KEY + "more_to_come");
         }
         if (ClientStory.needsRadar()) {
             return Component.translatable(KEY + "needs_radar");

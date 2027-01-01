@@ -1,0 +1,458 @@
+{
+  "ki.charge_start": {
+    "subtitle": "subtitles.dragonblocksuper.ki.charge_start",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/charge_start"
+      }
+    ]
+  },
+  "ki.charge_loop": {
+    "subtitle": "subtitles.dragonblocksuper.ki.charge_loop",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/charge_loop"
+      }
+    ]
+  },
+  "ki.charge_full": {
+    "subtitle": "subtitles.dragonblocksuper.ki.charge_full",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/charge_full"
+      }
+    ]
+  },
+  "ki.charge_break": {
+    "subtitle": "subtitles.dragonblocksuper.ki.charge_break",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/charge_break"
+      }
+    ]
+  },
+  "aura.start": {
+    "subtitle": "subtitles.dragonblocksuper.aura.start",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:aura/start",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "aura.loop": {
+    "subtitle": "subtitles.dragonblocksuper.aura.loop",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:aura/loop"
+      }
+    ]
+  },
+  "aura.transform": {
+    "subtitle": "subtitles.dragonblocksuper.aura.transform",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:aura/transform",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "aura.end": {
+    "subtitle": "subtitles.dragonblocksuper.aura.end",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:aura/end"
+      }
+    ]
+  },
+  "ki.blast": {
+    "subtitle": "subtitles.dragonblocksuper.ki.blast",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/blast_1"
+      },
+      {
+        "name": "dragonblocksuper:ki/blast_2"
+      },
+      {
+        "name": "dragonblocksuper:ki/blast_3"
+      }
+    ]
+  },
+  "ki.impact": {
+    "subtitle": "subtitles.dragonblocksuper.ki.impact",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/impact_1"
+      },
+      {
+        "name": "dragonblocksuper:ki/impact_2"
+      },
+      {
+        "name": "dragonblocksuper:ki/impact_3"
+      }
+    ]
+  },
+  "ki.explosion": {
+    "subtitle": "subtitles.dragonblocksuper.ki.explosion",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/explosion_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "dragonblocksuper:ki/explosion_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ki.wave_fire": {
+    "subtitle": "subtitles.dragonblocksuper.ki.wave_fire",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/wave_fire",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ki.wave_loop": {
+    "subtitle": "subtitles.dragonblocksuper.ki.wave_loop",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/wave_loop",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ki.bomb_throw": {
+    "subtitle": "subtitles.dragonblocksuper.ki.bomb_throw",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/bomb_throw"
+      }
+    ]
+  },
+  "ki.burst": {
+    "subtitle": "subtitles.dragonblocksuper.ki.burst",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/burst",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ki.flash": {
+    "subtitle": "subtitles.dragonblocksuper.ki.flash",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/flash"
+      }
+    ]
+  },
+  "ki.disc_throw": {
+    "subtitle": "subtitles.dragonblocksuper.ki.disc_throw",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/disc_throw"
+      }
+    ]
+  },
+  "ki.crackle": {
+    "subtitle": "subtitles.dragonblocksuper.ki.crackle",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/crackle"
+      }
+    ]
+  },
+  "ki.disc_loop": {
+    "subtitle": "subtitles.dragonblocksuper.ki.disc_loop",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:ki/disc_loop"
+      }
+    ]
+  },
+  "dodge.step": {
+    "subtitle": "subtitles.dragonblocksuper.dodge.step",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:dodge/step"
+      }
+    ]
+  },
+  "dodge.evade": {
+    "subtitle": "subtitles.dragonblocksuper.dodge.evade",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:dodge/evade"
+      }
+    ]
+  },
+  "guard.block": {
+    "subtitle": "subtitles.dragonblocksuper.guard.block",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:guard/block_1"
+      },
+      {
+        "name": "dragonblocksuper:guard/block_2"
+      },
+      {
+        "name": "dragonblocksuper:guard/block_3"
+      }
+    ]
+  },
+  "guard.perfect": {
+    "subtitle": "subtitles.dragonblocksuper.guard.perfect",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:guard/perfect"
+      }
+    ]
+  },
+  "guard.break": {
+    "subtitle": "subtitles.dragonblocksuper.guard.break",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:guard/break"
+      }
+    ]
+  },
+  "nimbus.call": {
+    "subtitle": "subtitles.dragonblocksuper.nimbus.call",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:nimbus/call"
+      }
+    ]
+  },
+  "nimbus.loop": {
+    "subtitle": "subtitles.dragonblocksuper.nimbus.loop",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:nimbus/loop"
+      }
+    ]
+  },
+  "nimbus.leave": {
+    "subtitle": "subtitles.dragonblocksuper.nimbus.leave",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:nimbus/leave"
+      }
+    ]
+  },
+  "gadget.radar": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.radar",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/radar"
+      }
+    ]
+  },
+  "gadget.scouter_on": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.scouter_on",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/scouter_on"
+      }
+    ]
+  },
+  "gadget.scouter_read": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.scouter_read",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/scouter_read"
+      }
+    ]
+  },
+  "gadget.lock_on": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.lock_on",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/lock_on"
+      }
+    ]
+  },
+  "gadget.lock_off": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.lock_off",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/lock_off"
+      }
+    ]
+  },
+  "gadget.warning": {
+    "subtitle": "subtitles.dragonblocksuper.gadget.warning",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:gadget/warning"
+      }
+    ]
+  },
+  "story.quest_step": {
+    "subtitle": "subtitles.dragonblocksuper.story.quest_step",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:story/quest_step"
+      }
+    ]
+  },
+  "story.quest_done": {
+    "subtitle": "subtitles.dragonblocksuper.story.quest_done",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:story/quest_done"
+      }
+    ]
+  },
+  "dragon.ball": {
+    "subtitle": "subtitles.dragonblocksuper.dragon.ball",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:dragon/ball"
+      }
+    ]
+  },
+  "dragon.arrive": {
+    "subtitle": "subtitles.dragonblocksuper.dragon.arrive",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:dragon/arrive",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "dragon.wish": {
+    "subtitle": "subtitles.dragonblocksuper.dragon.wish",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:dragon/wish",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "creature.tyrannosaur_roar": {
+    "subtitle": "subtitles.dragonblocksuper.creature.tyrannosaur_roar",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/tyrannosaur_roar",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "creature.tyrannosaur_idle": {
+    "subtitle": "subtitles.dragonblocksuper.creature.tyrannosaur_idle",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/tyrannosaur_idle_1"
+      },
+      {
+        "name": "dragonblocksuper:creature/tyrannosaur_idle_2"
+      }
+    ]
+  },
+  "creature.tyrannosaur_hurt": {
+    "subtitle": "subtitles.dragonblocksuper.creature.tyrannosaur_hurt",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/tyrannosaur_hurt"
+      }
+    ]
+  },
+  "creature.tyrannosaur_death": {
+    "subtitle": "subtitles.dragonblocksuper.creature.tyrannosaur_death",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/tyrannosaur_death"
+      }
+    ]
+  },
+  "creature.raptor_idle": {
+    "subtitle": "subtitles.dragonblocksuper.creature.raptor_idle",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/raptor_idle_1"
+      },
+      {
+        "name": "dragonblocksuper:creature/raptor_idle_2"
+      }
+    ]
+  },
+  "creature.raptor_attack": {
+    "subtitle": "subtitles.dragonblocksuper.creature.raptor_attack",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/raptor_attack"
+      }
+    ]
+  },
+  "creature.raptor_hurt": {
+    "subtitle": "subtitles.dragonblocksuper.creature.raptor_hurt",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/raptor_hurt"
+      }
+    ]
+  },
+  "creature.raptor_death": {
+    "subtitle": "subtitles.dragonblocksuper.creature.raptor_death",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/raptor_death"
+      }
+    ]
+  },
+  "creature.grazer_idle": {
+    "subtitle": "subtitles.dragonblocksuper.creature.grazer_idle",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/grazer_idle_1"
+      },
+      {
+        "name": "dragonblocksuper:creature/grazer_idle_2"
+      }
+    ]
+  },
+  "creature.grazer_hurt": {
+    "subtitle": "subtitles.dragonblocksuper.creature.grazer_hurt",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/grazer_hurt"
+      }
+    ]
+  },
+  "creature.grazer_death": {
+    "subtitle": "subtitles.dragonblocksuper.creature.grazer_death",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/grazer_death"
+      }
+    ]
+  },
+  "creature.robot_idle": {
+    "subtitle": "subtitles.dragonblocksuper.creature.robot_idle",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/robot_idle"
+      }
+    ]
+  },
+  "creature.robot_hurt": {
+    "subtitle": "subtitles.dragonblocksuper.creature.robot_hurt",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/robot_hurt"
+      }
+    ]
+  },
+  "creature.robot_death": {
+    "subtitle": "subtitles.dragonblocksuper.creature.robot_death",
+    "sounds": [
+      {
+        "name": "dragonblocksuper:creature/robot_death"
+      }
+    ]
+  }
+}

@@ -1,10 +1,12 @@
 package com.alex2k.dragonblocksuper.story.entity;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.story.Story;
 import java.util.List;
 import java.util.UUID;
@@ -12,6 +14,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -66,6 +69,8 @@ public final class Nimbus extends StoryNpc {
             cloud.discard();
             return false;
         }
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.NIMBUS_CALL.get(), SoundSource.PLAYERS, 1, 1);
+        Feats.grant(player, "nimbus");
         player.resetFallDistance();
         if (player.getAbilities().flying) {
             player.getAbilities().flying = false;
@@ -91,6 +96,7 @@ public final class Nimbus extends StoryNpc {
         if (passenger instanceof ServerPlayer player && player.isAlive()) {
             player.resetFallDistance();
             player.setData(ModAttachments.FLIGHT_DRIFT, true);
+            player.level().playSound(null, getX(), getY(), getZ(), ModSounds.NIMBUS_LEAVE.get(), SoundSource.PLAYERS, 0.8F, 1);
         }
     }
 

@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:first_move",
+  "display": {
+    "icon": {
+      "id": "minecraft:brush"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.own_move"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.own_move.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

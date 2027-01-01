@@ -1,12 +1,12 @@
 package com.alex2k.dragonblocksuper.entity;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
 import java.util.EnumSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +53,7 @@ final class SaibamanKiBlastGoal extends Goal {
         chargingTarget = saibaman.getTarget();
         ticksToFire = CHARGE_TICKS + saibaman.getRandom().nextInt(7);
         saibaman.getNavigation().stop();
-        saibaman.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9F, 0.8F);
+        saibaman.playSound(ModSounds.KI_CHARGE_START.get(), 0.8F, 1.2F);
     }
 
     @Override
@@ -84,7 +84,7 @@ final class SaibamanKiBlastGoal extends Goal {
             KiProjectileEntity projectile = new KiProjectileEntity(level, saibaman, direction, BLAST);
             projectile.setPos(origin);
             if (level.addFreshEntity(projectile)) {
-                saibaman.playSound(SoundEvents.BLAZE_SHOOT, 0.55F, 1.4F);
+                saibaman.playSound(ModSounds.KI_BLAST.get(), 0.8F, 1.15F);
             }
         } else if (ticksToFire % 3 == 0) {
             level.sendParticles(CHARGE_PARTICLE, origin.x, origin.y + 0.15, origin.z,

@@ -12,7 +12,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
 final class YamchaFight extends ArenaFight {
-    private static final float RETREAT = 50F / 3;
+    private static final float HEALTH = 105;
+    private static final float RETREAT = HEALTH / 3;
     private StoryNpc puar;
     private int flee;
     private int wolfAt = 45;
@@ -20,7 +21,7 @@ final class YamchaFight extends ArenaFight {
     private Vec3 direction;
 
     YamchaFight(ServerLevel level, Identifier site, BlockPos middle) {
-        super(level, site, middle, CharacterKind.YAMCHA, "yamcha", "desert_bandit", 50);
+        super(level, site, middle, CharacterKind.YAMCHA, "yamcha", "desert_bandit", (int) HEALTH);
     }
 
     @Override

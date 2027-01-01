@@ -1,0 +1,24 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.island_map"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.island_map.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

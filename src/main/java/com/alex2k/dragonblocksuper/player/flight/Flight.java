@@ -1,12 +1,13 @@
 package com.alex2k.dragonblocksuper.player.flight;
 
-import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
@@ -58,6 +59,9 @@ public final class Flight {
             if (!attribute.hasModifier(GRANT)) {
                 attribute.addTransientModifier(new AttributeModifier(GRANT, 1, AttributeModifier.Operation.ADD_VALUE));
             }
+            if (player.getAbilities().flying) {
+                Feats.grant(player, "first_flight");
+            }
         } else {
             attribute.removeModifier(GRANT);
             if (survival && !player.mayFly() && player.getAbilities().flying) {
@@ -71,7 +75,11 @@ public final class Flight {
         updateSpeed(player, state, survival, stats.getAgility());
         drift(player);
 
-        if (grant && player.getAbilities().flying) {
+        boolean aloft = grant && player.getAbilities().flying;
+        if (player.getExistingData(ModAttachments.ALOFT).orElse(false) != aloft) {
+            player.setData(ModAttachments.ALOFT, aloft);
+        }
+        if (aloft) {
             // The way down in flight is not a fall, so it must not count if flight ends in the air.
             player.resetFallDistance();
             drain(player, state, maxKi);
@@ -122,6 +130,27 @@ public final class Flight {
             return;
         }
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 5, 0, false, false, false));
+    }
+
+    /** Whoever left in flight comes back in flight, or sinks slowly if that is no longer possible. */
+    @SubscribeEvent
+    public static void resume(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !player.getExistingData(ModAttachments.ALOFT).orElse(false) || !player.gameMode.isSurvival()) {
+            return;
+        }
+        var attribute = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
+        player.resetFallDistance();
+        if (attribute == null || !Abilities.has(player, Abilities.FLIGHT)
+                || PlayerDataHelper.get(player).getResources().getCurrentKi() <= 0) {
+            player.setData(ModAttachments.FLIGHT_DRIFT, true);
+            return;
+        }
+        if (!attribute.hasModifier(GRANT)) {
+            attribute.addTransientModifier(new AttributeModifier(GRANT, 1, AttributeModifier.Operation.ADD_VALUE));
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
     }
 
     /** Vanilla saves flying speed, so hand it back before the player file is written. */

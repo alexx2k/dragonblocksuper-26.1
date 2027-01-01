@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.entity;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -106,7 +107,7 @@ final class SaibamanStrikeGoal extends Goal {
         }
         if (ticks % 5 == 0) {
             // Rises as the hit nears. The last, highest note marks the aim lock.
-            saibaman.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0F, 0.7F + ticks * 0.06F);
+            saibaman.playSound(ModSounds.GADGET_WARNING.get(), 1.0F, 0.7F + ticks * 0.06F);
         }
         if (ticks % 2 == 0) {
             level.sendParticles(WARNING_PARTICLE, saibaman.getX(), saibaman.getY(0.6), saibaman.getZ(),

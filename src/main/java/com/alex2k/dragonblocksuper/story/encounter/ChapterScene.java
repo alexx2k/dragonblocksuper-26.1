@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.story.encounter;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
@@ -41,6 +42,7 @@ final class ChapterScene extends Encounter {
     private final Scene scene;
     private final List<StoryNpc> actors = new ArrayList<>();
     private final Set<UUID> heardWish = new HashSet<>();
+    private final Set<UUID> skipping = new HashSet<>();
     private StoryNpc lead;
     private StoryNpc pilaf;
     private ServerBossEvent sky;
@@ -49,6 +51,11 @@ final class ChapterScene extends Encounter {
     private ChapterScene(ServerLevel level, Identifier site, BlockPos middle, Scene scene) {
         super(level, site, middle);
         this.scene = scene;
+    }
+
+    /** Only this player moves on. Others go on watching. */
+    void skip(ServerPlayer player) {
+        skipping.add(player.getUUID());
     }
 
     static Encounter mountain(ServerLevel level, Identifier site, BlockPos middle) {
@@ -99,7 +106,7 @@ final class ChapterScene extends Encounter {
                 sky = new ServerBossEvent(Mth.createInsecureUUID(level.getRandom()), lead.getDisplayName(),
                         BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
                 sky.setDarkenScreen(true);
-                lead.playSound(SoundEvents.ENDER_DRAGON_GROWL, 0.8F, 0.6F);
+                lead.playSound(ModSounds.DRAGON_ARRIVE.get(), 1, 1);
             }
         }
     }
@@ -109,7 +116,7 @@ final class ChapterScene extends Encounter {
         ticks++;
         if (ticks > 10) {
             for (var player : participants) {
-                if (player.isShiftKeyDown()) {
+                if (skipping.remove(player.getUUID())) {
                     Story.encounterWon(player, scene.id, !heardWish.contains(player.getUUID()));
                 }
             }
@@ -168,7 +175,7 @@ final class ChapterScene extends Encounter {
     private void beam() {
         if (ticks == 66) lead.setForm("roshi_bulk");
         if (ticks == 130) lead.play("kamehameha");
-        if (ticks == 185) lead.playSound(SoundEvents.FIREWORK_ROCKET_BLAST, 1, 0.55F);
+        if (ticks == 185) lead.playSound(ModSounds.KI_WAVE_FIRE.get(), 1, 0.9F);
         if (ticks == 186) {
             level.addFreshEntity(KiWaveEntity.scene(level, lead.position().add(0, 1.3, -1),
                     middle.getCenter().add(0, 9, -13), 0.8F, BEAM_COLOR, 0xFFFFFF, 38));

@@ -20,7 +20,7 @@ import net.minecraft.resources.Identifier;
 public record MoveBook(List<PlayerMove> moves, List<Integer> slots, int selected, List<Identifier> granted,
                        int nextKey) {
     public static final int SLOTS = 4;
-    public static final int MAX_MOVES = 12;
+    public static final int MAX_MOVES = 16;
     public static final int EMPTY_SLOT = -1;
     public static final MoveBook EMPTY = new MoveBook(List.of(), List.of(), 0, List.of(), 0);
 

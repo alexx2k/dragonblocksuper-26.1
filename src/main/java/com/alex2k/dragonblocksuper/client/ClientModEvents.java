@@ -5,12 +5,16 @@ import com.alex2k.dragonblocksuper.client.aura.AuraRenderer;
 import com.alex2k.dragonblocksuper.client.combat.LockOn;
 import com.alex2k.dragonblocksuper.client.combat.ScouterHud;
 import com.alex2k.dragonblocksuper.client.flight.FlightHud;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.hud.HealthHud;
+import com.alex2k.dragonblocksuper.client.hud.Hints;
 import com.alex2k.dragonblocksuper.client.hud.KiHudLayer;
 import com.alex2k.dragonblocksuper.client.hud.SkillHud;
 import com.alex2k.dragonblocksuper.client.screen.CapsuleStorageScreen;
+import com.alex2k.dragonblocksuper.client.story.SceneSkip;
 import com.alex2k.dragonblocksuper.client.story.StoryTracker;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
+import com.alex2k.dragonblocksuper.network.FlashPayload;
 import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
 import com.alex2k.dragonblocksuper.network.PowerReadingPayload;
 import net.minecraft.resources.Identifier;
@@ -40,6 +44,7 @@ public class ClientModEvents {
     public static void registerClientPayloadHandlers(
             RegisterClientPayloadHandlersEvent event
     ) {
+        event.register(FlashPayload.TYPE, (payload, context) -> ScreenEffects.flash(payload));
         event.register(PowerReadingPayload.TYPE, (payload, context) -> ScouterHud.read(payload));
         event.register(
                 PlayerDataSyncPayload.TYPE,
@@ -65,6 +70,29 @@ public class ClientModEvents {
                 VanillaGuiLayers.CROSSHAIR,
                 Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "lock_on"),
                 LockOn::render
+        );
+
+        event.registerBelow(
+                VanillaGuiLayers.CROSSHAIR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "flash"),
+                ScreenEffects::render
+        );
+        event.registerAbove(
+                VanillaGuiLayers.OVERLAY_MESSAGE,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "hints"),
+                Hints::render
+        );
+
+        event.registerAbove(
+                VanillaGuiLayers.OVERLAY_MESSAGE,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "skip_scene"),
+                SceneSkip::render
+        );
+
+        event.registerBelow(
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "skip_scene"),
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "awakening"),
+                AwakeningScene::render
         );
 
         event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, HealthHud::render);

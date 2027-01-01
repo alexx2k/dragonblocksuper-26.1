@@ -60,6 +60,18 @@ public record CharacterKind(String id, List<Form> forms) {
     public static final CharacterKind SHENRON = kind("shenron",
             Form.of("shenron", 5.0F, 12.0F, 9.5F, "speak", 74));
 
+    // Met between quests, see the package "wild".
+    public static final CharacterKind TYRANNOSAUR = kind("tyrannosaur",
+            Form.of("tyrannosaur", 2.2F, 4.5F, 4.4F, PUNCH, 18, "bite", 56, "roar", 56));
+    public static final CharacterKind RAPTOR = kind("raptor",
+            Form.of("raptor", 0.8F, 1.75F, 1.7F, PUNCH, 12, "pounce", 42, "call", 32));
+    public static final CharacterKind GRAZER = kind("grazer",
+            Form.of("grazer", 1.9F, 2.2F, 1.7F, PUNCH, 18, "charge", 60, "graze", 66));
+    public static final CharacterKind BANDIT = kind("bandit",
+            Form.of("bandit", 0.6F, 1.9F, 1.6F, PUNCH, 12, "smash", 46));
+    public static final CharacterKind PATROL_ROBOT = kind("patrol_robot",
+            Form.of("patrol_robot", 0.8F, 1.45F, 1.2F, PUNCH, 11, "blast", 42, "scan", 48));
+
     private static CharacterKind kind(String id, Form... forms) {
         var kind = new CharacterKind(id, List.of(forms));
         ALL.put(id, kind);

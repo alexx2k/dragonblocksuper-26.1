@@ -11,6 +11,10 @@ public class ModCreativeTabs {
         if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(ModItems.SAIBAMAN_SEED.get());
         }
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            event.accept(ModItems.DINOSAUR_MEAT.get());
+            event.accept(ModItems.COOKED_DINOSAUR_MEAT.get());
+        }
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             ModItems.CHARACTER_EGGS.forEach(egg -> event.accept(egg.get()));
         }

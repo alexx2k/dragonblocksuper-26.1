@@ -114,7 +114,7 @@ public final class SkillHud {
             g.fill(x + 1, y + BOX - 1 - filled, x + BOX - 1, y + BOX - 1, charge >= 0 ? GUARD_FILL : COOLDOWN_FILL);
         }
         if (move != null) {
-            KiPreview.icon(g, x + 1, y + 1, BOX - 2, move.style(), MoveCasting.color(player, own), own.core(),
+            KiPreview.icon(g, x + 1, y + 1, BOX - 2, move.style(), own.trim(), MoveCasting.color(player, own), own.core(),
                     wait > 0 ? 0.45F : 1);
         }
         g.outline(x, y, BOX, BOX, charge >= 0 ? ClassicUi.GOLD : unusable ? ClassicUi.WARNING

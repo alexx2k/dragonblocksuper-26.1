@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.ki;
 
 import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
 import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -22,6 +23,7 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
         private float width;
         private float length;
         private float strength;
+        private MoveTrim trim = MoveTrim.CLASSIC;
         private Vec3 look = Vec3.ZERO;
         private Vec3 start = Vec3.ZERO;
     }
@@ -46,6 +48,7 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
         state.color = entity.getColour();
         state.core = entity.getCore();
         state.seed = entity.getId();
+        state.trim = entity.trim();
         state.strength = entity.strength(partialTick);
         state.length = entity.getLength(partialTick);
         // Thins out as it ends, rather than only fading.
@@ -72,7 +75,7 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
         float time = AuraPainter.seconds();
         poseStack.pushPose();
         poseStack.translate(state.start.x - state.x, state.start.y - state.y, state.start.z - state.z);
-        KiPlane.on(poseStack, collector, x, y, sink -> new KiFlames(sink).beam(state.length, state.width,
+        KiPlane.on(poseStack, collector, x, y, sink -> new KiFlames(sink).beam(state.trim, state.length, state.width,
                 state.color, state.core, state.strength, time, state.seed));
         // Both ends are round from any side, so looking along the beam still shows something.
         KiPlane.facing(poseStack, collector, camera.orientation, sink -> new KiFlames(sink).orb(0, 0,
@@ -82,7 +85,7 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
             KiPlane.solidBeam(poseStack, collector, x, y, state.length, state.width * 0.9F);
             poseStack.pushPose();
             poseStack.translate(x.x * state.length, x.y * state.length, x.z * state.length);
-            KiPlane.solidBall(poseStack, collector, camera.orientation, state.width * 1.6F);
+            KiPlane.solidBall(poseStack, collector, camera.orientation, state.width * 1.6F * KiProjectileRenderer.solid(state.trim));
             poseStack.popPose();
         }
         poseStack.popPose();

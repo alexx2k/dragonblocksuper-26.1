@@ -1,6 +1,8 @@
 package com.alex2k.dragonblocksuper.client.combat;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.item.ScouterItem;
 import java.util.function.Predicate;
@@ -8,7 +10,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -63,6 +67,7 @@ public final class LockOn {
     public static void toggle(LocalPlayer player) {
         if (target != null) {
             target = null;
+            click(ModSounds.GADGET_LOCK_OFF.get());
             return;
         }
         var found = search(player, SEARCH_ANGLE, entity -> true);
@@ -75,12 +80,17 @@ public final class LockOn {
     }
 
     private static void lock(LocalPlayer player, LivingEntity entity) {
+        click(ModSounds.GADGET_LOCK_ON.get());
         target = entity;
         Minecraft.getInstance().gui.setOverlayMessage(Component.empty(), false);
         hiddenTicks = 0;
         flick = 0;
         lastYaw = player.getYRot();
         lastFrame = switchedAt = Util.getMillis();
+    }
+
+    private static void click(SoundEvent sound) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1, 0.5F));
     }
 
     private static @Nullable LivingEntity search(LocalPlayer player, float angle, Predicate<LivingEntity> also) {
@@ -142,7 +152,7 @@ public final class LockOn {
         long now = Util.getMillis();
         float seconds = Math.min(0.1F, (now - lastFrame) / 1000.0F);
         lastFrame = now;
-        if (minecraft.screen != null || minecraft.isPaused() || player.isScoping()) {
+        if (minecraft.screen != null || minecraft.isPaused() || player.isScoping() || AwakeningScene.isPlaying()) {
             lastYaw = player.getYRot();
             flick = 0;
             return;

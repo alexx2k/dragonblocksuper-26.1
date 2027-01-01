@@ -15,8 +15,10 @@ import net.minecraft.resources.Identifier;
  * @param name  empty for the move's normal name
  * @param color flame RGB, or {@link #AURA_COLOR} to match the player's aura
  * @param core  RGB of the bright middle
+ * @param trim  its shape, trail and sound
  */
-public record PlayerMove(int key, Identifier move, String name, int color, int core, int power, int size, int focus) {
+public record PlayerMove(int key, Identifier move, String name, int color, int core, int power, int size, int focus,
+                         MoveTrim trim) {
     public static final int AURA_COLOR = -1;
     public static final int WHITE = 0xFFFFFF;
     public static final int MAX_NAME = 24;
@@ -38,7 +40,8 @@ public record PlayerMove(int key, Identifier move, String name, int color, int c
             Codec.INT.optionalFieldOf("core", WHITE).forGetter(PlayerMove::core),
             Codec.INT.optionalFieldOf("power", 0).forGetter(PlayerMove::power),
             Codec.INT.optionalFieldOf("size", 0).forGetter(PlayerMove::size),
-            Codec.INT.optionalFieldOf("focus", 0).forGetter(PlayerMove::focus)
+            Codec.INT.optionalFieldOf("focus", 0).forGetter(PlayerMove::focus),
+            MoveTrim.CODEC.optionalFieldOf("trim", MoveTrim.CLASSIC).forGetter(PlayerMove::trim)
     ).apply(instance, PlayerMove::new));
 
     public static final StreamCodec<ByteBuf, PlayerMove> STREAM_CODEC = StreamCodec.composite(
@@ -50,6 +53,7 @@ public record PlayerMove(int key, Identifier move, String name, int color, int c
             ByteBufCodecs.VAR_INT, PlayerMove::power,
             ByteBufCodecs.VAR_INT, PlayerMove::size,
             ByteBufCodecs.VAR_INT, PlayerMove::focus,
+            MoveTrim.STREAM_CODEC, PlayerMove::trim,
             PlayerMove::new);
 
     public PlayerMove {
@@ -59,7 +63,7 @@ public record PlayerMove(int key, Identifier move, String name, int color, int c
     }
 
     public static PlayerMove basic(int key, Identifier move) {
-        return new PlayerMove(key, move, "", AURA_COLOR, WHITE, 0, 0, 0);
+        return new PlayerMove(key, move, "", AURA_COLOR, WHITE, 0, 0, 0, MoveTrim.CLASSIC);
     }
 
     public Component displayName() {
@@ -79,11 +83,11 @@ public record PlayerMove(int key, Identifier move, String name, int color, int c
         return new PlayerMove(key, move, name, color, core,
                 power + (upgrade == Upgrade.POWER ? 1 : 0),
                 size + (upgrade == Upgrade.SIZE ? 1 : 0),
-                focus + (upgrade == Upgrade.FOCUS ? 1 : 0));
+                focus + (upgrade == Upgrade.FOCUS ? 1 : 0), trim);
     }
 
-    public PlayerMove styled(String name, int color, int core) {
-        return new PlayerMove(key, move, name, color, core, power, size, focus);
+    public PlayerMove styled(String name, int color, int core, MoveTrim trim) {
+        return new PlayerMove(key, move, name, color, core, power, size, focus, trim);
     }
 
     /** Training Points for the next level. */

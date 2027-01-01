@@ -1,15 +1,19 @@
 package com.alex2k.dragonblocksuper.story;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.move.Moves;
+import com.alex2k.dragonblocksuper.network.ChapterResultsPayload;
 import com.alex2k.dragonblocksuper.network.DialoguePayload;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
@@ -26,7 +30,6 @@ import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -151,6 +154,10 @@ public final class Story {
                 return;
             }
             if (progress.completed().contains(FINALE)) {
+                if (IslandMap.give(player)) {
+                    say(player, ROSHI, "npc.dragonblocksuper.master_roshi.island_map");
+                    return;
+                }
                 say(player, ROSHI, "npc.dragonblocksuper.master_roshi.later");
                 return;
             }
@@ -257,6 +264,10 @@ public final class Story {
         boolean last = index == quest.steps().size() - 1;
         save(player, last ? startNext(progress.complete(id)) : progress.at(id, index + 1));
         give(player, step.rewards());
+        if (!last) {
+            player.level().playSound(null, player.blockPosition(), ModSounds.STORY_QUEST_STEP.get(), SoundSource.PLAYERS,
+                    0.5F, 1);
+        }
         if (id.equals(MOUNTAIN) && index == 2 && step.npc().filter(ROSHI::equals).isPresent()) {
             StorySites.bring(player, StorySites.MOUNTAIN);
         }
@@ -267,19 +278,20 @@ public final class Story {
             StorySites.bring(player, StorySites.RUINS);
             player.level().sendParticles(player, ParticleTypes.EXPLOSION_EMITTER, true, true,
                     player.getX(), player.getY() + 2, player.getZ() - 9, 3, 4, 1, 1, 0);
-            player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
+            player.level().playSound(null, player.blockPosition(), ModSounds.KI_EXPLOSION.get(),
                     SoundSource.PLAYERS, 1, 0.7F);
         }
         if (last) {
             give(player, quest.rewards());
+            Feats.catchUp(player);
             if (id.equals(FINALE)) {
-                player.connection.send(new ClientboundSetTitleTextPacket(
-                        Component.translatable("message.dragonblocksuper.story.finished")));
+                PacketDistributor.sendToPlayer(player, ChapterResultsPayload.of(player));
             }
             player.sendSystemMessage(Component.translatable("message.dragonblocksuper.story.complete",
                     Component.translatable(Quest.titleKey(id))));
-            player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS,
+            player.level().playSound(null, player.blockPosition(), ModSounds.STORY_QUEST_DONE.get(), SoundSource.PLAYERS,
                     0.7F, 1.0F);
+            PlayerForms.checkProgressionUnlocks(player);
         }
         if (speak) {
             open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, index, line));
@@ -310,6 +322,7 @@ public final class Story {
             return;
         }
         refresh(player);
+        Challenges.tick(player);
         var progress = progress(player);
         var quest = current(progress).orElse(null);
         if (quest == null) {
@@ -383,7 +396,12 @@ public final class Story {
 
     // Encounters
 
+    /** Whether a player may take part: it is their step in the story, or a fight they asked for. */
     public static boolean isOnEncounter(ServerPlayer player, Identifier encounter) {
+        return isOnStoryEncounter(player, encounter) || canPlay(player) && Challenges.isOn(player, encounter);
+    }
+
+    static boolean isOnStoryEncounter(ServerPlayer player, Identifier encounter) {
         var progress = progress(player);
         return canPlay(player) && current(progress)
                 .flatMap(quest -> quest.steps().get(progress.step()).encounter())
@@ -391,7 +409,7 @@ public final class Story {
     }
 
     public static void sceneDialogue(ServerPlayer player, Identifier encounter) {
-        if (isOnEncounter(player, encounter)) {
+        if (isOnStoryEncounter(player, encounter)) {
             var progress = progress(player);
             Identifier id = progress.quest().orElseThrow();
             int index = progress.step();
@@ -405,7 +423,7 @@ public final class Story {
     }
 
     public static void encounterWon(ServerPlayer player, Identifier encounter, boolean speak) {
-        if (isOnEncounter(player, encounter)) {
+        if (isOnStoryEncounter(player, encounter)) {
             var progress = progress(player);
             finishStep(player, progress.quest().orElseThrow(), progress.step(), speak);
         }
@@ -413,7 +431,7 @@ public final class Story {
 
     public static void showEncounterCount(ServerPlayer player, Identifier encounter, int count) {
         var progress = progress(player);
-        if (progress.count() != count && isOnEncounter(player, encounter)) {
+        if (progress.count() != count && isOnStoryEncounter(player, encounter)) {
             save(player, progress.withCount(count));
         }
     }
@@ -442,6 +460,7 @@ public final class Story {
         var progress = new StoryProgress(Optional.empty(), 0, 0, Quests.before(id));
         boolean done = step >= Quests.find(id).orElseThrow().steps().size();
         save(player, done ? startNext(progress.complete(id)) : progress.at(id, step));
+        PlayerForms.checkProgressionUnlocks(player);
     }
 
     public static void reset(ServerPlayer player) {

@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.story.entity;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -96,7 +97,7 @@ final class BearChopGoal extends Goal {
             aimAtTarget();
         }
         if (ticks % 5 == 0) {
-            bear.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0F, 0.6F + ticks * 0.04F);
+            bear.playSound(ModSounds.GADGET_WARNING.get(), 1.0F, 0.6F + ticks * 0.04F);
         }
         if (ticks % 2 == 0) {
             level.sendParticles(WARNING_PARTICLE, bear.getX(), bear.getY(0.7), bear.getZ(), 2 + ticks / 6,

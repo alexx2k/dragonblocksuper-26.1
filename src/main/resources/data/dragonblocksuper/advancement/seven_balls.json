@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:dragon_ball",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.seven_balls"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.seven_balls.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

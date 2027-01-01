@@ -6,8 +6,8 @@ Points are (x, height, depth) in skin pixels: x is screen-right when you face th
 neck (the head is 0..8) and depth grows toward the back (the face is at -4). The skin's outer layer reaches 4.5
 from the centre, so the scalp ends at 4.62 and starts inside the head. That leaves no gap with or without it.
 
-Every style comes in three states: 0 normal, 1 Super Saiyan and 2 Super Saiyan 2. Transformed hair keeps its shape but
-stands up. Hair below the neck follows the body in game, so keep it behind the back: depth 3.4 or more.
+Every style comes in four states: 0 normal, 1 Super Saiyan, 2 Super Saiyan 2 and 3 Super Saiyan 3. Transformed hair
+keeps its shape but stands up. In the last one it grows into the same great mane for everyone, under their own bangs. Hair below the neck follows the body in game, so keep it behind the back: depth 3.4 or more.
 Eyes and scouter lenses need a clear face, which check() enforces.
 """
 import math
@@ -43,6 +43,10 @@ def box(x0, x1, h0, h1, d0, d1):
     return solid([[p[q[i] ] for i in tri] for q in quads for tri in ((0, 1, 2), (0, 2, 3))])
 
 
+# While this is a list, every lock is noted in it: root, tip and triangles.
+MADE = None
+
+
 def lock(root, bend, tip, width, thick, flat=None):
     """A tapering blade along a curve from root to tip. `flat` is the direction its thickness faces."""
     rings = []
@@ -61,7 +65,10 @@ def lock(root, bend, tip, width, thick, flat=None):
             triangles += [[a[i], b[i], b[j]], [a[i], b[j], a[j]]]
     for i in range(4):
         triangles.append([rings[-1][i], tip, rings[-1][(i + 1) % 4]])
-    return solid(triangles)
+    triangles = solid(triangles)
+    if MADE is not None:
+        MADE.append((root, tip, triangles))
+    return triangles
 
 
 def needle(root, tip, width, thick):
@@ -395,6 +402,50 @@ def videl(s):
     return m
 
 
+def mane():
+    """Super Saiyan 3: a bare brow, spikes thrown back over the crown, and a heavy mane down to the thighs."""
+    m = scalp()
+    # Hairline, standing up and leaning back
+    m += lock((0.0, 7.8, -3.0), (0.2, 12.4, -4.8), (0.5, 15.6, -1.0), 2.1, 1.5)
+    m += pair(0, (2.3, 7.8, -3.0), (3.8, 11.6, -4.6), (5.2, 13.8, -1.0), 1.9, 1.3)
+    # Crown
+    m += lock((0.0, 7.4, -0.4), (0.2, 14.4, -0.2), (0.8, 18.6, 4.6), 3.2, 2.3)
+    m += pair(0, (2.0, 7.4, -0.4), (4.6, 13.0, 0.0), (6.0, 16.4, 4.4), 2.7, 1.9)
+    m += pair(0, (3.2, 6.8, 0.4), (7.4, 9.8, 1.0), (9.8, 11.8, 5.0), 2.3, 1.6)
+    m += pair(0, (3.6, 5.4, 1.4), (7.8, 6.0, 3.0), (11.0, 5.4, 7.0), 2.0, 1.4)
+    m += lock((0.0, 7.2, 2.4), (0.0, 13.0, 7.2), (-0.5, 13.6, 13.0), 3.2, 2.2)
+    m += pair(0, (2.4, 6.4, 3.0), (5.2, 9.2, 8.0), (8.0, 8.0, 12.4), 2.7, 1.9)
+    # Mane: short flicks outside, longer ones beneath, so its edge is ragged all the way down
+    m += lock((0.0, 5.8, 3.6), (0.0, 3.6, 14.6), (0.0, -6.0, 14.2), 3.4, 2.3)
+    m += pair(0, (2.2, 5.4, 3.6), (6.2, 2.8, 13.0), (6.6, -6.6, 13.0), 3.1, 2.1)
+    m += pair(0, (3.2, 5.0, 3.2), (9.0, 2.4, 8.8), (10.6, -4.6, 10.6), 2.5, 1.7)
+    m += pair(0, (3.2, 3.8, 3.4), (8.4, -2.0, 7.8), (9.4, -11.2, 9.6), 2.4, 1.6)
+    m += lock((0.0, 4.6, 3.8), (0.0, -3.0, 13.0), (-0.8, -20.5, 10.0), 3.8, 2.3)
+    m += pair(0, (1.8, 4.4, 3.8), (4.6, -4.0, 11.6), (4.2, -18.0, 10.4), 3.3, 2.1)
+    m += pair(0, (2.8, 3.8, 3.6), (7.0, -4.0, 9.0), (7.4, -15.0, 9.6), 2.8, 1.8)
+    m += pair(0, (1.2, 2.8, 4.0), (2.6, -6.0, 7.0), (2.2, -16.0, 6.0), 2.7, 1.4)
+    return m
+
+
+def bangs(style):
+    """The locks that hang over the face in Super Saiyan 2."""
+    global MADE
+    MADE = made = []
+    style(2)
+    MADE = None
+    return [t for root, tip, triangles in made if root[2] <= -3.0 and root[1] > 7 and tip[1] < 6.5 for t in triangles]
+
+
+def super_saiyan_3(style):
+    front = bangs(style)
+    if style is spiky:
+        # Without the long strand down the middle.
+        front = lock((-1.6, 8.8, -3.7), (-4.0, 10.2, -6.3), (-3.9, 4.6, -5.0), 1.6, 0.7)
+        front += lock((1.8, 8.8, -3.7), (4.2, 10.0, -6.1), (4.4, 4.8, -4.9), 1.5, 0.65)
+        front += lock((0.6, 8.8, -3.9), (-0.6, 9.6, -5.9), (-1.5, 5.8, -5.1), 1.0, 0.45)
+    return mane() + front
+
+
 def spiky(s):
     return (base, super_saiyan, super_saiyan_2)[s]()
 
@@ -402,7 +453,7 @@ def spiky(s):
 # In the order the character creator shows them. Bald has no mesh. The IDs are saved with characters: never rename one.
 STYLES = {"spiky": spiky, "vegeta": vegeta, "raditz": raditz, "gohan": gohan, "vegito": vegito, "broly": broly,
           "caulifla": caulifla, "kale": kale, "trunks": trunks, "android_18": android, "videl": videl}
-STATES = ("", "super_saiyan/", "super_saiyan_2/")
+STATES = ("", "super_saiyan/", "super_saiyan_2/", "super_saiyan_3/")
 
 
 def pixels(mesh):
@@ -520,17 +571,17 @@ if __name__ == "__main__":
     rows = []
     for style, build in STYLES.items():
         for state, folder in enumerate(STATES):
-            hair = build(state)
+            hair = super_saiyan_3(build) if state == 3 else build(state)
             # The first style's transformed hair is also the general one, for forms and styles without their own.
             write(folder.rstrip("/") if folder and style == "spiky" else folder + style, hair)
             check(folder + style, hair)
-            rows.append((hair, ((110, 66, 40), (255, 201, 26), (255, 201, 26))[state]))
-        picture(rows[-3][0], style)
+            rows.append((hair, ((110, 66, 40), (255, 201, 26), (255, 201, 26), (255, 201, 26))[state]))
+        picture(rows[-4][0], style)
     if len(sys.argv) > 1:
         cell = 210
-        sheet = Image.new("RGB", (cell * 8, cell * len(STYLES)), (150, 178, 214))
+        sheet = Image.new("RGB", (cell * 11, cell * len(STYLES)), (150, 178, 214))
         for i, (hair, color) in enumerate(rows):
-            for j, yaw in enumerate(((0, -35, -90, 180), (0, 180), (0, -35))[i % 3]):
+            for j, yaw in enumerate(((0, -35, -90, 180), (0, 180), (0, -35), (-35, -90, 180))[i % 4]):
                 view = draw(figure() + [(hair, color, True)], yaw, cell, 6.4, 3.0)
-                sheet.paste(view, (((0, 4, 6)[i % 3] + j) * cell, i // 3 * cell), view)
+                sheet.paste(view, (((0, 4, 6, 8)[i % 4] + j) * cell, i // 4 * cell), view)
         sheet.save(sys.argv[1])

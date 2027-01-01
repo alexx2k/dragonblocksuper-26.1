@@ -7,10 +7,12 @@ import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,13 +39,13 @@ public final class StorySites {
     public static final Identifier TURTLE_ROAD = id("turtle_road");
 
     public static final Identifier HOUSE = id("kame_house");
-    static final Identifier VILLAGE = id("village");
+    public static final Identifier VILLAGE = id("village");
     static final Identifier OOLONG_HOUSE = id("oolong_house");
-    static final Identifier HIDEOUT = id("hideout");
+    public static final Identifier HIDEOUT = id("hideout");
     static final Identifier MOUNTAIN = id("fire_mountain");
     /** What is left of the mountain after the Kamehameha. Elsewhere, so others still find it burning. */
     static final Identifier RUINS = id("fire_mountain_ruins");
-    static final Identifier CASTLE = id("castle");
+    public static final Identifier CASTLE = id("castle");
     public static final Identifier CELL = id("castle_cell");
 
     /** Characters only exist while a player is this close. */
@@ -88,6 +90,8 @@ public final class StorySites {
     // Forgotten when the server stops.
     private static final Map<Identifier, Integer> TRIES = new HashMap<>();
     private static final Map<Identifier, StoryNpc[]> RESIDENTS = new HashMap<>();
+    /** Residents who are elsewhere for now, because they are in a fight as someone else's entity. */
+    private static final Set<EntityType<?>> AWAY = new HashSet<>();
 
     /**
      * @param near     the site it is measured from, or the world spawn
@@ -135,7 +139,7 @@ public final class StorySites {
         return Map.copyOf(saved(server).positions);
     }
 
-    static Optional<BlockPos> position(MinecraftServer server, Identifier id) {
+    public static Optional<BlockPos> position(MinecraftServer server, Identifier id) {
         return Optional.ofNullable(saved(server).positions.get(id));
     }
 
@@ -281,13 +285,33 @@ public final class StorySites {
                     }
                     continue;
                 }
-                if (present[i] == null || present[i].isRemoved()) {
+                if (AWAY.contains(resident.type().get())) {
+                    if (present[i] != null) {
+                        present[i].discard();
+                    }
+                } else if (present[i] == null || present[i].isRemoved()) {
                     present[i] = spawn(level, id, middle, resident);
                 } else {
                     present[i].keepHome();
                 }
             }
         });
+    }
+
+    /** While away, nobody of this type stands at any site. Call it again with false, or they never come back. */
+    public static void setAway(EntityType<?> type, boolean away) {
+        if (away) {
+            AWAY.add(type);
+            RESIDENTS.values().forEach(present -> {
+                for (var npc : present) {
+                    if (npc != null && npc.getType() == type) {
+                        npc.discard();
+                    }
+                }
+            });
+        } else {
+            AWAY.remove(type);
+        }
     }
 
     private static StoryNpc spawn(ServerLevel level, Identifier site, BlockPos middle, Resident resident) {
@@ -355,5 +379,6 @@ public final class StorySites {
         Landmarks.clear();
         TRIES.clear();
         RESIDENTS.clear();
+        AWAY.clear();
     }
 }

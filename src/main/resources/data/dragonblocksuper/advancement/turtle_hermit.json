@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:lost_turtle",
+  "display": {
+    "icon": {
+      "id": "dragonblocksuper:flying_nimbus"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.turtle_hermit"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.turtle_hermit.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

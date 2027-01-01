@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.renderer;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.character.CharacterRenderer;
+import com.alex2k.dragonblocksuper.client.character.DragonBallRenderer;
 import com.alex2k.dragonblocksuper.client.ki.KiBurstRenderer;
 import com.alex2k.dragonblocksuper.client.ki.KiProjectileRenderer;
 import com.alex2k.dragonblocksuper.client.ki.KiWaveRenderer;
@@ -38,6 +39,8 @@ public class ModEntityRenderers {
                 context -> new CharacterRenderer<>(context, CharacterKind.CHILD_GOKU));
         ModEntities.CHARACTERS.forEach((kind, type) -> event.registerEntityRenderer(type.get(),
                 context -> new CharacterRenderer<>(context, kind)));
+        ModEntities.WILD.forEach((species, type) -> event.registerEntityRenderer(type.get(),
+                context -> new CharacterRenderer<>(context, species.kind)));
         event.registerEntityRenderer(ModEntities.GRANDMA.get(), GrandmaRenderer::new);
         event.registerEntityRenderer(ModEntities.CAPSULE.get(), context -> new ThrownItemRenderer<>(context, 2.4F, true));
         event.registerEntityRenderer(ModEntities.RUBBLE.get(), context -> new ThrownItemRenderer<>(context, 2.4F, true));
@@ -48,6 +51,7 @@ public class ModEntityRenderers {
                 ModEntities.KI_PROJECTILE.get(),
                 KiProjectileRenderer::new
         );
+        event.registerEntityRenderer(ModEntities.DRAGON_BALL.get(), DragonBallRenderer::new);
         event.registerEntityRenderer(ModEntities.KI_WAVE.get(), KiWaveRenderer::new);
         event.registerEntityRenderer(ModEntities.KI_BURST.get(), KiBurstRenderer::new);
     }

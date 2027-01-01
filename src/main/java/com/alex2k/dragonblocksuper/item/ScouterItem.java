@@ -1,11 +1,11 @@
 package com.alex2k.dragonblocksuper.item;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -49,7 +49,7 @@ public class ScouterItem extends Item {
     static Properties equipment(Properties properties) {
         // No equipment asset: the item's own model is drawn on the head.
         return properties.stacksTo(1).component(DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_IRON)
+                Equippable.builder(EquipmentSlot.HEAD).setEquipSound(ModSounds.GADGET_SCOUTER_ON)
                         .setDamageOnHurt(false).build());
     }
 
@@ -78,8 +78,8 @@ public class ScouterItem extends Item {
             stack.set(ModDataComponents.RIGHT_EYE, right ? Unit.INSTANCE : null);
             player.sendOverlayMessage(Component.translatable(
                     "message.dragonblocksuper.scouter." + (right ? "right" : "left")));
-            level.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), player.getSoundSource(),
-                    0.3F, 1.6F);
+            level.playSound(null, player.blockPosition(), ModSounds.GADGET_SCOUTER_READ.get(), player.getSoundSource(),
+                    0.6F, 1);
         }
         return InteractionResult.SUCCESS;
     }

@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:radar_girl",
+  "display": {
+    "icon": {
+      "id": "minecraft:turtle_scute"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.lost_turtle"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.lost_turtle.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

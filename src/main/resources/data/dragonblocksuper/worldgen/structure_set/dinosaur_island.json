@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 418230977,
+    "separation": 16,
+    "spacing": 40,
+    "exclusion_zone": {
+      "chunk_count": 10,
+      "other_set": "minecraft:ocean_monuments"
+    }
+  },
+  "structures": [
+    {
+      "structure": "dragonblocksuper:dinosaur_island",
+      "weight": 1
+    }
+  ]
+}

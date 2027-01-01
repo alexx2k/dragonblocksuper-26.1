@@ -43,6 +43,11 @@ public final class FlightClientEvents {
     private static final float HEAD_UP_PITCH = -70.0F;
     private static final Map<Avatar, Lean> LEANS = new WeakHashMap<>();
 
+    /** Takes a figure for a menu out of the air. */
+    public static void land(AvatarRenderState state) {
+        state.setRenderData(POSE, null);
+    }
+
     private FlightClientEvents() {
     }
 

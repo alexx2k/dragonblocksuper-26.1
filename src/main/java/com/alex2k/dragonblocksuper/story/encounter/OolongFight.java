@@ -10,9 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
-/** Three twenty-second disguises. The bull charge uses the supplied demon body until a bull form exists. */
+/** Three fifteen-second disguises. The bull charge uses the supplied demon body until a bull form exists. */
 final class OolongFight extends ArenaFight {
-    private static final int PHASE = 20 * 20;
+    private static final int PHASE = 15 * 20;
     private int attackAt;
     private Vec3 direction;
 
@@ -60,7 +60,7 @@ final class OolongFight extends ArenaFight {
                 pursue(closest, phase == 0 ? 0.8 : 1.2);
                 return;
             }
-            attackAt = ticks + 20;
+            attackAt = ticks + 24;
             direction = aim(closest);
         }
 
@@ -87,7 +87,7 @@ final class OolongFight extends ArenaFight {
             for (var player : players) {
                 Vec3 offset = player.position().subtract(boss.position());
                 if (offset.horizontalDistanceSqr() <= 3.2 * 3.2 && Math.abs(offset.y) <= 2 && direction.dot(offset) >= -0.3) {
-                    attack(player, 4);
+                    attack(player, 2);
                 }
             }
             direction = null;
@@ -96,7 +96,7 @@ final class OolongFight extends ArenaFight {
             boolean stop = elapsed >= 14 || elapsed > 0 && boss.horizontalCollision;
             for (var player : players) {
                 if (boss.distanceToSqr(player) <= 1.5 * 1.5) {
-                    attack(player, 5);
+                    attack(player, 3);
                     stop = true;
                 }
             }

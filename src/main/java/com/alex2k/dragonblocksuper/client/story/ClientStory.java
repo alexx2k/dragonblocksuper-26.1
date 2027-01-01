@@ -1,16 +1,27 @@
 package com.alex2k.dragonblocksuper.client.story;
 
+import com.alex2k.dragonblocksuper.ClientConfig;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
+import com.alex2k.dragonblocksuper.network.ChapterResultsPayload;
+import com.alex2k.dragonblocksuper.network.DialogueClosedPayload;
 import com.alex2k.dragonblocksuper.network.DialoguePayload;
 import com.alex2k.dragonblocksuper.network.StorySyncPayload;
+import com.alex2k.dragonblocksuper.network.WishPayload;
+import com.alex2k.dragonblocksuper.player.data.Journey;
+import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.Quest;
 import com.alex2k.dragonblocksuper.story.Story;
 import com.alex2k.dragonblocksuper.story.StoryProgress;
 import com.alex2k.dragonblocksuper.story.StorySites;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -19,8 +30,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import org.jspecify.annotations.Nullable;
 
 /** What this client knows of the story. It only ever displays it. */
 @EventBusSubscriber(modid = DragonBlockSuper.MODID, value = Dist.CLIENT)
@@ -28,6 +42,9 @@ public final class ClientStory {
     private static Map<Identifier, Quest> quests = Map.of();
     private static Map<Identifier, BlockPos> sites = Map.of();
     private static DialoguePayload waiting;
+    /** Something that has to wait for the player to close what is open. */
+    private static Supplier<Screen> next;
+    private static Identifier tracked;
 
     private ClientStory() {
     }
@@ -39,6 +56,13 @@ public final class ClientStory {
             sites = payload.sites();
         });
         event.register(DialoguePayload.TYPE, (payload, context) -> waiting = payload);
+        event.register(ChapterResultsPayload.TYPE, (payload, context) -> next = () -> new ResultsScreen(payload));
+        event.register(WishPayload.TYPE, (payload, context) -> {
+            next = payload.open() ? WishScreen::new : null;
+            if (!payload.open() && Minecraft.getInstance().screen instanceof WishScreen) {
+                Minecraft.getInstance().setScreen(null);
+            }
+        });
     }
 
     @SubscribeEvent
@@ -47,10 +71,17 @@ public final class ClientStory {
     }
 
     @SubscribeEvent
+    public static void radarSignal(RegisterConditionalItemModelPropertyEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "radar_signal"), RadarSignal.MAP_CODEC);
+    }
+
+    @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         quests = Map.of();
         sites = Map.of();
         waiting = null;
+        next = null;
+        tracked = null;
     }
 
     /** Dialogue waits for an open inventory or chat to close. A newer one replaces what is on screen. */
@@ -58,11 +89,24 @@ public final class ClientStory {
     public static void openDialogue(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         if (waiting != null && minecraft.player != null
+                && !AwakeningScene.isPlaying()
                 && (minecraft.screen == null || minecraft.screen instanceof DialogueScreen)) {
             if (minecraft.player.isAlive()) {
-                minecraft.setScreen(new DialogueScreen(waiting));
+                // Whoever has read it before can have it closed at once. The server hears the same as after reading.
+                if (ClientConfig.SKIP_SEEN.get() && waiting.lines().stream().allMatch(line -> SceneSkip.seen(line.text()))) {
+                    ClientPacketDistributor.sendToServer(new DialogueClosedPayload(waiting.dialogue()));
+                } else {
+                    minecraft.setScreen(new DialogueScreen(waiting));
+                }
             }
             waiting = null;
+        } else if (next != null && !AwakeningScene.isPlaying() && minecraft.player != null && minecraft.screen == null && minecraft.player.isAlive()) {
+            minecraft.setScreen(next.get());
+            next = null;
+        }
+        if (tracked != null && minecraft.player != null && trackedPlace()
+                .filter(at -> minecraft.player.distanceToSqr(at.getX(), minecraft.player.getY(), at.getZ()) < 15 * 15).isPresent()) {
+            tracked = null;
         }
     }
 
@@ -98,16 +142,70 @@ public final class ClientStory {
         if (level == null || level.dimension() != Level.OVERWORLD) {
             return Optional.empty();
         }
+        if (tracked != null) {
+            return trackedPlace();
+        }
+        var challenge = challenge();
+        if (challenge.isPresent()) {
+            return challenge.map(found -> sites.get(found.site()));
+        }
         if (progress().quest().isEmpty() && progress().completed().contains(Story.FINALE)) {
-            return Optional.ofNullable(sites.get(StorySites.HOUSE));
+            var ball = nearestBall();
+            return ball.isPresent() ? ball : Optional.ofNullable(sites.get(StorySites.HOUSE));
         }
         return step().flatMap(Quest.Step::site)
                 .map(site -> sites.get(needsRadar() ? StorySites.CAMP : site));
     }
 
-    /** Stars of the story balls found so far. */
+    /** Where the current step takes place, whatever else the player is following. */
+    static Optional<BlockPos> stepPlace() {
+        return step().flatMap(Quest.Step::site).map(sites::get);
+    }
+
+    public static Optional<Challenges.Challenge> challenge() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? Optional.empty() : Challenges.current(player);
+    }
+
+    /** A place chosen on the map, or null. Only this client knows about it. */
+    public static @Nullable Identifier tracked() {
+        return tracked;
+    }
+
+    static void track(@Nullable Identifier place) {
+        tracked = place;
+    }
+
+    private static Optional<BlockPos> trackedPlace() {
+        return Optional.ofNullable(tracked).map(place -> Journey.of(Minecraft.getInstance().player).places().get(place));
+    }
+
+    /** Whether the search for the balls after the story is on. */
+    static boolean hunting() {
+        return progress().quest().isEmpty() && progress().completed().contains(Story.FINALE);
+    }
+
+    /** The closest ball the player still needs, while they can be found. */
+    static Optional<BlockPos> nearestBall() {
+        var player = Minecraft.getInstance().player;
+        var journey = Journey.of(player);
+        return player.getExistingData(ModAttachments.BALL_PLACES).orElse(Map.of()).entrySet().stream()
+                .filter(entry -> !journey.hasBall(entry.getKey())).map(Map.Entry::getValue)
+                .min(Comparator.comparingDouble(at -> player.distanceToSqr(at.getX(), player.getY(), at.getZ())));
+    }
+
+    /** Stars of the balls found so far, in the story or in the search after it. */
     public static TreeSet<Integer> dragonBalls() {
         var balls = new TreeSet<Integer>();
+        var player = Minecraft.getInstance().player;
+        if (player != null && hunting()) {
+            for (int stars = 1; stars <= Journey.BALLS; stars++) {
+                if (Journey.of(player).hasBall(stars)) {
+                    balls.add(stars);
+                }
+            }
+            return balls;
+        }
         for (Identifier id : progress().completed()) {
             if (id.equals(Story.WISH)) {
                 balls.clear();

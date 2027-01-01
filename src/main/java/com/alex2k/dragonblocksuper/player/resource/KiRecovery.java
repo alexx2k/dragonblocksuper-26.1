@@ -45,8 +45,8 @@ public final class KiRecovery {
         }
 
         boolean flying = Flight.isSpendingKi(player);
-        boolean transformed = PlayerForms.active(player).isPresent();
-        // Nothing comes back for free in the air or in a form.
+        boolean transformed = PlayerForms.isStrained(player);
+        // Nothing comes back for free in the air or in a form that takes effort.
         double rate = flying || transformed ? 0 : PlayerStatCalculator.getKiRegen(attributes);
         if (state.isCharging()) {
             double full = PlayerStatCalculator.getChargingKiRegen(attributes)

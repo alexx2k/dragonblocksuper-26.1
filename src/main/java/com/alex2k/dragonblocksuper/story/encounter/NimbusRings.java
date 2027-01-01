@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.story.encounter;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +53,7 @@ final class NimbusRings extends Encounter {
     @Override
     protected void fight(List<ServerPlayer> participants) {
         if (participants.stream().anyMatch(this::insideRing)) {
-            level.playSound(null, BlockPos.containing(center), SoundEvents.EXPERIENCE_ORB_PICKUP,
+            level.playSound(null, BlockPos.containing(center), ModSounds.STORY_QUEST_STEP.get(),
                     SoundSource.PLAYERS, 1, 1 + count() * 0.2F);
             setCount(count() + 1);
             if (count() == COURSE.size()) {

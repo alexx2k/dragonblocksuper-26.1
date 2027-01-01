@@ -1,14 +1,19 @@
 package com.alex2k.dragonblocksuper.client.screen;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.client.gui.ClassicButton;
 import com.alex2k.dragonblocksuper.client.gui.ClassicSlider;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
 import com.alex2k.dragonblocksuper.client.ki.KiPreview;
+import com.alex2k.dragonblocksuper.move.KiAttacks;
 import com.alex2k.dragonblocksuper.move.Move;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
+import com.alex2k.dragonblocksuper.move.MoveCode;
 import com.alex2k.dragonblocksuper.move.MoveStats;
+import com.alex2k.dragonblocksuper.move.MoveStyle;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.move.PlayerMove;
 import com.alex2k.dragonblocksuper.move.PlayerMove.Upgrade;
@@ -17,13 +22,16 @@ import com.alex2k.dragonblocksuper.network.SaveMovePayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntConsumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -37,10 +45,13 @@ public class MoveEditorScreen extends Screen {
     private static final int LEFT_WIDTH = 146;
     private static final int RIGHT_X = 158;
     private static final int RIGHT_WIDTH = 148;
+    private static final int CHOICE_X = 38;
     private static final int LEVEL_Y = 110;
     private static final int LEVEL_PITCH = 23;
     private static final int[] SWATCHES = {0x4DA6FF, 0x42E8E0, 0x65E978, 0xC8F04A, 0xFFE14A, 0xFFA62E,
             0xFF535C, 0xFF6FB5, 0xBF79FF, 0x6A5CFF, 0xFFFFFF, 0x2B2F45};
+
+    private enum Page { FLAMES, CORE, STYLE }
 
     private final List<Move> kinds = new ArrayList<>();
     private final EnumMap<Upgrade, ClassicButton> levelButtons = new EnumMap<>(Upgrade.class);
@@ -54,7 +65,10 @@ public class MoveEditorScreen extends Screen {
     private String name = "";
     private int color = PlayerMove.AURA_COLOR;
     private int core = PlayerMove.WHITE;
-    private boolean editingCore;
+    private MoveTrim trim = MoveTrim.CLASSIC;
+    private Page page = Page.FLAMES;
+    private Component message;
+    private int messageUntil;
     /** After asking for a new move, the first key that answer can have. */
     private int awaitedKey = -1;
     private boolean confirmDelete;
@@ -71,6 +85,7 @@ public class MoveEditorScreen extends Screen {
             name = saved.name();
             color = saved.color();
             core = saved.core();
+            trim = saved.trim();
         }
     }
 
@@ -96,7 +111,7 @@ public class MoveEditorScreen extends Screen {
         kind = Math.clamp(kind, 0, kinds.size() - 1);
         int x = left + 6;
 
-        nameBox = new EditBox(font, x + 4, top + LEVEL_Y + 4, LEFT_WIDTH - 8, 10, nameBox,
+        nameBox = new EditBox(font, x + 4, top + LEVEL_Y + 4, LEFT_WIDTH - 38, 10, nameBox,
                 Component.translatable(KEY + "name"));
         nameBox.setBordered(false);
         nameBox.setMaxLength(PlayerMove.MAX_NAME);
@@ -105,6 +120,8 @@ public class MoveEditorScreen extends Screen {
         nameBox.setHint(Component.translatable(kinds.get(kind).translationKey()));
         nameBox.setResponder(value -> name = value);
         addRenderableWidget(nameBox);
+        addCodeButton(x + LEFT_WIDTH - 31, "copy_code", PixelIcon.EXPORT, this::copyCode);
+        addCodeButton(x + LEFT_WIDTH - 15, "paste_code", PixelIcon.IMPORT, this::pasteCode);
 
         int kindY = top + 127;
         if (saved == null && kinds.size() > 1) {
@@ -116,34 +133,26 @@ public class MoveEditorScreen extends Screen {
         }
 
         int partY = top + 145;
-        addPart(x, partY, false);
-        addPart(x + 48, partY, true);
-        // Following the aura means following the form too, so a Super Saiyan fires gold.
-        var aura = new ClassicButton(x + 96, partY, 50, 14, Component.translatable(KEY + "match_aura"),
-                ClassicButton.Style.CHOICE, pressed -> {
-                    setColor(color == PlayerMove.AURA_COLOR ? shownColor() : PlayerMove.AURA_COLOR);
-                    rebuildWidgets();
-                });
-        aura.setSelected(!editingCore && color == PlayerMove.AURA_COLOR);
-        aura.setTooltip(Tooltip.create(Component.translatable(KEY + "match_aura_tooltip")));
-        aura.active = !editingCore;
-        addRenderableWidget(aura);
-
-        for (int i = 0; i < SWATCHES.length; i++) {
-            int rgb = SWATCHES[i];
-            var swatch = new ClassicButton(x + i * 146 / 12, top + 163, 11, 12, Component.empty(),
-                    ClassicButton.Style.CHOICE, pressed -> {
-                        setColor(rgb);
+        for (Page tab : Page.values()) {
+            var button = new ClassicButton(x + tab.ordinal() * 49, partY, 48, 14,
+                    Component.translatable(KEY + tab.name().toLowerCase(Locale.ROOT)), ClassicButton.Style.CHOICE,
+                    pressed -> {
+                        page = tab;
                         rebuildWidgets();
-                    }, ignored -> Component.translatable(KEY + "swatch",
-                            String.format(Locale.ROOT, "#%06X", rgb)));
-            swatch.setSelected((editingCore ? core : color) == rgb);
-            swatches.add(addRenderableWidget(swatch));
+                    });
+            button.setSelected(page == tab);
+            addRenderableWidget(button);
         }
-        readHsb();
-        addSlider(0, "hue", at -> Color.HSBtoRGB((float) at, 0.8F, 1));
-        addSlider(1, "saturation", at -> Color.HSBtoRGB(hsb[0], (float) at, hsb[2]));
-        addSlider(2, "brightness", at -> Color.HSBtoRGB(hsb[0], hsb[1], (float) at));
+        if (page == Page.STYLE) {
+            addChoice(0, "shape", trim.form().key(), step -> trim = trim.with(turn(MoveTrim.Form.values(), trim.form(), step)));
+            addChoice(1, "trail", trim.trail().key(), step -> trim = trim.with(turn(MoveTrim.Trail.values(), trim.trail(), step)));
+            addChoice(2, "sound", trim.voice().key(), step -> {
+                trim = trim.with(turn(MoveTrim.Voice.values(), trim.voice(), step));
+                listen();
+            });
+        } else {
+            buildColors(x);
+        }
 
         x = left + RIGHT_X;
         for (Upgrade upgrade : Upgrade.values()) {
@@ -179,14 +188,121 @@ public class MoveEditorScreen extends Screen {
         refresh();
     }
 
-    private void addPart(int x, int y, boolean isCore) {
-        var button = new ClassicButton(x, y, 45, 14, Component.translatable(KEY + (isCore ? "core" : "flames")),
-                ClassicButton.Style.CHOICE, pressed -> {
-                    editingCore = isCore;
-                    rebuildWidgets();
-                });
-        button.setSelected(editingCore == isCore);
+    private void buildColors(int x) {
+        boolean editingCore = page == Page.CORE;
+        if (!editingCore) {
+            // Following the aura means following the form too, so a Super Saiyan fires gold.
+            var aura = new ClassicButton(x, top + 163, 11, 12, Component.empty(), ClassicButton.Style.CHOICE, pressed -> {
+                setColor(color == PlayerMove.AURA_COLOR ? shownColor() : PlayerMove.AURA_COLOR);
+                rebuildWidgets();
+            }, ignored -> Component.translatable(KEY + "match_aura"));
+            aura.setSelected(color == PlayerMove.AURA_COLOR);
+            aura.setTooltip(Tooltip.create(Component.translatable(KEY + "match_aura_tooltip")));
+            addRenderableWidget(aura);
+        }
+        for (int i = 0; i < SWATCHES.length; i++) {
+            int rgb = SWATCHES[i];
+            var swatch = new ClassicButton(x + (i + 1) * 146 / 13, top + 163, 11, 12, Component.empty(),
+                    ClassicButton.Style.CHOICE, pressed -> {
+                        setColor(rgb);
+                        rebuildWidgets();
+                    }, ignored -> Component.translatable(KEY + "swatch",
+                            String.format(Locale.ROOT, "#%06X", rgb)));
+            swatch.setSelected((page == Page.CORE ? core : color) == rgb);
+            swatches.add(addRenderableWidget(swatch));
+        }
+        readHsb();
+        addSlider(0, "hue", at -> Color.HSBtoRGB((float) at, 0.8F, 1));
+        addSlider(1, "saturation", at -> Color.HSBtoRGB(hsb[0], (float) at, hsb[2]));
+        addSlider(2, "brightness", at -> Color.HSBtoRGB(hsb[0], hsb[1], (float) at));
+    }
+
+    private void addCodeButton(int x, String id, PixelIcon icon, Runnable action) {
+        var name = Component.translatable(KEY + id);
+        var button = new ClassicButton(x, top + LEVEL_Y, 15, 15, Component.empty(), ClassicButton.Style.NORMAL,
+                pressed -> action.run(), ignored -> name.copy()) {
+            @Override
+            protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+                super.extractContents(g, mouseX, mouseY, partialTick);
+                icon.draw(g, getX() + 4, getY() + 3, ClassicUi.TEXT);
+            }
+        };
+        button.setTooltip(Tooltip.create(name));
         addRenderableWidget(button);
+    }
+
+    /** A row with a name, the choice and a button on either side of it. */
+    private void addChoice(int row, String id, String choice, IntConsumer turn) {
+        int x = left + 6 + CHOICE_X;
+        int y = top + 163 + row * 18;
+        var name = Component.translatable(KEY + id);
+        for (int step = -1; step <= 1; step += 2) {
+            int by = step;
+            addRenderableWidget(new ClassicButton(step < 0 ? x : left + 6 + LEFT_WIDTH - 14, y, 14, 14,
+                    Component.literal(step < 0 ? "<" : ">"), ClassicButton.Style.NORMAL, pressed -> {
+                        turn.accept(by);
+                        ticks = 0;
+                        rebuildWidgets();
+                    }, ignored -> Component.translatable(KEY + (by < 0 ? "previous" : "next"), name,
+                            Component.translatable(KEY + id + "." + choice))));
+        }
+    }
+
+    private static <T> T turn(T[] all, T now, int step) {
+        return all[Math.floorMod(Arrays.asList(all).indexOf(now) + step, all.length)];
+    }
+
+    /** Lets the player hear a sound they picked. */
+    private void listen() {
+        var sound = switch (kinds.get(kind).style()) {
+            case BLAST, BARRAGE -> ModSounds.KI_BLAST;
+            case WAVE -> ModSounds.KI_WAVE_FIRE;
+            case BOMB -> ModSounds.KI_BOMB_THROW;
+            case BURST -> ModSounds.KI_BURST;
+            case FLASH -> ModSounds.KI_FLASH;
+            case DISC -> ModSounds.KI_DISC_THROW;
+        };
+        var sounds = minecraft.getSoundManager();
+        sounds.play(SimpleSoundInstance.forUI(sound.get(), trim.voice().pitch(), 0.6F));
+        if (trim.voice() == MoveTrim.Voice.ELECTRIC) {
+            sounds.play(SimpleSoundInstance.forUI(ModSounds.KI_CRACKLE.get(), 1, 0.5F));
+        }
+    }
+
+    private void copyCode() {
+        minecraft.keyboardHandler.setClipboard(MoveCode.of(shown()).write());
+        say("code_copied");
+    }
+
+    private void pasteCode() {
+        var code = MoveCode.read(minecraft.keyboardHandler.getClipboard()).orElse(null);
+        if (code == null) {
+            say("code_bad");
+            return;
+        }
+        boolean same = kinds.get(kind).id().equals(code.move());
+        if (!same && saved == null) {
+            for (int i = 0; i < kinds.size(); i++) {
+                if (kinds.get(i).id().equals(code.move())) {
+                    kind = i;
+                    same = true;
+                }
+            }
+        }
+        // Someone else's kind of move that is not learned yet still lends its looks.
+        name = code.name();
+        color = code.color();
+        core = code.core();
+        trim = code.trim();
+        ticks = 0;
+        nameBox.setValue(name);
+        say(same ? "code_used" : "code_looks");
+        rebuildWidgets();
+    }
+
+    private void say(String key) {
+        message = Component.translatable(KEY + key);
+        messageUntil = ticks + 70;
     }
 
     private void addSlider(int part, String label, java.util.function.DoubleToIntFunction strip) {
@@ -195,13 +311,13 @@ public class MoveEditorScreen extends Screen {
                     hsb[part] = (float) value;
                     setColor(Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]) & 0xFFFFFF);
                     for (int i = 0; i < swatches.size(); i++) {
-                        swatches.get(i).setSelected((editingCore ? core : color) == SWATCHES[i]);
+                        swatches.get(i).setSelected((page == Page.CORE ? core : color) == SWATCHES[i]);
                     }
                 })));
     }
 
     private void setColor(int rgb) {
-        if (editingCore) {
+        if (page == Page.CORE) {
             core = rgb;
         } else {
             color = rgb;
@@ -210,7 +326,7 @@ public class MoveEditorScreen extends Screen {
 
     /** Keeps the hue of a grey, so dragging the colour strength down and up again does not lose it. */
     private void readHsb() {
-        int rgb = editingCore ? core : shownColor();
+        int rgb = page == Page.CORE ? core : shownColor();
         if ((Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]) & 0xFFFFFF) != rgb) {
             Color.RGBtoHSB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, hsb);
         }
@@ -218,7 +334,7 @@ public class MoveEditorScreen extends Screen {
 
     private int shownColor() {
         return MoveCasting.color(minecraft.player,
-                PlayerMove.basic(0, kinds.get(kind).id()).styled("", color, core));
+                PlayerMove.basic(0, kinds.get(kind).id()).styled("", color, core, trim));
     }
 
     private void chooseKind(int step) {
@@ -232,9 +348,10 @@ public class MoveEditorScreen extends Screen {
         if (saved == null) {
             awaitedKey = MoveCasting.book(minecraft.player).nextKey();
             ClientPacketDistributor.sendToServer(new SaveMovePayload(SaveMovePayload.NEW, kinds.get(kind).id(), clean,
-                    color, core));
+                    color, core, trim));
         } else {
-            ClientPacketDistributor.sendToServer(new SaveMovePayload(saved.key(), saved.move(), clean, color, core));
+            ClientPacketDistributor.sendToServer(new SaveMovePayload(saved.key(), saved.move(), clean, color, core,
+                    trim));
             onClose();
         }
     }
@@ -253,6 +370,7 @@ public class MoveEditorScreen extends Screen {
             if (made.isPresent()) {
                 var fresh = new MoveEditorScreen(made.get());
                 fresh.ticks = ticks;
+                fresh.page = page;
                 minecraft.setScreen(fresh);
                 return;
             }
@@ -275,7 +393,7 @@ public class MoveEditorScreen extends Screen {
             button.setTooltip(Tooltip.create(levelMessage(upgrade)));
         });
         saveButton.setLocked(saved != null && PlayerMove.cleanName(name).equals(saved.name())
-                && color == saved.color() && core == saved.core());
+                && color == saved.color() && core == saved.core() && trim.equals(saved.trim()));
     }
 
     private Component levelMessage(Upgrade upgrade) {
@@ -298,7 +416,7 @@ public class MoveEditorScreen extends Screen {
     /** The move as it would be saved now. */
     private PlayerMove shown() {
         var base = saved != null ? saved : PlayerMove.basic(0, kinds.get(kind).id());
-        return base.styled(PlayerMove.cleanName(name), color, core);
+        return base.styled(PlayerMove.cleanName(name), color, core, trim);
     }
 
     @Override
@@ -308,7 +426,7 @@ public class MoveEditorScreen extends Screen {
         ClassicUi.panel(g, left, top, PANEL_WIDTH, PANEL_HEIGHT);
         ClassicUi.header(g, left, top, PANEL_WIDTH);
         ClassicUi.inset(g, left + 6, top + PREVIEW_Y, PANEL_WIDTH - 12, PREVIEW_HEIGHT);
-        ClassicUi.inset(g, left + 6, top + LEVEL_Y, LEFT_WIDTH, 15);
+        ClassicUi.inset(g, left + 6, top + LEVEL_Y, LEFT_WIDTH - 32, 15);
     }
 
     @Override
@@ -318,12 +436,12 @@ public class MoveEditorScreen extends Screen {
         }
         var balance = Component.translatable("screen.dragonblocksuper.profile.balance",
                 ClientPlayerData.getTrainingPoints());
-        ClassicUi.text(g, font, title, left + 8, top + 7, PANEL_WIDTH - 24 - font.width(balance), ClassicUi.TEXT);
+        ClassicUi.text(g, font, message != null && ticks < messageUntil ? message : title, left + 8, top + 7, PANEL_WIDTH - 24 - font.width(balance), ClassicUi.TEXT);
         ClassicUi.right(g, font, balance, left + PANEL_WIDTH - 8, top + 7, ClassicUi.GOLD);
 
         Move move = kinds.get(kind);
         var stats = ClientPlayerData.moveStats(shown());
-        KiPreview.show(g, minecraft.player, move.style(), stats.chargeTicks(), stats.size(), shownColor(), core,
+        KiPreview.show(g, minecraft.player, move.style(), trim, stats.chargeTicks(), stats.size(), shownColor(), core,
                 ticks + partialTick, left + 7, top + PREVIEW_Y + 1, left + PANEL_WIDTH - 7,
                 top + PREVIEW_Y + PREVIEW_HEIGHT - 1);
         drawNumbers(g, stats);
@@ -338,16 +456,37 @@ public class MoveEditorScreen extends Screen {
             g.fill(swatch.getX() + 2, swatch.getY() + 2, swatch.getX() + 9, swatch.getY() + 9,
                     0xFF000000 | SWATCHES[i]);
         }
+        if (page == Page.STYLE) {
+            drawChoice(g, 0, "shape", trim.form().key());
+            drawChoice(g, 1, "trail", trim.trail().key());
+            drawChoice(g, 2, "sound", trim.voice().key());
+        } else if (page == Page.FLAMES) {
+            PixelIcon.FLAME.draw(g, left + 8, top + 165, 0xFF000000 | MoveCasting.color(minecraft.player,
+                    PlayerMove.basic(0, move.id())));
+        }
         for (Upgrade upgrade : Upgrade.values()) {
             drawLevel(g, upgrade, stats);
         }
     }
 
+    private void drawChoice(GuiGraphicsExtractor g, int row, String id, String choice) {
+        int x = left + 6;
+        int y = top + 163 + row * 18;
+        ClassicUi.text(g, font, Component.translatable(KEY + id), x, y + 3, CHOICE_X - 2, ClassicUi.MUTED);
+        int from = x + CHOICE_X + 15;
+        int to = x + LEFT_WIDTH - 15;
+        g.fill(from, y, to, y + 14, ClassicUi.ROW);
+        ClassicUi.centered(g, font, Component.translatable(KEY + id + "." + choice), (from + to) / 2, y + 3, to - from - 4,
+                ClassicUi.TEXT);
+    }
+
     private void drawNumbers(GuiGraphicsExtractor g, MoveStats stats) {
         int right = left + PANEL_WIDTH - 11;
         int y = top + PREVIEW_Y + 4;
-        ClassicUi.right(g, font, Component.translatable(KEY + "damage", StatReadout.decimal(stats.damage())), right, y,
-                ClassicUi.TEXT);
+        var effect = kinds.get(kind).style() == MoveStyle.FLASH
+                ? Component.translatable(KEY + "blinds", seconds(KiAttacks.flashTicks(shown().power(), 1)))
+                : Component.translatable(KEY + "damage", StatReadout.decimal(stats.damage()));
+        ClassicUi.right(g, font, effect, right, y, ClassicUi.TEXT);
         ClassicUi.right(g, font, Component.translatable(KEY + "ki", stats.kiCost()), right, y + 10, ClassicUi.GOLD);
         ClassicUi.right(g, font, Component.translatable(KEY + "cooldown", seconds(stats.cooldownTicks())), right, y + 20,
                 ClassicUi.MUTED);

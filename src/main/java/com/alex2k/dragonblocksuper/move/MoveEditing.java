@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -47,21 +48,24 @@ public final class MoveEditing {
         save(player, book.withoutKind(kind));
     }
 
-    public static void create(ServerPlayer player, Identifier kind, String name, int color, int core) {
+    public static void create(ServerPlayer player, Identifier kind, String name, int color, int core,
+                              MoveTrim trim) {
         var book = MoveCasting.book(player);
         if (!canEdit(player) || book.moves().size() >= MoveBook.MAX_MOVES || Moves.find(kind).isEmpty()
                 || !Abilities.hasLearned(player, kind) || !validColors(color, core)) {
             return;
         }
         save(player, book.with(PlayerMove.basic(book.nextKey(), kind)
-                .styled(PlayerMove.cleanName(name), color, core)));
+                .styled(PlayerMove.cleanName(name), color, core, trim)));
+        Feats.grant(player, "own_move");
     }
 
-    public static void restyle(ServerPlayer player, int key, String name, int color, int core) {
+    public static void restyle(ServerPlayer player, int key, String name, int color, int core,
+                              MoveTrim trim) {
         var book = MoveCasting.book(player);
         if (canEdit(player) && validColors(color, core)) {
             book.find(key).ifPresent(move ->
-                    save(player, book.replace(move.styled(PlayerMove.cleanName(name), color, core))));
+                    save(player, book.replace(move.styled(PlayerMove.cleanName(name), color, core, trim))));
         }
     }
 

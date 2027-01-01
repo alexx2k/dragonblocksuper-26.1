@@ -2,7 +2,6 @@ package com.alex2k.dragonblocksuper.player.stat;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
-import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import java.util.Map;
@@ -38,7 +37,8 @@ public final class PowerLevel {
             float release = PlayerStateHelper.get(player).releasePercent() / 100.0F;
             damage = 1 + PlayerStatCalculator.getMeleeDamageBonus(stats.getStrength()) * release
                     + PlayerStatCalculator.getKiDamage(4, stats.getWillpower(), release);
-            damage *= PlayerForms.active(player).map(PlayerForm::damageMultiplier).orElse(1.0F);
+            var form = PlayerForms.power(player);
+            damage *= form.damage() * form.toughness();
         } else {
             var type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             var known = type.getNamespace().equals(DragonBlockSuper.MODID) ? CHARACTERS.get(type.getPath()) : null;

@@ -12,12 +12,16 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("19");
+        PayloadRegistrar registrar = event.registrar("23");
 
         registrar.playToClient(StorySyncPayload.TYPE, StorySyncPayload.STREAM_CODEC);
         registrar.playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC);
         registrar.playToServer(DialogueClosedPayload.TYPE, DialogueClosedPayload.STREAM_CODEC,
                 DialogueClosedPayload::handle);
+
+        registrar.playToServer(JournalPayload.TYPE, JournalPayload.STREAM_CODEC, JournalPayload::handle);
+        registrar.playToClient(WishPayload.TYPE, WishPayload.STREAM_CODEC);
+        registrar.playToClient(ChapterResultsPayload.TYPE, ChapterResultsPayload.STREAM_CODEC);
 
         registrar.playToServer(LearnAbilityPayload.TYPE, LearnAbilityPayload.STREAM_CODEC,
                 LearnAbilityPayload::handle);
@@ -32,6 +36,7 @@ public class ModPayloads {
 
         registrar.playToServer(FormSelectionPayload.TYPE, FormSelectionPayload.STREAM_CODEC,
                 FormSelectionPayload::handle);
+        registrar.playToServer(FormWheelPayload.TYPE, FormWheelPayload.STREAM_CODEC, FormWheelPayload::handle);
 
         registrar.playToServer(
                 CreateCharacterPayload.TYPE,
@@ -53,6 +58,8 @@ public class ModPayloads {
         registrar.playToServer(FireMovePayload.TYPE, FireMovePayload.STREAM_CODEC, FireMovePayload::handle);
         registrar.playToServer(MoveActionPayload.TYPE, MoveActionPayload.STREAM_CODEC, MoveActionPayload::handle);
         registrar.playToServer(SaveMovePayload.TYPE, SaveMovePayload.STREAM_CODEC, SaveMovePayload::handle);
+
+        registrar.playToClient(FlashPayload.TYPE, FlashPayload.STREAM_CODEC);
 
         registrar.playToServer(ScanPayload.TYPE, ScanPayload.STREAM_CODEC, ScanPayload::handle);
         registrar.playToClient(PowerReadingPayload.TYPE, PowerReadingPayload.STREAM_CODEC);

@@ -8,6 +8,7 @@ import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.entity.wild.WildSpawns;
 import com.alex2k.dragonblocksuper.worldgen.ModStructures;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -29,14 +30,17 @@ public class DragonBlockSuper {
         Moves.all();
 
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        ModSounds.SOUNDS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModStructures.TYPES.register(modEventBus);
+        ModStructures.PIECES.register(modEventBus);
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModEntities.ENTITY_TYPES.register(modEventBus);
 
         modEventBus.addListener(ModEntities::registerAttributes);
+        modEventBus.addListener(WildSpawns::register);
         modEventBus.addListener(ModCreativeTabs::addCreativeTabItems);
     }
 

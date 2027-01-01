@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.perfect_block"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.perfect_block.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

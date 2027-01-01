@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:turtle_hermit",
+  "display": {
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.nimbus"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.nimbus.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

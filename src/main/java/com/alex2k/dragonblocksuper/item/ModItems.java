@@ -10,7 +10,9 @@ import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -36,9 +38,15 @@ public class ModItems {
     public static final DeferredItem<CapsuleStorageItem> CAPSULE_STORAGE_LARGE =
             capsule("capsule_storage_large", CapsuleSize.LARGE);
 
+    /** From the big creatures of the stony island. A roast fills a whole person. */
+    public static final DeferredItem<Item> DINOSAUR_MEAT = ITEMS.registerSimpleItem("dinosaur_meat",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build()));
+    public static final DeferredItem<Item> COOKED_DINOSAUR_MEAT = ITEMS.registerSimpleItem("cooked_dinosaur_meat",
+            properties -> properties.food(new FoodProperties.Builder().nutrition(14).saturationModifier(0.8F).build()));
+
     /** Shows the way to the current quest. The needle and the tracker both read the client's story. */
-    public static final DeferredItem<Item> DRAGON_RADAR =
-            ITEMS.registerSimpleItem("dragon_radar", properties -> properties.stacksTo(1));
+    public static final DeferredItem<RadarItem> DRAGON_RADAR =
+            ITEMS.registerItem("dragon_radar", RadarItem::new, properties -> properties.stacksTo(1));
 
     public static final DeferredItem<NimbusItem> FLYING_NIMBUS =
             ITEMS.registerItem("flying_nimbus", NimbusItem::new, properties -> properties.stacksTo(1));

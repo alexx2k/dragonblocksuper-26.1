@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:sparring",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_boots"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.all_sparring"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.all_sparring.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

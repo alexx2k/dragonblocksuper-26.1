@@ -16,11 +16,11 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Turns body and shoulders for a {@link CastFrame}. The elbows are drawn by the same bending arms as the guard.
+ * Turns body and shoulders for a {@link ArmFrame}. The elbows are drawn by the same bending arms as the guard.
  * Added to {@link HumanoidModel.ArmPose} through META-INF/enumextensions.json.
  */
 public final class CastPose {
-    public static final ContextKey<CastFrame> FRAME =
+    public static final ContextKey<ArmFrame> FRAME =
             new ContextKey<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "cast_frame"));
 
     /** One arm did not hold anything, so what vanilla did with it is a good place to start from. */
@@ -35,7 +35,7 @@ public final class CastPose {
     }
 
     /** The arms for a frame. The body turns by the frame's twist times its amount. */
-    static ArmReach reach(CastFrame frame, boolean right, float pitch, float yaw) {
+    static ArmReach reach(ArmFrame frame, boolean right, float pitch, float yaw) {
         var hands = frame.hands();
         float twist = hands.twist() * frame.amount();
         Vector3f shoulder = shoulder(right, twist);
@@ -50,7 +50,7 @@ public final class CastPose {
     }
 
     /** Turns a point about the chest to follow the view. */
-    static Vector3f aim(Vector3f point, CastFrame frame, float pitch, float yaw) {
+    static Vector3f aim(Vector3f point, ArmFrame frame, float pitch, float yaw) {
         float follow = frame.follow();
         if (follow > 0) {
             point.sub(0, 2, 0).rotateX(pitch * follow).rotateY(yaw * follow).add(0, 2, 0);
@@ -59,13 +59,20 @@ public final class CastPose {
     }
 
     private static void apply(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm unused) {
-        CastFrame frame = state.getRenderData(FRAME);
+        ArmFrame frame = state.getRenderData(FRAME);
         if (frame == null) {
             return;
         }
         float amount = frame.amount();
         float twist = frame.hands().twist() * amount;
         model.body.yRot += twist;
+        var stance = frame.stance();
+        if (stance != null) {
+            model.head.xRot = Mth.lerp(amount, model.head.xRot, stance.headPitch());
+            model.head.yRot *= 1 - amount;
+            model.rightLeg.zRot += stance.spread() * amount;
+            model.leftLeg.zRot -= stance.spread() * amount;
+        }
         boolean player = model instanceof PlayerModel skin && !skin.rightSleeve.isEmpty();
         float rightBend = pose(model, state, frame, true, twist, amount);
         float leftBend = pose(model, state, frame, false, twist, amount);
@@ -78,7 +85,7 @@ public final class CastPose {
         }
     }
 
-    private static float pose(HumanoidModel<?> model, HumanoidRenderState state, CastFrame frame, boolean right,
+    private static float pose(HumanoidModel<?> model, HumanoidRenderState state, ArmFrame frame, boolean right,
                               float twist, float amount) {
         ModelPart arm = right ? model.rightArm : model.leftArm;
         // The shoulders are carried round with the body.

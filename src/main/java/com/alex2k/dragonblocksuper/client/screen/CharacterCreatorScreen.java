@@ -45,6 +45,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Makes a character, or changes the look of one that exists. One page per part, picked with the icons along the top, with
@@ -113,6 +114,9 @@ public final class CharacterCreatorScreen extends Screen {
     private Race race = Race.SAIYAN;
     private CharacterAppearance choice;
     private boolean trimColor;
+    private boolean browColor;
+    /** Takes the eyebrows back to the colour of the hair. Only there while their colour is being picked. */
+    private ClassicButton matchButton;
     /** Which part of a list too long for one page is in view. Follows the choice, unless the arrows were used. */
     private int listPage = -1;
     private int listPages = 1;
@@ -175,6 +179,7 @@ public final class CharacterCreatorScreen extends Screen {
         top = (height - PANEL_HEIGHT) / 2;
         overlays.clear();
         swatches.clear();
+        matchButton = null;
         sliders.clear();
 
         var pages = Arrays.stream(Page.values()).filter(value -> !editing || value != Page.RACE).toList();
@@ -206,6 +211,7 @@ public final class CharacterCreatorScreen extends Screen {
         if (page != value) {
             page = value;
             trimColor = false;
+            browColor = false;
             listPage = -1;
             refresh();
         }
@@ -363,8 +369,43 @@ public final class CharacterCreatorScreen extends Screen {
                     () -> choice = choice.withLook(choice.look().withMouth(mouth)));
             overlays.add(g -> facePicture(g, choice.withLook(choice.look().withMouth(mouth)), button, 9));
         }
-        buildColor(130, "eye_color", EYE_COLORS, () -> choice.look().eyeColor(),
-                rgb -> choice = choice.withLook(choice.look().withEyeColor(rgb)));
+        for (int i = 0; i < 2; i++) {
+            boolean brows = i == 1;
+            var name = Component.translatable(KEY + (brows ? "brow_color" : "eye_color"));
+            var button = new ClassicButton(left + PAGE_X + i * 53, top + 126, 52, 14,
+                    Component.translatable(KEY + (brows ? "brows" : "eyes")), ClassicButton.Style.CHOICE, pressed -> {
+                        browColor = brows;
+                        refresh();
+                    }, message -> narration(name, browColor == brows));
+            button.setTooltip(Tooltip.create(name));
+            button.setSelected(browColor == brows);
+            addRenderableWidget(button);
+        }
+        if (browColor) {
+            buildBrowColor();
+        } else {
+            buildColor(130, null, EYE_COLORS, () -> choice.look().eyeColor(),
+                    rgb -> choice = choice.withLook(choice.look().withEyeColor(rgb)));
+        }
+    }
+
+    private void buildBrowColor() {
+        var name = Component.translatable(KEY + "match_hair");
+        matchButton = new ClassicButton(left + PAGE_X, top + 142, 18, 16, Component.empty(), ClassicButton.Style.CHOICE,
+                pressed -> {
+                    choice = choice.withLook(choice.look().withBrowColor(Look.MATCH_HAIR));
+                    refresh();
+                }, message -> narration(name, matchesHair()));
+        matchButton.setTooltip(Tooltip.create(name));
+        matchButton.setSelected(matchesHair());
+        addRenderableWidget(matchButton);
+        icon(matchButton, PixelIcon.HAIR, () -> matchesHair() ? ClassicUi.GOLD : ClassicUi.TEXT);
+        buildColor(130, null, HAIR_COLORS, () -> matchesHair() ? choice.hairColor() : choice.look().browColor(),
+                rgb -> choice = choice.withLook(choice.look().withBrowColor(rgb)));
+    }
+
+    private boolean matchesHair() {
+        return choice.look().browColor() == Look.MATCH_HAIR;
     }
 
     /** Part of the face at double size, from the given row of the picture down. */
@@ -416,17 +457,21 @@ public final class CharacterCreatorScreen extends Screen {
     }
 
     /** Every colour can be set three ways: a swatch, a hex code or the sliders. They all show the same colour. */
-    private void buildColor(int y, String label, int[] presets, IntSupplier current, IntConsumer set) {
+    private void buildColor(int y, @Nullable String label, int[] presets, IntSupplier current, IntConsumer set) {
         int start = y + 12;
+        // One more button shares the row with the swatches for the eyebrows.
+        int pitch = matchButton == null ? SWATCH_PITCH : PAGE_WIDTH / (presets.length + 1);
+        int from = matchButton == null ? 0 : pitch;
+        boolean matches = matchButton != null && matchesHair();
         for (int i = 0; i < presets.length; i++) {
             int rgb = presets[i];
             var name = Component.translatable(KEY + "swatch", i + 1);
-            var swatch = new ClassicButton(left + PAGE_X + i * SWATCH_PITCH, top + start, 21, 16, Component.empty(),
+            var swatch = new ClassicButton(left + PAGE_X + from + i * pitch, top + start, pitch - 2, 16, Component.empty(),
                     ClassicButton.Style.CHOICE, pressed -> {
                         set.accept(rgb);
                         refresh();
-                    }, message -> narration(name, current.getAsInt() == rgb));
-            swatch.setSelected(current.getAsInt() == rgb);
+                    }, message -> narration(name, !matches && current.getAsInt() == rgb));
+            swatch.setSelected(!matches && current.getAsInt() == rgb);
             swatches.add(addRenderableWidget(swatch));
             overlays.add(g -> drawSwatch(g, swatch, rgb));
         }
@@ -470,7 +515,9 @@ public final class CharacterCreatorScreen extends Screen {
         addSlider(0, start + 21, "hue", at -> Color.HSBtoRGB((float) at, 0.8F, 1), changed);
         addSlider(1, start + 34, "saturation", at -> Color.HSBtoRGB(hsb[0], (float) at, Math.max(0.35F, hsb[2])), changed);
         addSlider(2, start + 47, "brightness", at -> Color.HSBtoRGB(hsb[0], hsb[1], (float) at), changed);
-        overlays.add(g -> g.text(font, Component.translatable(KEY + label), left + PAGE_X, top + y, ClassicUi.MUTED));
+        if (label != null) {
+            overlays.add(g -> g.text(font, Component.translatable(KEY + label), left + PAGE_X, top + y, ClassicUi.MUTED));
+        }
     }
 
     private void addHexButton(int x, int y, String key, PixelIcon icon, Runnable action) {
@@ -490,6 +537,9 @@ public final class CharacterCreatorScreen extends Screen {
     }
 
     private void showSwatches(int[] presets, int rgb) {
+        if (matchButton != null) {
+            matchButton.setSelected(false);
+        }
         for (int i = 0; i < presets.length; i++) {
             swatches.get(i).setSelected(rgb == presets[i]);
         }
@@ -696,8 +746,8 @@ public final class CharacterCreatorScreen extends Screen {
         g.fill(x + 3, y + 3, x + button.getWidth() - 3, y + button.getHeight() - 3, 0xFF000000 | rgb);
         if (button.isSelected()) {
             // A check mark as well as the gold ring, so the choice does not rely on colour.
-            PixelIcon.CHECK.draw(g, x + 8, y + 5, ClassicUi.OUTLINE);
-            PixelIcon.CHECK.draw(g, x + 7, y + 4, ClassicUi.TEXT);
+            PixelIcon.CHECK.draw(g, x + button.getWidth() / 2 - 2, y + 5, ClassicUi.OUTLINE);
+            PixelIcon.CHECK.draw(g, x + button.getWidth() / 2 - 3, y + 4, ClassicUi.TEXT);
         }
     }
 

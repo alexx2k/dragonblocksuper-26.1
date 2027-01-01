@@ -1,0 +1,6 @@
+{
+  "type": "dragonblocksuper:stony_island",
+  "biomes": "#dragonblocksuper:has_structure/dinosaur_island",
+  "spawn_overrides": {},
+  "step": "raw_generation"
+}

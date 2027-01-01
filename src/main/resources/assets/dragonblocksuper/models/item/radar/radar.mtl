@@ -1,0 +1,7 @@
+newmtl skin
+Kd 1 1 1
+map_Kd #device
+newmtl glow
+Kd 1 1 1
+map_Kd #device
+Ke 1 1 1

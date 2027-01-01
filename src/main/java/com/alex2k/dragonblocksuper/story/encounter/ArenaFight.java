@@ -1,7 +1,11 @@
 package com.alex2k.dragonblocksuper.story.encounter;
 
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
+import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
+import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
+import com.alex2k.dragonblocksuper.player.form.FormTraining;
 import com.alex2k.dragonblocksuper.story.Story;
 import com.alex2k.dragonblocksuper.story.StorySites;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
@@ -24,6 +28,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,22 +56,27 @@ abstract class ArenaFight extends Encounter {
         this.quest = ChapterFights.id("ch1/" + quest);
         this.maxHealth = health;
         this.health = health;
-        bar = new ServerBossEvent(Mth.createInsecureUUID(level.getRandom()),
-                ModEntities.CHARACTERS.get(kind).get().getDescription(), BossEvent.BossBarColor.RED,
+        bar = new ServerBossEvent(Mth.createInsecureUUID(level.getRandom()), type(kind).getDescription(),
+                BossEvent.BossBarColor.RED,
                 BossEvent.BossBarOverlay.PROGRESS);
+    }
+
+    private static EntityType<? extends CharacterEntity> type(CharacterKind role) {
+        return role == CharacterKind.BULMA ? ModEntities.BULMA.get()
+                : role == CharacterKind.CHILD_GOKU ? ModEntities.CHILD_GOKU.get() : ModEntities.CHARACTERS.get(role).get();
     }
 
     /** The client sees the usual registered character. Only actors created by this fight take hits for it. */
     protected StoryNpc actor(CharacterKind role, int x, int z) {
-        var type = role == CharacterKind.BULMA ? ModEntities.BULMA.get() : ModEntities.CHARACTERS.get(role).get();
-        var actor = new StoryNpc(type, level, role) {
+        var actor = new StoryNpc(type(role), level, role) {
             @Override
             public boolean hurtServer(ServerLevel world, DamageSource source, float damage) {
                 if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                     discard();
                     return true;
                 }
-                if (this == boss && source.getEntity() instanceof ServerPlayer player && hit(player, damage)) {
+                if (this == boss && source.getEntity() instanceof ServerPlayer player && hit(player, damage, false,
+                        source.getDirectEntity() instanceof KiProjectileEntity bolt && bolt.isRapid())) {
                     world.broadcastDamageEvent(this, source);
                     return true;
                 }
@@ -136,39 +146,57 @@ abstract class ArenaFight extends Encounter {
         List.copyOf(bar.getPlayers()).stream().filter(p -> !players.contains(p)).forEach(bar::removePlayer);
     }
 
-    /** Keep the boss alive. Combat health here cannot trigger loot, death or TP for repeatable hits. */
-    protected final boolean hit(ServerPlayer player, float damage) {
-        return hit(player, damage, false);
+    final boolean hit(ServerPlayer player, float damage, boolean weak) {
+        return hit(player, damage, weak, false);
     }
 
-    final boolean hit(ServerPlayer player, float damage, boolean weak) {
-        if (!running || succeeded || emptyTicks > 0 || ticks < nextHit || !(damage > 0) || !Float.isFinite(damage)
+    /**
+     * Keep the boss alive. Combat health here cannot trigger loot, death or TP for repeatable hits.
+     *
+     * @param rapid one bolt of a barrage, which the pause between hits would swallow
+     */
+    private boolean hit(ServerPlayer player, float damage, boolean weak, boolean rapid) {
+        if (!running || succeeded || emptyTicks > 0 || !rapid && ticks < nextHit || !(damage > 0) || !Float.isFinite(damage)
                 || boss == null || boss.isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
                 || player.getVehicle() instanceof Nimbus || player.distanceToSqr(middle.getCenter()) > 48 * 48
                 || !(Story.isOnEncounter(player, encounter) || Story.progress(player).completed().contains(quest))) {
             return false;
         }
+        float before = health;
         if (!acceptHit(damage, weak)) {
             return false;
         }
-        nextHit = ticks + 10;
+        FormTraining.dealt(player, before > health ? before - health : hitWorth());
+        if (!rapid) {
+            nextHit = ticks + 10;
+        }
         boss.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 0.7F, 0.9F);
         level.sendParticles(ParticleTypes.CRIT, boss.getX(), boss.getY(0.5), boss.getZ(), 8, 0.3, 0.3, 0.3, 0.12);
         return true;
+    }
+
+    /** Bosses without health of their own: how much health a hit on them counts for when it trains a transformation. */
+    protected float hitWorth() {
+        return 5;
     }
 
     protected boolean acceptHit(float damage, boolean weak) {
         if (health <= 0) {
             return false;
         }
-        health = Math.max(0, health - Math.min(weak ? damage * 2 : damage, maxHealth * 0.1F));
+        health = Math.max(0, health - Math.min(weak ? damage * 2 : damage, maxHealth * largestHit()));
         return true;
     }
 
-    protected final void attack(ServerPlayer player, float damage) {
+    protected void attack(ServerPlayer player, float damage) {
         if (!player.isCreative() && boss.hasLineOfSight(player)) {
             player.hurtServer(level, boss.damageSources().mobAttack(boss), damage);
         }
+    }
+
+    /** The most one hit takes, as a share of full health. */
+    protected float largestHit() {
+        return 0.15F;
     }
 
     protected final Vec3 aim(ServerPlayer player) {
@@ -195,7 +223,7 @@ abstract class ArenaFight extends Encounter {
         boss.getNavigation().stop();
         boss.setGlowingTag(remaining > 0);
         if (remaining > 0 && remaining % 5 == 0) {
-            boss.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0F, Math.max(0.55F, 1.6F - remaining * 0.04F));
+            boss.playSound(ModSounds.GADGET_WARNING.get(), 1.0F, Math.max(0.55F, 1.6F - remaining * 0.04F));
             level.sendParticles(ORANGE, boss.getX(), boss.getY(0.6), boss.getZ(), 9, 0.45, 0.5, 0.45, 0);
         }
     }
@@ -251,5 +279,9 @@ abstract class ArenaFight extends Encounter {
         pause();
         removeWeakPoint();
         cast.forEach(StoryNpc::discard);
+        left();
+    }
+
+    protected void left() {
     }
 }

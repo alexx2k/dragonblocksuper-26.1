@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.client.renderer;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.look.HairChange;
 import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.CharacterParts;
@@ -30,6 +31,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = DragonBlockSuper.MODID, value = Dist.CLIENT)
 public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -49,6 +51,7 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
     @SubscribeEvent
     public static void addLayers(EntityRenderersEvent.AddLayers event) {
         HAIR_MODELS.clear();
+        HairMorph.clear();
         for (var skin : event.getSkins()) {
             var renderer = event.getPlayerRenderer(skin);
             if (renderer != null) {
@@ -69,11 +72,10 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         if (CharacterParts.BALD.equals(appearance.hairStyle())) {
             return;
         }
-        Hair transformed = form == null || form.hairMesh() == null ? Hair.NONE
-                : transformedHair(form.hairMesh(), appearance.hairStyle());
-        boolean own = transformed.faces().isEmpty();
-        Hair hair = own ? ownHair(appearance.hairStyle()) : transformed;
-        int tint = own ? appearance.hairColor() : form.hairColor();
+        Hair hair = hair(form, appearance);
+        int tint = tint(form, appearance);
+        HairFit fit = HairFit.of(state);
+        HairChange change = shown == null ? null : shown.change();
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 
         poseStack.pushPose();
@@ -84,10 +86,17 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         Matrix4f body = placed(getParentModel().body)
                 .rotateX(Mth.clamp(state.capeLean * 0.35F, 0, 28) * Mth.DEG_TO_RAD);
         collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(TINT_TEXTURE), (pose, buffer) -> {
+            if (change != null) {
+                var before = hair(change.from(), appearance);
+                new HairMorph(change, tint(change.from(), appearance), tint, before.isLong() || hair.isLong(),
+                        (corner, color, isLong) -> vertex(buffer, pose, place(fit.fit(corner), head, body, isLong), color, light,
+                                overlay)).draw(before, hair);
+                return;
+            }
             for (Triangle face : hair.faces()) {
-                Vector3f a = place(face.a(), head, body, hair.isLong());
-                Vector3f b = place(face.b(), head, body, hair.isLong());
-                Vector3f c = place(face.c(), head, body, hair.isLong());
+                Vector3f a = place(fit.fit(face.a()), head, body, hair.isLong());
+                Vector3f b = place(fit.fit(face.b()), head, body, hair.isLong());
+                Vector3f c = place(fit.fit(face.c()), head, body, hair.isLong());
                 vertex(buffer, pose, a, HairShading.color(tint, face.a(), face.normal()), light, overlay);
                 vertex(buffer, pose, b, HairShading.color(tint, face.b(), face.normal()), light, overlay);
                 int last = HairShading.color(tint, face.c(), face.normal());
@@ -114,6 +123,19 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
             onHead.lerp(body.transformPosition(point, new Vector3f()), follow * follow * (3 - 2 * follow));
         }
         return onHead;
+    }
+
+    /** A form without hair of its own leaves the player's. */
+    private static Hair hair(@Nullable PlayerForm form, CharacterAppearance appearance) {
+        Hair transformed = form == null || form.hairMesh() == null ? Hair.NONE
+                : transformedHair(form.hairMesh(), appearance.hairStyle());
+        return transformed.faces().isEmpty() ? ownHair(appearance.hairStyle()) : transformed;
+    }
+
+    private static int tint(@Nullable PlayerForm form, CharacterAppearance appearance) {
+        return form == null || form.hairMesh() == null
+                || transformedHair(form.hairMesh(), appearance.hairStyle()).faces().isEmpty()
+                ? appearance.hairColor() : form.hairColor();
     }
 
     private static Hair ownHair(String style) {
@@ -190,9 +212,9 @@ public final class PlayerHairLayer extends RenderLayer<AvatarRenderState, Player
         return new Vector3f(input.readFloat(), input.readFloat(), input.readFloat());
     }
 
-    private record Hair(List<Triangle> faces, boolean isLong) {
-        private static final Hair NONE = new Hair(List.of(), false);
+    record Hair(List<Triangle> faces, boolean isLong) {
+        static final Hair NONE = new Hair(List.of(), false);
     }
 
-    private record Triangle(Vector3f a, Vector3f b, Vector3f c, Vector3f normal) {}
+    record Triangle(Vector3f a, Vector3f b, Vector3f c, Vector3f normal) {}
 }

@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:oolong",
+  "display": {
+    "icon": {
+      "id": "minecraft:dead_bush"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.desert_bandit"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.desert_bandit.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

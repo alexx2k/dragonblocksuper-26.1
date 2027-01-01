@@ -1,11 +1,13 @@
 package com.alex2k.dragonblocksuper.player.dodge;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.network.DodgeStartPayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.form.Awakening;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
@@ -13,7 +15,6 @@ import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,7 +46,8 @@ public final class Dodge {
 
     public static void request(ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping()
-                || player.isFallFlying() || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
+                || player.isFallFlying() || Awakening.isRunning(player)
+                || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
                 || !Abilities.has(player, Abilities.DODGE)) {
             return;
         }
@@ -69,7 +71,7 @@ public final class Dodge {
         PacketDistributor.sendToPlayer(player,
                 new DodgeStartPayload((float) direction.x, (float) direction.z, COOLDOWN_TICKS));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.8F, 1.6F);
+                ModSounds.DODGE_STEP.get(), SoundSource.PLAYERS, 0.8F, 1);
     }
 
     /** Call on the server each tick. Leaves a trail anyone nearby can see. */
@@ -93,7 +95,7 @@ public final class Dodge {
     private static void showEvade(ServerPlayer player) {
         if (PlayerStateHelper.get(player).dodge().claimEvadeCue()) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS, 0.9F, 1.3F);
+                    ModSounds.DODGE_EVADE.get(), SoundSource.PLAYERS, 1, 1);
             player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.5), player.getZ(),
                     14, 0.3, 0.45, 0.3, 0.25);
         }

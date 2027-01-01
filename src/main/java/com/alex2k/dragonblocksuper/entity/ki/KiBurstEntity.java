@@ -2,7 +2,7 @@ package com.alex2k.dragonblocksuper.entity.ki;
 
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.move.KiAttacks;
-import com.alex2k.dragonblocksuper.player.progression.TrainingRewards;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -10,11 +10,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -42,10 +40,16 @@ public class KiBurstEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_GROUND =
             SynchedEntityData.defineId(KiBurstEntity.class, EntityDataSerializers.BOOLEAN);
 
+    /** Light thrown from the face, which must not cover whoever makes it. */
+    private static final EntityDataAccessor<Boolean> DATA_GLARE =
+            SynchedEntityData.defineId(KiBurstEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final EntityDataAccessor<Integer> DATA_TRIM =
+            SynchedEntityData.defineId(KiBurstEntity.class, EntityDataSerializers.INT);
+
     private final Set<UUID> hit = new HashSet<>();
     private Entity owner;
     private float damage;
-    private float training;
 
     public KiBurstEntity(EntityType<? extends KiBurstEntity> type, Level level) {
         super(type, level);
@@ -54,22 +58,23 @@ public class KiBurstEntity extends Entity {
     }
 
     public static KiBurstEntity of(ServerLevel level, Entity owner, Vec3 middle, float radius, float damage, int color,
-                                   int core, boolean ground, float training) {
+                                   int core, boolean ground, MoveTrim trim) {
         var burst = new KiBurstEntity(ModEntities.KI_BURST.get(), level);
         burst.owner = owner;
         burst.damage = damage;
-        burst.training = training;
         burst.entityData.set(DATA_COLOUR, color);
         burst.entityData.set(DATA_CORE, core);
         burst.entityData.set(DATA_RADIUS, radius);
         burst.entityData.set(DATA_GROUND, ground);
+        burst.entityData.set(DATA_TRIM, trim.packed());
         burst.setPos(middle);
         return burst;
     }
 
     /** Only for show. */
-    public static KiBurstEntity flare(ServerLevel level, Vec3 middle, float radius, int color, int core) {
-        return of(level, null, middle, radius, 0, color, core, false, 0);
+    public static KiBurstEntity flare(ServerLevel level, Vec3 middle, float radius, int color, int core,
+                                      MoveTrim trim) {
+        return of(level, null, middle, radius, 0, color, core, false, trim);
     }
 
     @Override
@@ -78,6 +83,17 @@ public class KiBurstEntity extends Entity {
         builder.define(DATA_CORE, 0xFFFFFF);
         builder.define(DATA_RADIUS, 1.0F);
         builder.define(DATA_GROUND, false);
+        builder.define(DATA_TRIM, 0);
+        builder.define(DATA_GLARE, false);
+    }
+
+    public KiBurstEntity asGlare() {
+        entityData.set(DATA_GLARE, true);
+        return this;
+    }
+
+    public boolean isGlare() {
+        return entityData.get(DATA_GLARE);
     }
 
     public int growTicks() {
@@ -118,12 +134,7 @@ public class KiBurstEntity extends Entity {
             Vec3 away = target.getBoundingBox().getCenter().subtract(middle).multiply(1, 0, 1);
             Vec3 push = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.4, 0) : away.normalize().scale(0.9).add(0, 0.35, 0);
             float share = 1 - (1 - EDGE) * (float) (distance / Math.max(0.1F, getRadius()));
-            if (KiAttacks.hit(level, this, owner, target, damage * share, push) && training > 0
-                    && target instanceof Enemy && owner instanceof ServerPlayer player) {
-                TrainingRewards.awardMoveHit(player, training);
-                // Once for each use, however many were caught.
-                training = 0;
-            }
+            KiAttacks.hit(level, this, owner, target, damage * share, push);
         }
     }
 
@@ -134,6 +145,10 @@ public class KiBurstEntity extends Entity {
     private boolean clear(ServerLevel level, Vec3 from, Vec3 to) {
         return level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
                 .getType() == HitResult.Type.MISS;
+    }
+
+    public MoveTrim trim() {
+        return MoveTrim.unpack(entityData.get(DATA_TRIM));
     }
 
     public int getColour() {

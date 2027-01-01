@@ -51,9 +51,8 @@ public final class BearThief extends StoryBoss implements AnimatedCharacter {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        // Placeholders until balancing..
         return createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 30.0)
+                .add(Attributes.MAX_HEALTH, 60.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.23)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)

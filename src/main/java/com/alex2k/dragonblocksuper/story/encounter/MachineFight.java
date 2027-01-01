@@ -23,7 +23,7 @@ final class MachineFight extends ArenaFight {
     private Vec3 start;
 
     MachineFight(ServerLevel level, Identifier site, BlockPos middle) {
-        super(level, site, middle, CharacterKind.PILAF_MACHINE, "pilaf_machine", "emperors_wish", 70);
+        super(level, site, middle, CharacterKind.PILAF_MACHINE, "pilaf_machine", "emperors_wish", 160);
     }
 
     @Override

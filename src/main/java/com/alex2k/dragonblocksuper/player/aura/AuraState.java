@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.player.aura;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.flight.FlightMode;
+import com.alex2k.dragonblocksuper.player.form.Awakening;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.form.Transformations.Charge;
@@ -48,6 +49,9 @@ public record AuraState(Identifier source, int mastery, boolean rising, boolean 
         }
         // Sprint flight flares the aura the way charging does.
         boolean surging = state.isCharging() || FlightMode.of(player) == FlightMode.SPRINT;
+        if (state.awakening() != null) {
+            return Awakening.aura(player, state.awakening());
+        }
         Charge charge = state.transformationCharge();
         if (charge != null) {
             return of(player, charge.form(), true, surging);
@@ -59,7 +63,7 @@ public record AuraState(Identifier source, int mastery, boolean rising, boolean 
         return surging ? new AuraState(PlayerForms.BASE, 0, false, true) : NONE;
     }
 
-    private static AuraState of(ServerPlayer player, PlayerForm form, boolean rising, boolean charging) {
+    public static AuraState of(ServerPlayer player, PlayerForm form, boolean rising, boolean charging) {
         int seconds = player.getExistingData(ModAttachments.FORM_MASTERY).orElse(Map.of()).getOrDefault(form.id(), 0);
         int mastery = (int) Math.clamp(seconds * 1000L / form.masterySeconds(), 0L, 1000L);
         return new AuraState(form.id(), mastery, rising, charging);

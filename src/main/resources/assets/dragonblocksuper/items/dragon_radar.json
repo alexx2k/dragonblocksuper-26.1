@@ -1,240 +1,292 @@
 {
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "dragonblocksuper:radar_needle",
-    "scale": 32.0,
-    "entries": [
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
       {
-        "threshold": 0.0,
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_16"
-        }
-      },
-      {
-        "threshold": 0.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_17"
-        }
-      },
-      {
-        "threshold": 1.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_18"
-        }
-      },
-      {
-        "threshold": 2.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_19"
-        }
-      },
-      {
-        "threshold": 3.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_20"
-        }
-      },
-      {
-        "threshold": 4.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_21"
-        }
-      },
-      {
-        "threshold": 5.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_22"
-        }
-      },
-      {
-        "threshold": 6.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_23"
-        }
-      },
-      {
-        "threshold": 7.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_24"
-        }
-      },
-      {
-        "threshold": 8.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_25"
-        }
-      },
-      {
-        "threshold": 9.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_26"
-        }
-      },
-      {
-        "threshold": 10.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_27"
-        }
-      },
-      {
-        "threshold": 11.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_28"
-        }
-      },
-      {
-        "threshold": 12.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_29"
-        }
-      },
-      {
-        "threshold": 13.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_30"
-        }
-      },
-      {
-        "threshold": 14.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_31"
-        }
-      },
-      {
-        "threshold": 15.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_00"
-        }
-      },
-      {
-        "threshold": 16.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_01"
-        }
-      },
-      {
-        "threshold": 17.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_02"
-        }
-      },
-      {
-        "threshold": 18.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_03"
-        }
-      },
-      {
-        "threshold": 19.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_04"
-        }
-      },
-      {
-        "threshold": 20.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_05"
-        }
-      },
-      {
-        "threshold": 21.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_06"
-        }
-      },
-      {
-        "threshold": 22.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_07"
-        }
-      },
-      {
-        "threshold": 23.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_08"
-        }
-      },
-      {
-        "threshold": 24.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_09"
-        }
-      },
-      {
-        "threshold": 25.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_10"
-        }
-      },
-      {
-        "threshold": 26.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_11"
-        }
-      },
-      {
-        "threshold": 27.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_12"
-        }
-      },
-      {
-        "threshold": 28.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_13"
-        }
-      },
-      {
-        "threshold": 29.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_14"
-        }
-      },
-      {
-        "threshold": 30.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_15"
-        }
-      },
-      {
-        "threshold": 31.5,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/compass_16"
+          "type": "minecraft:condition",
+          "property": "dragonblocksuper:radar_signal",
+          "on_true": {
+            "type": "minecraft:range_dispatch",
+            "property": "dragonblocksuper:radar_needle",
+            "scale": 16.0,
+            "entries": [
+              {
+                "threshold": 0.0,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_00"
+                }
+              },
+              {
+                "threshold": 0.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_01"
+                }
+              },
+              {
+                "threshold": 1.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_02"
+                }
+              },
+              {
+                "threshold": 2.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_03"
+                }
+              },
+              {
+                "threshold": 3.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_04"
+                }
+              },
+              {
+                "threshold": 4.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_05"
+                }
+              },
+              {
+                "threshold": 5.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_06"
+                }
+              },
+              {
+                "threshold": 6.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_07"
+                }
+              },
+              {
+                "threshold": 7.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_08"
+                }
+              },
+              {
+                "threshold": 8.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_09"
+                }
+              },
+              {
+                "threshold": 9.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_10"
+                }
+              },
+              {
+                "threshold": 10.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_11"
+                }
+              },
+              {
+                "threshold": 11.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_12"
+                }
+              },
+              {
+                "threshold": 12.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_13"
+                }
+              },
+              {
+                "threshold": 13.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_14"
+                }
+              },
+              {
+                "threshold": 14.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_15"
+                }
+              },
+              {
+                "threshold": 15.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/icon_00"
+                }
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "dragonblocksuper:item/radar/icon_off"
+          }
         }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "dragonblocksuper:item/radar/device"
+        },
+        {
+          "type": "minecraft:condition",
+          "property": "dragonblocksuper:radar_signal",
+          "on_true": {
+            "type": "minecraft:range_dispatch",
+            "property": "dragonblocksuper:radar_needle",
+            "scale": 16.0,
+            "entries": [
+              {
+                "threshold": 0.0,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_00"
+                }
+              },
+              {
+                "threshold": 0.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_01"
+                }
+              },
+              {
+                "threshold": 1.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_02"
+                }
+              },
+              {
+                "threshold": 2.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_03"
+                }
+              },
+              {
+                "threshold": 3.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_04"
+                }
+              },
+              {
+                "threshold": 4.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_05"
+                }
+              },
+              {
+                "threshold": 5.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_06"
+                }
+              },
+              {
+                "threshold": 6.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_07"
+                }
+              },
+              {
+                "threshold": 7.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_08"
+                }
+              },
+              {
+                "threshold": 8.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_09"
+                }
+              },
+              {
+                "threshold": 9.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_10"
+                }
+              },
+              {
+                "threshold": 10.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_11"
+                }
+              },
+              {
+                "threshold": 11.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_12"
+                }
+              },
+              {
+                "threshold": 12.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_13"
+                }
+              },
+              {
+                "threshold": 13.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_14"
+                }
+              },
+              {
+                "threshold": 14.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_15"
+                }
+              },
+              {
+                "threshold": 15.5,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "dragonblocksuper:item/radar/blip_00"
+                }
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
+    }
   }
 }

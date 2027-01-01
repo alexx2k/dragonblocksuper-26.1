@@ -55,6 +55,8 @@ final class CharacterAnimator {
         var animator = new CharacterAnimator(mesh, in);
         if (mesh.find("left_thigh") >= 0) {
             animator.person();
+        } else if (mesh.find("left_hind_thigh") >= 0) {
+            animator.beast();
         } else if (mesh.find("cloud") >= 0) {
             animator.cloud();
         } else if (mesh.find("pin") >= 0) {
@@ -117,6 +119,74 @@ final class CharacterAnimator {
             // A clip's own lift is measured along with the feet, so it is added back.
             pose.move(hips, 0, hop - pose.lowestSole() + pose.lift(hips), 0);
         }
+    }
+
+    /** Dinosaurs. Two or four legs, each with a knee in front and an ankle that sits high behind the foot. */
+    private void beast() {
+        int body = mesh.find("body");
+        boolean four = mesh.find("left_front_thigh") >= 0;
+        float hipHeight = mesh.parts[mesh.find("left_hind_thigh")].pivot().y;
+        float walk = smooth(in.walkSpeed / 0.35F);
+        float run = smooth((in.walkSpeed - 0.55F) / 0.45F);
+        float swing = lerp(run, four ? 20 : 25, four ? 27 : 38) * walk;
+        float cycle = Math.max(0.6F, 4 * hipHeight * sin((float) Math.toRadians(lerp(run, 24, 34))));
+        float phase = in.walkPosition / 4 / cycle * 2 * PI;
+        float slow = Math.min(1, 1.2F / (float) Math.sqrt(mesh.height));
+        float breath = sin(in.age * 0.085F * slow);
+        float still = 1 - walk;
+
+        pose.stretch(body, 1 + 0.012F * breath, 1 + 0.006F * breath, 1);
+        pose.turn(body, sin(phase * 2) * 1.2F * walk, 0, four ? sin(phase) * walk : sin(phase) * 2.2F * walk);
+        pose.turn("chest", 0.6F * breath + run * 3, -sin(phase) * 2 * walk, 0);
+        // The head stays steady over the steps: the neck gives what the body takes.
+        pose.turn("neck", breath * 1.1F - sin(phase * 2 - 0.5F) * 3.2F * walk + run * (four ? 4 : 9), sin(in.age * 0.023F) * 3 * still, 0);
+        pose.turn("head", -breath * 0.8F + sin(phase * 2 - 0.5F) * 2.2F * walk - run * (four ? 4 : 10), sin(in.age * 0.029F) * 3 * still,
+                sin(in.age * 0.037F) * 1.5F * still);
+        pose.turn("jaw", 2 + 2 * breath + run * 5, 0, 0);
+        for (int side = -1; side <= 1; side += 2) {
+            float hind = phase + (side > 0 ? 0 : PI);
+            hoof(side, "hind_", hind, swing, walk, run);
+            if (four) {
+                // At a walk each front foot follows the hind one on its side, at a run opposite feet pair up.
+                hoof(side, "front_", hind + lerp(run, PI * 0.5F, PI), swing, walk, run);
+            }
+            pose.turn(side(side, "arm"), sin(in.age * 0.07F * slow + side) * 3 - sin(hind) * 7 * walk + run * 10, 0, side * 2);
+            pose.turn(side(side, "forearm"), -4 - sin(in.age * 0.07F * slow + side - 0.7F) * 4 - run * 14, 0, 0);
+        }
+        float up = in.air * (1 - (in.playing == null ? 0 : in.playing.presence()));
+        for (int side = -1; side <= 1 && up > 0; side += 2) {
+            pose.turn(side(side, "hind_thigh"), -14 * up, 0, 0);
+            pose.turn(side(side, "hind_shin"), 18 * up, 0, 0);
+            pose.turn(side(side, "hind_foot"), 12 * up, 0, 0);
+        }
+        if (in.hurt > 0) {
+            float jolt = sin(PI * (float) Math.sqrt(1 - in.hurt)) * Math.min(1, 2.2F / mesh.height);
+            pose.turn("neck", -14 * jolt, 8 * jolt, 0);
+            pose.turn("head", 9 * jolt, -6 * jolt, 5 * jolt);
+            pose.turn("jaw", 12 * jolt, 0, 0);
+        }
+        act(still);
+        tail(phase, walk, 0, Math.clamp(in.turning * 2.4F, -24, 24));
+        float free = 1 - 0.7F * pose.held(mesh.find("neck"));
+        float yaw = Math.clamp(in.headYaw, -70, 70) * free;
+        float pitch = Math.clamp(in.headPitch, -30, 35) * free;
+        pose.turn("neck", pitch * 0.4F, -yaw * 0.4F, 0);
+        pose.turn("head", pitch * 0.5F, -yaw * 0.45F, 0);
+        pose.limit();
+        float hop = four ? 0 : run * hipHeight * 0.08F * cos(phase) * cos(phase);
+        pose.move(body, 0, hop - pose.lowestSole() + pose.lift(body), 0);
+    }
+
+    /** One leg of a beast. Phase as in {@link #leg}. */
+    private void hoof(int side, String pair, float phase, float swing, float walk, float run) {
+        float thigh = -swing * 0.12F - swing * cos(phase);
+        float lift = (float) Math.pow(Math.max(0, -sin(phase + 0.35F)), 1.2);
+        float bend = lift * swing * 1.35F + 3 * walk;
+        pose.turn(side(side, pair + "thigh"), thigh - lift * swing * 0.35F, 0, 0);
+        pose.turn(side(side, pair + "shin"), bend, 0, 0);
+        // Flat while it carries weight, toes hanging while it swings, and a push off the toes in between.
+        float push = Math.max(0, -cos(phase + 0.3F)) * lerp(run, 12, 20) * walk;
+        pose.turn(side(side, pair + "foot"), -(thigh - lift * swing * 0.35F + bend) + push + lift * swing * 0.7F, 0, 0);
     }
 
     /** @param legs how much an action may use the legs */

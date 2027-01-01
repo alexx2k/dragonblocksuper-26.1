@@ -16,23 +16,55 @@ The first alpha with all of Chapter 1.
 - Character codes: export your character, then import it in another world or share it
 - Lock-on with `Z`
 - Scouters in five colours that show power levels, worn over either eye
+- 62 sounds for Ki, auras, fighting, Shenron, the radar, dinosaurs and robots. All are made from public domain recordings, see [CREDITS_SOUNDS.md](CREDITS_SOUNDS.md)
+- Three more attacks: the Ki Barrage, the Solar Flare and the cutting Ki Disc
+- More for your own moves: shapes, trails, voices and move codes to share them
+- Collectable Dragon Balls after Chapter 1, with a wish from Shenron. The balls scatter again afterwards
+- Sparring with Goku, Yamcha and Roshi, and rematches against the bosses, with best times
+- Dinosaur Island: a stony island far out at sea with tyrannosaurs, raptors, horned grazers and old bones. Roshi has a map
+- Desert bandits in dry lands and Pilaf's patrol robots around his castle
+- A journal with past dialogue, people, a map of places you found and fights
+- An ending for Chapter 1 with your results, and 23 advancements
+- Hold sneak to skip a scene, hints the first time something matters, and a settings screen
 - Support for addon mods that add moves, skills, transformations, hair styles and clothes. See [ADDONS.md](ADDONS.md)
+- Super Saiyan 3 with its own long hair, no eyebrows, and its own first-time scene
+- Eyebrow colour in the character creator, or let it match your hair. Super Saiyan turns eyebrows blond
 
 ### Changed
 
+- Super Saiyan, Super Saiyan 2 and Super Saiyan 3 open after Chapter 1, with enough training. Forms you already unlocked stay
+- Transformations raise all your power: more damage, less damage taken and more speed. Stronger forms take longer to master and gain more from it: Super Saiyan goes from 1.5 to 1.9 times the damage, Super Saiyan 2 from 2 to 2.9, Super Saiyan 3 from 3 to 4.5.
+- You master a form by fighting in it. Every blow you land or take counts, against mobs, bosses and sparring partners. Just holding a form teaches little Before, punches and weapons got nothing from them against story bosses and sparring partners
+- The first time you take on a form, a scene shows you fighting for it, and your health and Ki are refilled. After that you simply transform. Hold sneak to skip it
+- Mastered forms cost less Ki. Keep using one to learn control, until it costs no Ki at all. Super Saiyan gets there first, Super Saiyan 3 only after a very long time
+- The Ki bar shows SSJ, SSJ2 or SSJ3 where the full name does not fit
+- You come back to a world in your base form. If you were flying, you still are
+- Going from one form straight into a stronger one, like Super Saiyan to Super Saiyan 2, gives back 30% of your health, once every five minutes for each form. Transforming from base form never heals
+- Hair fits under helmets, mob heads and carved pumpkins, and long hair hangs out below
+- A new transformation wheel that shows your fighter in each form. Click the middle to return to your base form
+- A Forms tab in the profile, once you have a form: pin up to eight to the wheel, put them in order, and see their power and mastery
 - Your character's body, face and clothes replace your Minecraft skin. Existing characters start with the standard look and can change it in the profile
 - Super Saiyan hair now follows your own hair style
+- New art for the Dragon Radar and the Flying Nimbus
 - Block, Dodge and Basic Ki Blast are available from the start
 - `Ctrl + right click` is held to charge moves that need it
+- Training Points now depend on the health you take from hostile mobs, 12 for every 10 health, with any weapon or Ki attack. Weak hits no longer pay more than strong ones, and a tough enemy is worth more than an easy one. The number on screen adds up during a fight
+- Bare fists hit about as hard as a stone sword
+- Charged attacks hit harder, so charging is worth the wait
+- Story bosses last longer, and one strong hit counts for more against them. Oolong's fight is shorter and gentler
+- Getting stronger now makes sparring easier, and repeat fights pay more
 
 ### Good to know
 
 - The server and every player need the same version of the mod
 - Costs, damage and rewards are not final
+- The server settings for Training Points per hit are replaced by one, `trainingPointsPerTenHealth`. If you changed the old ones, set the new one
 - Back up your world before updating between alpha versions
 
 ### For addon developers
 
-- `PlayerForm` can set an eye colour. The older constructor still works
+- `PlayerForm` can set an eye colour, a fresh multiplier, whether eyebrows show, its first-time scene with `FormScene`, and when it stops costing Ki. A short name can be added in the language file. The older constructor still works
 - The older Ki technique classes were replaced by moves
+- The damage multiplier of a `PlayerForm` now also sets how much less damage it takes and how much faster it is
+- `KiAttacks.hit` gives Training Points by itself. `MoveRelease.trainingWeight()` is gone
 - The addon API may still change between alpha versions

@@ -53,7 +53,7 @@ final class OolongChase extends ArenaFight {
         }
         boolean near = closest.distanceToSqr(boss) <= 1.15 * 1.15;
         if (near && !touching) {
-            hit(closest, 1);
+            hit(closest, 1, false);
         }
         touching = near;
         if (ticks >= 1200) {

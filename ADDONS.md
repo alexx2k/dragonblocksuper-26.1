@@ -47,10 +47,12 @@ public static final Move TRIPLE_BLAST = Moves.register(new Move(
         5));     // level that teaches it, or 0 to teach it yourself
 ```
 
-- `MoveShapes.BLAST`, `WAVE`, `BOMB` and `BURST` are the mod's own attacks. Use one directly if you only want other numbers.
+- `MoveShapes.BLAST`, `WAVE`, `BOMB`, `BURST`, `BARRAGE`, `FLASH` and `DISC` are the mod's own attacks. Use one directly if you only want other numbers.
 - `MoveShapes.of(style, action)` runs your code when the move is let go. The style picks the pose, the energy in the hands and the preview.
 - `MoveRelease` holds the finished numbers, with stats, levels, power release, form and charge already counted. `damage()` is for the whole attack.
-- `KiAttacks` has the building blocks: `blast`, `wave`, `bomb`, `burst`, `canHit` for who may be hurt, and `hit` to hurt someone.
+- `KiAttacks` has the building blocks: `blast`, `wave`, `bomb`, `burst`, `canHit` for who may be hurt, and `hit` to hurt someone. `hit` also gives the player Training Points for the health it took from a hostile mob.
+- An attack that goes on for a while, like the barrage, implements `MoveShape` itself and uses its `tick`. See `MoveShapes.BARRAGE`.
+- `release.trim()` is the shape, trail and voice the player picked. `KiAttacks` already uses it. Your moves work with move codes without extra code.
 - `MoveReleaseEvent` on the NeoForge event bus runs before any move goes off. Cancel it and nothing is spent.
 
 The action only runs on the server thread. The Ki has already been paid.
@@ -76,7 +78,7 @@ Leave out the action if your skill works some other way, and check `Abilities.ha
 
 ## A transformation
 
-See [TRANSFORMATIONS.md](TRANSFORMATIONS.md).
+See [TRANSFORMATIONS.md](TRANSFORMATIONS.md). Every form gets a first-time scene without any work, and you can adjust or replace it.
 
 ## Hair and clothes
 
@@ -97,6 +99,7 @@ All under `assets/myaddon/`:
 | `textures/gui/creator/hair/afro.png` | Its 48×48 picture for the creator, in grey |
 | `models/entity/player/super_saiyan/afro.mesh` | Optional. Its Super Saiyan version |
 | `models/entity/player/super_saiyan_2/afro.mesh` | Optional. Its Super Saiyan 2 version |
+| `models/entity/player/super_saiyan_3/afro.mesh` | Optional. Its Super Saiyan 3 version |
 
 Without its own version, a transformed player gets the form's general hair. Forms from addons work the same way: the folder is named after the form's mesh.
 
@@ -117,6 +120,10 @@ Clothes are a picture in the layout of a Minecraft skin, laid over the body. Use
 - `assets/myaddon/textures/entity/player/look/outfit/tunic_slim.png` for slim arms. Without it the wide picture is used, which fits slim arms less well
 
 Pure red pixels take the player's main colour, pure green the second colour and pure blue the skin colour. A value of 200 is the plain shade, so `(150, 0, 0)` is a darker fold and `(230, 0, 0)` a highlight. Every other colour stays as you drew it. The mod's own clothes in the same folder are good examples.
+
+## Repeatable fights
+
+`Encounters.register(id, new Encounters.Type(goal, factory))` adds a fight. With `true` as a third value it is a scene that players can skip. `Challenges.register(new Challenges.Challenge(encounter, site, quest, reward, spar))` then lists it under Fights in the journal once the player has finished that quest. The site comes from `StorySites.register`, and the name from `challenge.<namespace>.<path>`. Register on both sides. These are newer than the rest of the API and the most likely to change.
 
 ## Text
 

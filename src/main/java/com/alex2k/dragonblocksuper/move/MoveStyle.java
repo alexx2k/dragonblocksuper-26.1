@@ -13,7 +13,13 @@ public enum MoveStyle {
     /** Both hands overhead, then thrown down. */
     BOMB(12),
     /** Arms crossed, then flung wide. */
-    BURST(14);
+    BURST(14),
+    /** Both hands punching bolts forward in turn. */
+    BARRAGE(34),
+    /** Hands spread beside the eyes. */
+    FLASH(16),
+    /** One hand raised flat overhead, then swung forward. */
+    DISC(12);
 
     public static final StreamCodec<ByteBuf, MoveStyle> STREAM_CODEC =
             ByteBufCodecs.idMapper(index -> values()[Math.clamp(index, 0, values().length - 1)], MoveStyle::ordinal);
@@ -23,6 +29,16 @@ public enum MoveStyle {
 
     MoveStyle(int releaseTicks) {
         this.releaseTicks = releaseTicks;
+    }
+
+    /** One hand only. The other keeps what it holds. */
+    public boolean oneHanded() {
+        return this == BLAST || this == DISC;
+    }
+
+    /** Whether the fighter is still busy after letting go, and slowed. */
+    public boolean keepsGoing() {
+        return this == WAVE || this == BARRAGE;
     }
 
     public int releaseTicks() {

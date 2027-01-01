@@ -1,14 +1,18 @@
 package com.alex2k.dragonblocksuper.move;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
+import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.form.Awakening;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.form.Transformations;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
@@ -19,14 +23,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
 /**
@@ -49,6 +54,7 @@ public final class MoveCasting {
     public static final class Active {
         private Move move;
         private PlayerMove own;
+        private MoveRelease release;
         private long since;
         private long nextUse;
         private int serial;
@@ -73,11 +79,12 @@ public final class MoveCasting {
     public static boolean holdsBack(Player player) {
         MoveCast cast = cast(player);
         return cast.phase() == MoveCast.Phase.CHARGING
-                || cast.phase() == MoveCast.Phase.RELEASED && cast.style() == MoveStyle.WAVE;
+                || cast.phase() == MoveCast.Phase.RELEASED && cast.style().keepsGoing();
     }
 
     private static boolean canCast(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.isSleeping() && !Guard.isUp(player)
+                && !Awakening.isRunning(player)
                 && !(player.getVehicle() instanceof Nimbus)
                 && player.getData(ModAttachments.CHARACTER_APPEARANCE).created();
     }
@@ -109,11 +116,11 @@ public final class MoveCasting {
         PlayerStateHelper.get(player).dodge().endSafety();
         KiRecovery.interrupt(player);
         show(player, new MoveCast(MoveCast.Phase.CHARGING, active.serial, move.style(), stats.chargeTicks(),
-                stats.size(), color(player, own), own.core()));
+                stats.size(), color(player, own), own.core(), own.trim()));
         if (stats.chargeTicks() == 0) {
             release(player);
         } else {
-            play(player, SoundEvents.BEACON_ACTIVATE, 0.6F, 1.5F);
+            play(player, ModSounds.KI_CHARGE_START.get(), 0.8F, own.trim().voice().pitch());
         }
     }
 
@@ -147,7 +154,7 @@ public final class MoveCasting {
                 return;
             }
         }
-        var release = new MoveRelease(player, move, charge,
+        var release = new MoveRelease(player, move, active.own, charge,
                 stats.damage() * scale * Transformations.damageMultiplier(player), stats.size(), stats.reach(),
                 color(player, active.own), active.own.core());
         if (NeoForge.EVENT_BUS.post(new MoveReleaseEvent(release)).isCanceled()
@@ -156,6 +163,7 @@ public final class MoveCasting {
             return;
         }
         active.move = null;
+        active.release = release;
         active.since = now;
         active.nextUse = now + SHORTEST_GAP;
         KiRecovery.interrupt(player);
@@ -163,16 +171,19 @@ public final class MoveCasting {
         var cooldowns = new HashMap<>(cooldowns(player));
         cooldowns.values().removeIf(cooldown -> cooldown.readyAt() <= now);
         // A beam's cooldown starts once it is over.
-        int busy = move.style() == MoveStyle.WAVE ? MoveStyle.WAVE.releaseTicks() : 0;
+        int busy = move.style().keepsGoing() ? move.style().releaseTicks() : 0;
         cooldowns.put(move.id(), new MoveCooldown(now + busy + stats.cooldownTicks(), busy + stats.cooldownTicks()));
         player.setData(ModAttachments.MOVE_COOLDOWNS, Map.copyOf(cooldowns));
         show(player, cast(player).in(MoveCast.Phase.RELEASED));
+        player.setData(ModAttachments.JOURNEY, Journey.of(player).withMoveUsed());
+        Feats.grant(player, "first_move");
         move.shape().release(release);
     }
 
     /** Lets the energy go without using it. Costs nothing. */
     public static void cancel(ServerPlayer player) {
         PlayerStateHelper.get(player).casting().move = null;
+        PlayerStateHelper.get(player).casting().release = null;
         show(player, cast(player).in(MoveCast.Phase.NONE));
     }
 
@@ -195,7 +206,10 @@ public final class MoveCasting {
             cancel(player);
         } else if (cast.phase() == MoveCast.Phase.RELEASED) {
             if (held >= cast.style().releaseTicks()) {
+                active.release = null;
                 show(player, cast.in(MoveCast.Phase.NONE));
+            } else if (held > 0 && active.release != null && cast.style().keepsGoing()) {
+                active.release.move().shape().tick(active.release, (int) held);
             }
         } else if (active.move == null || !Abilities.hasLearned(player, active.move.id())) {
             cancel(player);
@@ -204,9 +218,7 @@ public final class MoveCasting {
         } else {
             KiRecovery.interrupt(player);
             if (held == cast.charge()) {
-                play(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 1.6F);
-            } else if (held < cast.charge() && held % 8 == 4) {
-                play(player, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 0.7F + 0.8F * held / cast.charge());
+                play(player, ModSounds.KI_CHARGE_FULL.get(), 0.9F, cast.trim().voice().pitch());
             }
         }
     }
@@ -217,8 +229,16 @@ public final class MoveCasting {
                 && cast(player).phase() == MoveCast.Phase.CHARGING
                 && event.getNewDamage() >= player.getMaxHealth() * BREAKING_HIT) {
             cancel(player);
-            play(player, SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.4F);
+            play(player, ModSounds.KI_CHARGE_BREAK.get(), 1, 1);
             player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.move.broken"));
+        }
+    }
+
+    /** A dazzled creature finds nobody to attack. */
+    @SubscribeEvent
+    public static void loseSight(LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() instanceof Player && event.getEntity().hasEffect(MobEffects.BLINDNESS)) {
+            event.setCanceled(true);
         }
     }
 
@@ -234,7 +254,8 @@ public final class MoveCasting {
             speed.removeModifier(SLOW);
             if (holdsBack(player)) {
                 speed.addTransientModifier(new AttributeModifier(SLOW,
-                        next.phase() == MoveCast.Phase.CHARGING ? CHARGING_SLOW : BEAM_SLOW,
+                        next.phase() == MoveCast.Phase.CHARGING || next.style() != MoveStyle.WAVE
+                                ? CHARGING_SLOW : BEAM_SLOW,
                         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             }
         }
@@ -272,6 +293,15 @@ public final class MoveCasting {
                 : PlayerForms.active(player).map(PlayerForm::auraColor)
                         .orElseGet(() -> player.getExistingData(ModAttachments.CHARACTER_APPEARANCE)
                                 .orElse(CharacterAppearance.DEFAULT).auraColor());
+    }
+
+    /** A sound in the voice the player chose for their move. */
+    static void voice(MoveRelease release, SoundEvent sound, float volume) {
+        var voice = release.trim().voice();
+        play(release.player(), sound, volume, voice.pitch() * (0.96F + 0.08F * release.player().getRandom().nextFloat()));
+        if (voice == MoveTrim.Voice.ELECTRIC) {
+            play(release.player(), ModSounds.KI_CRACKLE.get(), volume * 0.8F, 1);
+        }
     }
 
     static void play(ServerPlayer player, SoundEvent sound, float volume, float pitch) {

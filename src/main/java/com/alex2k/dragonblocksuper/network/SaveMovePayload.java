@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.network;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.move.MoveEditing;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.alex2k.dragonblocksuper.move.PlayerMove;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * @param key  which move to change, or {@link #NEW}
  * @param kind what a new move is a version of. Ignored otherwise
  */
-public record SaveMovePayload(int key, Identifier kind, String name, int color, int core)
+public record SaveMovePayload(int key, Identifier kind, String name, int color, int core, MoveTrim trim)
         implements CustomPacketPayload {
     public static final int NEW = -1;
 
@@ -30,6 +31,7 @@ public record SaveMovePayload(int key, Identifier kind, String name, int color, 
             ByteBufCodecs.stringUtf8(PlayerMove.MAX_NAME), SaveMovePayload::name,
             ByteBufCodecs.INT, SaveMovePayload::color,
             ByteBufCodecs.INT, SaveMovePayload::core,
+            MoveTrim.STREAM_CODEC, SaveMovePayload::trim,
             SaveMovePayload::new);
 
     @Override
@@ -42,9 +44,11 @@ public record SaveMovePayload(int key, Identifier kind, String name, int color, 
             return;
         }
         if (payload.key() == NEW) {
-            MoveEditing.create(player, payload.kind(), payload.name(), payload.color(), payload.core());
+            MoveEditing.create(player, payload.kind(), payload.name(), payload.color(), payload.core(),
+                    payload.trim());
         } else {
-            MoveEditing.restyle(player, payload.key(), payload.name(), payload.color(), payload.core());
+            MoveEditing.restyle(player, payload.key(), payload.name(), payload.color(), payload.core(),
+                    payload.trim());
         }
     }
 }

@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.FormRadialScreen;
 import com.alex2k.dragonblocksuper.client.combat.LockOn;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.screen.CharacterScreen;
 import com.alex2k.dragonblocksuper.move.MoveBook;
 import com.alex2k.dragonblocksuper.move.MoveCast;
@@ -13,8 +14,8 @@ import com.alex2k.dragonblocksuper.network.DodgePayload;
 import com.alex2k.dragonblocksuper.network.FireMovePayload;
 import com.alex2k.dragonblocksuper.network.GuardPayload;
 import com.alex2k.dragonblocksuper.network.MoveActionPayload;
-import com.alex2k.dragonblocksuper.network.PowerControlPayload;
 import com.alex2k.dragonblocksuper.network.PowerControlPayload.Action;
+import com.alex2k.dragonblocksuper.network.PowerControlPayload;
 import com.alex2k.dragonblocksuper.network.SuperSaiyanPayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -64,9 +65,12 @@ public class ClientInputHandler {
             return;
         }
 
+        // Keys wait while the player watches themselves.
+        boolean free = minecraft.screen == null && inputPlayer.isAlive() && !inputPlayer.isSpectator()
+                && !AwakeningScene.isPlaying();
         boolean openForms = consumePress(ModKeyMappings.OPEN_FORM_MENU);
         boolean openProfile = consumePress(ModKeyMappings.OPEN_CHARACTER_SCREEN);
-        if (minecraft.screen == null && inputPlayer.isAlive() && !inputPlayer.isSpectator()) {
+        if (free) {
             if (openForms) {
                 minecraft.setScreen(new FormRadialScreen());
             } else if (openProfile) {
@@ -74,28 +78,27 @@ public class ClientInputHandler {
             }
         }
 
-        boolean canFight = minecraft.screen == null && inputPlayer.isAlive() && !inputPlayer.isSpectator();
-        boolean blocking = canFight && ModKeyMappings.BLOCK.isDown() && Abilities.has(inputPlayer, Abilities.BLOCK);
+        boolean blocking = free && ModKeyMappings.BLOCK.isDown() && Abilities.has(inputPlayer, Abilities.BLOCK);
         if (blocking != wasBlocking) {
             ClientPacketDistributor.sendToServer(new GuardPayload(blocking));
             wasBlocking = blocking;
         }
-        boolean charging = isChargeHeld(canFight) && !blocking;
+        boolean charging = isChargeHeld(free) && !blocking;
         if (charging != wasCharging) {
             ClientPacketDistributor.sendToServer(new ChargingPayload(charging));
             wasCharging = charging;
         }
 
-        handleReleaseInput(canFight && !charging, canFight);
-        handleTransformationInput(canFight);
-        if (consumePress(ModKeyMappings.DODGE) && canFight && Abilities.has(inputPlayer, Abilities.DODGE)) {
+        handleReleaseInput(free && !charging, free);
+        handleTransformationInput(free);
+        if (consumePress(ModKeyMappings.DODGE) && free && Abilities.has(inputPlayer, Abilities.DODGE)) {
             ClientPacketDistributor.sendToServer(new DodgePayload());
         }
-        if (consumePress(ModKeyMappings.LOCK_ON) && canFight) {
+        if (consumePress(ModKeyMappings.LOCK_ON) && free) {
             LockOn.toggle(inputPlayer);
         }
-        handleMoveSlots(canFight);
-        handleFireInput(canFight && !blocking);
+        handleMoveSlots(free);
+        handleFireInput(free && !blocking);
     }
 
     /** Ctrl is also the sprint key, so while running these still pick from the hotbar as in vanilla. */

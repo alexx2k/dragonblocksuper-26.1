@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.story.encounter;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.Story;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import java.util.HashMap;
@@ -37,9 +38,10 @@ public final class Encounters {
         register("bear_thief", 0, BearFight::new);
         register("nimbus_rings", 5, NimbusRings::new);
         ChapterFights.register();
-        register("first_kamehameha", 0, ChapterScene::mountain);
-        register("theft", 0, ChapterScene::theft);
-        register("shenron", 0, ChapterScene::wish);
+        SparFight.register();
+        scene("first_kamehameha", ChapterScene::mountain);
+        scene("theft", ChapterScene::theft);
+        scene("shenron", ChapterScene::wish);
     }
 
     @FunctionalInterface
@@ -47,8 +49,14 @@ public final class Encounters {
         Encounter create(ServerLevel level, Identifier site, BlockPos middle);
     }
 
-    /** @param goal what the tracker counts up to, or 0 if it counts nothing */
-    public record Type(int goal, Factory factory) {
+    /**
+     * @param goal  what the tracker counts up to, or 0 if it counts nothing
+     * @param scene something to watch, which can be skipped by holding Sneak
+     */
+    public record Type(int goal, Factory factory, boolean scene) {
+        public Type(int goal, Factory factory) {
+            this(goal, factory, false);
+        }
     }
 
     private Encounters() {
@@ -56,6 +64,25 @@ public final class Encounters {
 
     private static void register(String path, int goal, Factory factory) {
         register(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, path), new Type(goal, factory));
+    }
+
+    private static void scene(String path, Factory factory) {
+        register(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, path), new Type(0, factory, true));
+    }
+
+    public static boolean isScene(Identifier id) {
+        Type type = TYPES.get(id);
+        return type != null && type.scene();
+    }
+
+    /** The player asked to skip what they are watching. */
+    public static void skip(ServerPlayer player) {
+        ACTIVE.forEach((id, encounter) -> {
+            if (encounter instanceof ChapterScene scene && encounter.running && isWithin(player, encounter.middle, INSIDE_RANGE)
+                    && Story.isOnEncounter(player, id)) {
+                scene.skip(player);
+            }
+        });
     }
 
     /** For addons too. Call it while the game loads, on both sides. IDs are permanent once released. */
@@ -92,12 +119,16 @@ public final class Encounters {
                 stage(encounter, inside);
                 continue;
             }
+            encounter.runningTicks++;
             encounter.fight(inside);
             inside.forEach(player -> Story.showEncounterCount(player, id, encounter.count));
             if (encounter.succeeded) {
                 finish(id, encounter, true);
                 PAUSED.put(id, PAUSE_AFTER_TICKS);
-                inside.forEach(player -> Story.encounterWon(player, id));
+                inside.forEach(player -> {
+                    Challenges.won(player, id, encounter.runningTicks);
+                    Story.encounterWon(player, id);
+                });
             }
         }
     }
@@ -127,7 +158,7 @@ public final class Encounters {
                 .anyMatch(player -> isWithin(player, encounter.middle, STAGE_RANGE))) {
             encounter.stage();
         }
-        if (++encounter.emptyTicks >= RESET_TICKS) {
+        if (++encounter.emptyTicks >= RESET_TICKS || encounter.over) {
             finish(id, encounter, false);
         }
     }

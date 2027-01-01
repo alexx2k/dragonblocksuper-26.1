@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.client.ki;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.aura.AuraMesh;
 import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.guard.ArmBends;
 import com.alex2k.dragonblocksuper.client.guard.BentArms;
 import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
@@ -132,13 +133,17 @@ public final class CastClientEvents {
                     if (entity instanceof Player player && renderState instanceof AvatarRenderState state) {
                         float partialTick = state.partialTick;
                         Track track = track(player, partialTick);
-                        wear(state, Guard.isUp(player) ? null : track.frame(player.tickCount + partialTick, false));
+                        var awakening = AwakeningScene.frame(player, partialTick);
+                        AwakeningScene.bareHead(player, state);
+                        state.lightCoords = AwakeningScene.light(player, state.lightCoords);
+                        wear(state, awakening != null ? awakening
+                                : Guard.isUp(player) ? null : track.frame(player.tickCount + partialTick, false));
                     }
                 });
     }
 
     /** Puts a render state into a pose, or out of any. */
-    static void wear(AvatarRenderState state, CastFrame frame) {
+    static void wear(AvatarRenderState state, ArmFrame frame) {
         state.setRenderData(CastPose.FRAME, frame);
         state.setRenderData(ArmBends.KEY, null);
         if (frame == null) {
@@ -211,8 +216,22 @@ public final class CastClientEvents {
             poseStack.translate(at.x - camera.pos.x, at.y - camera.pos.y, at.z - camera.pos.z);
             KiPlane.facing(poseStack, event.getSubmitNodeCollector(), camera.orientation, sink ->
                     draw(new KiFlames(sink), track.shown, frame, 0, 0, radius, charge, alpha, time, player.getId()));
-            if (frame.style() != MoveStyle.BURST && alpha > 0.8F) {
-                KiPlane.solidBall(poseStack, event.getSubmitNodeCollector(), camera.orientation, radius);
+            if (frame.style() == MoveStyle.DISC) {
+                KiPlane.on(poseStack, event.getSubmitNodeCollector(), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1),
+                        sink -> new KiFlames(sink).blade(0, 0, radius, 1, track.shown.color(), track.shown.core(),
+                                alpha, time));
+            } else if (frame.style() == MoveStyle.BARRAGE) {
+                // The other hand holds its own.
+                Vector3f across = firstPerson ? new Vector3f(1, 0, 0).rotate(camera.orientation)
+                        : Vec3.directionFromRotation(0, bodyYaw - 90).toVector3f();
+                float apart = 9.2F / 16;
+                float side = track.right == firstPerson ? -apart : apart;
+                poseStack.translate(across.x * side, across.y * side, across.z * side);
+                KiPlane.facing(poseStack, event.getSubmitNodeCollector(), camera.orientation, sink -> draw(
+                        new KiFlames(sink), track.shown, frame, 0, 0, radius, charge, alpha, time, player.getId() + 9));
+            } else if (frame.style() != MoveStyle.BURST && frame.style() != MoveStyle.FLASH && alpha > 0.8F) {
+                KiPlane.solidBall(poseStack, event.getSubmitNodeCollector(), camera.orientation,
+                        radius * KiProjectileRenderer.solid(track.shown.trim()));
             }
             poseStack.popPose();
         }
@@ -235,6 +254,9 @@ public final class CastClientEvents {
             case WAVE -> 0.08F + 0.16F * charge * Math.min(1.6F, cast.size() / 0.5F);
             case BOMB -> 0.15F + (cast.size() - 0.15F) * CastFrame.ease(charge);
             case BURST -> 1.25F - 0.25F * charge;
+            case BARRAGE -> 0.07F + 0.09F * charge;
+            case FLASH -> 0.05F + 0.10F * charge;
+            case DISC -> 0.12F + (cast.size() - 0.12F) * CastFrame.ease(charge);
         };
     }
 
@@ -253,7 +275,11 @@ public final class CastClientEvents {
                     AuraMesh.lighten(cast.color(), 0.4F), alpha, time, seed);
         }
         float full = charge >= 1 ? 1 + 0.06F * Mth.sin(time * 14) : 1;
-        flames.orb(x, y, radius * full, cast.color(), cast.core(), alpha, time, seed, 0, 1, 0.25F);
+        if (frame.style() == MoveStyle.DISC) {
+            flames.blade(x, y, radius, 0.12F, cast.color(), cast.core(), alpha, time);
+            return;
+        }
+        flames.energy(cast.trim(), x, y, radius * full, cast.color(), cast.core(), alpha, time, seed, 0, 1, 0.25F, 0);
     }
 
     // First person
@@ -261,7 +287,10 @@ public final class CastClientEvents {
     /** Moves the arms to where this view can see them. */
     private static Vector3f viewShift(CastFrame frame) {
         return switch (frame.style()) {
-            case BLAST -> new Vector3f(0, 0.14F, 0);
+            case BLAST, BARRAGE -> new Vector3f(0, 0.14F, 0);
+            case FLASH -> new Vector3f(0, -0.34F, -0.30F);
+            case DISC -> new Vector3f(0, frame.released() ? -0.35F * (1 - CastFrame.ease(frame.time() / 4.5F)) : -0.35F,
+                    -0.55F);
             case WAVE -> new Vector3f(0, frame.released() ? 0.08F * CastFrame.ease(frame.time() / 3) : 0, 0);
             case BOMB -> new Vector3f(0, -0.45F, -0.55F);
             case BURST -> new Vector3f(0, 0.22F, -0.20F);
@@ -273,6 +302,9 @@ public final class CastClientEvents {
         if (frame.style() == MoveStyle.BOMB) {
             // High enough to leave the view clear, low enough to see it grow.
             return new Vector3f(0, 0.95F + radius * 1.15F, -1.5F - radius * 0.3F);
+        }
+        if (frame.style() == MoveStyle.DISC) {
+            return new Vector3f(frame.right() ? 0.45F : -0.45F, 0.78F + radius * 0.25F, -1.5F - radius * 0.4F);
         }
         Vector3f local = frame.energy(radius);
         return new Vector3f(-local.x / 16, FIRST_PERSON_Y - local.y / 16, FIRST_PERSON_Z + local.z / 16)

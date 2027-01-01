@@ -1,11 +1,14 @@
 package com.alex2k.dragonblocksuper.client.story;
 
+import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
 import com.alex2k.dragonblocksuper.story.Quest;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 /** The Quests tab of the profile: story balls, the current quest up to where the player is, and finished quests. */
 public final class QuestsPage {
@@ -30,19 +33,10 @@ public final class QuestsPage {
         for (int stars = 1; stars <= BALLS; stars++) {
             boolean found = lit.contains(stars);
             int ballX = x + width - 3 - (BALLS - stars + 1) * 17;
-            ball(g, ballX, y + 4, found ? 0xFFE07B1E : ClassicUi.ROW, found ? ClassicUi.GOLD : ClassicUi.FRAME_SHADOW);
-            // A number reads better than up to seven stars at this size.
-            ClassicUi.centered(g, font, Component.literal(Integer.toString(stars)), ballX + 8, y + 7, 14,
-                    found ? ClassicUi.TEXT : ClassicUi.DISABLED);
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID,
+                    "dragon_ball/" + (found ? Integer.toString(stars) : "missing")), ballX + 1, y + 4, 14, 14);
         }
         return y + 22;
-    }
-
-    private static void ball(GuiGraphicsExtractor g, int x, int y, int face, int rim) {
-        g.fill(x + 3, y, x + 12, y + 14, rim);
-        g.fill(x + 1, y + 2, x + 14, y + 12, rim);
-        g.fill(x + 3, y + 1, x + 12, y + 13, face);
-        g.fill(x + 2, y + 3, x + 13, y + 11, face);
     }
 
     private static int drawCurrent(GuiGraphicsExtractor g, Font font, int x, int y, int width) {
@@ -51,7 +45,7 @@ public final class QuestsPage {
         if (id == null) {
             // Nothing under way: either all done for now, or no character yet.
             var text = font.split(StoryTracker.objective(), width - 10);
-            int rows = Math.min(3, text.size());
+            int rows = Math.min(4, text.size());
             int height = 17 + rows * 9;
             g.fill(x, y, x + width, y + height, ClassicUi.ROW);
             g.fill(x, y, x + 2, y + height, ClassicUi.GOLD);

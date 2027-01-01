@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.aura;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.flight.FlightClientEvents;
+import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.player.aura.AuraState;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
@@ -160,7 +161,9 @@ public final class AuraRenderer {
                 // A transformation that is still charging builds up to full strength.
                 targetStrength = state.rising() ? 0.7F : 1.0F;
             }
-            strength = approach(strength, targetStrength, seconds * 4.0F);
+            float staged = AwakeningScene.aura(player);
+            strength = staged < 0 ? approach(strength, targetStrength, seconds * 4.0F)
+                    : approach(strength, staged, seconds * 9.0F);
         }
 
         private static float approach(float value, float target, float step) {

@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_powder"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.first_move"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.first_move.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

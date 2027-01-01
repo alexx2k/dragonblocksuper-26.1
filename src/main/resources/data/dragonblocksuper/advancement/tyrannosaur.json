@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:dinosaur_island",
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.tyrannosaur"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.tyrannosaur.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.client.ki;
 
 import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
 import com.alex2k.dragonblocksuper.entity.ki.KiBurstEntity;
+import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -14,16 +15,19 @@ import net.minecraft.world.phys.AABB;
 public final class KiBurstRenderer extends EntityRenderer<KiBurstEntity, KiBurstRenderer.State> {
     /** From the middle of a player to their feet. */
     private static final float FEET = -0.85F;
+    private static final float GLARE_DEPTH = 1.1F;
 
     public static final class State extends EntityRenderState {
         private int color;
         private int core;
         private int seed;
         private float radius;
+        private MoveTrim trim = MoveTrim.CLASSIC;
         private float full;
         private float fade;
         private float flash;
         private boolean ground;
+        private boolean glare;
     }
 
     public KiBurstRenderer(EntityRendererProvider.Context context) {
@@ -47,6 +51,7 @@ public final class KiBurstRenderer extends EntityRenderer<KiBurstEntity, KiBurst
         state.color = entity.getColour();
         state.core = entity.getCore();
         state.seed = entity.getId();
+        state.trim = entity.trim();
         state.full = entity.getRadius();
         // Drifts on a little while it fades, so it never stops dead.
         float over = Math.max(0, age - entity.growTicks()) / KiBurstEntity.FADE_TICKS;
@@ -54,6 +59,7 @@ public final class KiBurstRenderer extends EntityRenderer<KiBurstEntity, KiBurst
         state.fade = Math.clamp(1 - over, 0.0F, 1.0F);
         state.flash = Math.clamp(1 - age / (entity.growTicks() * 1.1F), 0.0F, 1.0F);
         state.ground = entity.alongGround();
+        state.glare = entity.isGlare();
     }
 
     @Override
@@ -69,11 +75,18 @@ public final class KiBurstRenderer extends EntityRenderer<KiBurstEntity, KiBurst
         // Seen from inside, a shell facing the camera would only be a wall of colour. Let the ground flames show it.
         float outside = Math.clamp((distance - state.radius * 1.05F) / Math.max(0.5F, state.radius * 0.35F), 0.0F, 1.0F);
         if (outside > 0) {
-            KiPlane.facing(poseStack, collector, camera.orientation, sink -> new KiFlames(sink).shell(state.radius,
+            poseStack.pushPose();
+            if (state.glare) {
+                // Behind the fighter, whose own hair would otherwise cut through it.
+                float back = GLARE_DEPTH / Math.max(0.5F, distance);
+                poseStack.translate(dx * back, dy * back, dz * back);
+            }
+            KiPlane.facing(poseStack, collector, camera.orientation, sink -> new KiFlames(sink).shell(state.trim, state.radius,
                     state.color, state.core, state.fade * outside, state.flash,
                     state.ground ? -FEET * 1.1F : state.radius, time, state.seed));
+            poseStack.popPose();
         }
-        if (state.ground || outside < 1 && state.full >= 2) {
+        if (state.ground || !state.glare && outside < 1 && state.full >= 2) {
             float height = Math.min(1.5F, 0.5F + state.full * 0.18F);
             poseStack.pushPose();
             poseStack.translate(0, state.ground ? FEET : 0, 0);

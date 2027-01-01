@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:first_move",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.first_flight"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.first_flight.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

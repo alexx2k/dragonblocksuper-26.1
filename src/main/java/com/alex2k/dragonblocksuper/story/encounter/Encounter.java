@@ -21,6 +21,10 @@ public abstract class Encounter {
     int count;
     int emptyTicks;
     int waitingTicks;
+    /** How long it has been going on. */
+    int runningTicks;
+    /** Nobody is coming back to it, so it need not wait. */
+    boolean over;
 
     protected Encounter(ServerLevel level, Identifier site, BlockPos middle) {
         this.level = level;
@@ -54,6 +58,11 @@ public abstract class Encounter {
 
     protected final void succeed() {
         succeeded = true;
+    }
+
+    /** Ends as soon as the last participant has left. */
+    protected final void endWhenLeft() {
+        over = true;
     }
 
     /** Shown in every participant's tracker, out of the type's goal. */

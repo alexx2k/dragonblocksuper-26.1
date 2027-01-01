@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "dragonblocksuper:dragon_radar"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.root"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:block/orange_terracotta",
+    "announce_to_chat": false,
+    "show_toast": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

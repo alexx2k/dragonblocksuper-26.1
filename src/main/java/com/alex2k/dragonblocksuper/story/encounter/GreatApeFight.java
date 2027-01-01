@@ -45,6 +45,11 @@ final class GreatApeFight extends ArenaFight {
     }
 
     @Override
+    protected float hitWorth() {
+        return 40;
+    }
+
+    @Override
     protected boolean acceptHit(float damage, boolean weak) {
         if (!weak || weakPoint == null || cut || count() >= 3) {
             return false;
@@ -92,7 +97,7 @@ final class GreatApeFight extends ArenaFight {
                 circle(shadow, 2);
             }
             if (phase == 60) {
-                impact(players, shadow, 2, 7);
+                impact(players, shadow, 2, 6);
             }
         } else if (phase == 85) {
             boss.play("throw");
@@ -107,7 +112,7 @@ final class GreatApeFight extends ArenaFight {
                 rubble.forEach(spot -> circle(spot, 1.5));
             }
             if (phase == 130) {
-                rubble.forEach(spot -> impact(players, spot, 1.5, 5));
+                rubble.forEach(spot -> impact(players, spot, 1.5, 4));
             }
         } else if (phase == 137) {
             boss.play("off_balance");

@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.story;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.network.StorySyncPayload;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import java.util.HashSet;
 import java.util.Set;
@@ -29,7 +30,11 @@ public final class StoryEvents {
         var server = event.getServer();
         if (server.getTickCount() % 20 == 0) {
             MISSING_SITES.clear();
-            server.getPlayerList().getPlayers().forEach(player -> Story.tick(player, MISSING_SITES));
+            server.getPlayerList().getPlayers().forEach(player -> {
+                Story.tick(player, MISSING_SITES);
+                Places.look(player);
+                DragonHunt.tick(player);
+            });
             StorySites.tickResidents(server);
         }
         boolean chosen = false;
@@ -41,6 +46,7 @@ public final class StoryEvents {
             PacketDistributor.sendToAllPlayers(StorySyncPayload.of(server));
         }
         Encounters.tick(server);
+        DragonHunt.tick(server);
     }
 
     /** Sent on joining and after /reload. */
@@ -55,6 +61,7 @@ public final class StoryEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             Story.refresh(player);
             player.syncData(ModAttachments.STORY);
+            Feats.catchUp(player);
         }
     }
 
@@ -72,6 +79,14 @@ public final class StoryEvents {
     public static void stop(ServerStoppedEvent event) {
         MISSING_SITES.clear();
         Encounters.clear();
+        DragonHunt.clear();
         StorySites.clear();
+    }
+
+    /** A fight someone asked for is still theirs after they respawn, as a fight of the story would be. */
+    @SubscribeEvent
+    public static void keepChallenge(PlayerEvent.Clone event) {
+        event.getOriginal().getExistingData(ModAttachments.CHALLENGE)
+                .ifPresent(challenge -> event.getEntity().setData(ModAttachments.CHALLENGE, challenge));
     }
 }

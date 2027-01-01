@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:full_moon",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.dragon_ball"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.dragon_ball.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

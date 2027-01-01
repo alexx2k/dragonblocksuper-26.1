@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:fire_mountain",
+  "display": {
+    "icon": {
+      "id": "minecraft:target"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.emperors_wish"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.emperors_wish.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

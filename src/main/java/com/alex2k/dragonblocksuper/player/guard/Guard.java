@@ -1,10 +1,14 @@
 package com.alex2k.dragonblocksuper.player.guard;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
+import com.alex2k.dragonblocksuper.player.form.Awakening;
+import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
@@ -12,7 +16,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -123,6 +126,7 @@ public final class Guard {
 
     private static boolean canGuard(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.isSleeping() && !player.isFallFlying()
+                && !Awakening.isRunning(player)
                 && !player.isUsingItem() && player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
                 && Abilities.has(player, Abilities.BLOCK)
                 && PlayerDataHelper.get(player).getResources().getCurrentKi() > 0;
@@ -154,8 +158,9 @@ public final class Guard {
         }
         event.setCanceled(true);
         state.markPerfect(tick);
-        play(player, SoundEvents.SHIELD_BLOCK.value(), 1.6F);
-        play(player, SoundEvents.PLAYER_ATTACK_CRIT, 0.8F);
+        player.setData(ModAttachments.JOURNEY, Journey.of(player).withPerfectBlock());
+        Feats.grant(player, "perfect_block");
+        play(player, ModSounds.GUARD_PERFECT.get(), 1);
         player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, front(player).x, front(player).y, front(player).z,
                 20, 0.2, 0.25, 0.2, 0.35);
 
@@ -190,10 +195,10 @@ public final class Guard {
         if (worn || data.getResources().getCurrentKi() <= 0) {
             state.shatter(tick, capacity(player));
             tick(player);
-            play(player, SoundEvents.SHIELD_BREAK.value(), 0.8F);
+            play(player, ModSounds.GUARD_BREAK.get(), 1);
         } else {
             showStrength(player, state);
-            play(player, SoundEvents.SHIELD_BLOCK.value(), 0.9F);
+            play(player, ModSounds.GUARD_BLOCK.get(), 0.9F + 0.2F * player.getRandom().nextFloat());
         }
         Vec3 at = front(player);
         player.level().sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.2, 0.25, 0.2, 0.15);

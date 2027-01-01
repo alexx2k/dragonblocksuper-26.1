@@ -7,7 +7,7 @@ import org.joml.Vector3f;
  * tone on faces turned away from two fixed key lights. Positions are in blocks with the head's neck at the origin.
  */
 final class HairShading {
-    private static final Vector3f HEAD_CENTER = new Vector3f(0.0F, -0.25F, 0.0F);
+    static final Vector3f HEAD_CENTER = new Vector3f(0.0F, -0.25F, 0.0F);
     // Mirrored front and back, so the style reads as well from behind as from the front.
     private static final Vector3f FRONT_LIGHT = new Vector3f(-0.35F, -0.65F, -0.67F).normalize();
     private static final Vector3f BACK_LIGHT = new Vector3f(0.35F, -0.65F, 0.67F).normalize();
