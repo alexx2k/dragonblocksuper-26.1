@@ -108,6 +108,7 @@
   "command.dragonblocksuper.now": "%s now has %s",
   "command.dragonblocksuper.race": "%s is now %s",
   "command.dragonblocksuper.taught": "%s can now learn: %s",
+  "command.dragonblocksuper.unlocked": "%s can now use: %s",
   "command.dragonblocksuper.forgot": "%s forgot: %s",
   "command.dragonblocksuper.unchanged": "Nothing to change for %s",
   "command.dragonblocksuper.get": "Level %s · %s · %s TP · Ki %s / %s",

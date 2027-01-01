@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.progression.Feats;
+import com.alex2k.dragonblocksuper.story.Quests;
 import com.alex2k.dragonblocksuper.story.Story;
 import java.util.List;
 import java.util.UUID;
@@ -41,7 +42,8 @@ public final class Nimbus extends StoryNpc {
     public static boolean earned(Player player) {
         var progress = Story.progress(player);
         return progress.completed().contains(HERMIT)
-                || progress.quest().filter(HERMIT::equals).isPresent() && progress.step() >= 3;
+                || progress.quest().filter(HERMIT::equals).flatMap(Quests::find)
+                        .filter(quest -> progress.isPast(quest, "step3")).isPresent();
     }
 
     public static boolean summon(ServerPlayer player) {

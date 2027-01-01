@@ -26,7 +26,7 @@ The first alpha with all of Chapter 1.
 - A journal with past dialogue, people, a map of places you found and fights
 - An ending for Chapter 1 with your results, and 23 advancements
 - Hold sneak to skip a scene, hints the first time something matters, and a settings screen
-- Support for addon mods that add moves, skills, transformations, hair styles and clothes. See [ADDONS.md](ADDONS.md)
+- Support for addons that add moves, skills, transformations, hair styles, clothes, quests, characters and fights, or change the mod's own quests, moves and skills. See [ADDONS.md](ADDONS.md)
 - Super Saiyan 3 with its own long hair, no eyebrows, and its own first-time scene
 - Eyebrow colour in the character creator, or let it match your hair. Super Saiyan turns eyebrows blond
 
@@ -34,7 +34,8 @@ The first alpha with all of Chapter 1.
 
 - Super Saiyan, Super Saiyan 2 and Super Saiyan 3 open after Chapter 1, with enough training. Forms you already unlocked stay
 - Transformations raise all your power: more damage, less damage taken and more speed. Stronger forms take longer to master and gain more from it: Super Saiyan goes from 1.5 to 1.9 times the damage, Super Saiyan 2 from 2 to 2.9, Super Saiyan 3 from 3 to 4.5.
-- You master a form by fighting in it. Every blow you land or take counts, against mobs, bosses and sparring partners. Just holding a form teaches little Before, punches and weapons got nothing from them against story bosses and sparring partners
+- You master a form by fighting in it. Every blow you land or take counts, against mobs, bosses and sparring partners. Just holding a form teaches little
+- Forms make punches and weapons stronger against story bosses and sparring partners too. Before, they did not
 - The first time you take on a form, a scene shows you fighting for it, and your health and Ki are refilled. After that you simply transform. Hold sneak to skip it
 - Mastered forms cost less Ki. Keep using one to learn control, until it costs no Ki at all. Super Saiyan gets there first, Super Saiyan 3 only after a very long time
 - The Ki bar shows SSJ, SSJ2 or SSJ3 where the full name does not fit
@@ -63,6 +64,13 @@ The first alpha with all of Chapter 1.
 
 ### For addon developers
 
+- `move_edit`, `skill_edit` and `quest_edit` files change the numbers of moves and skills, and the steps and rewards of quests, or turn them off. They also work in a data pack
+- `Moves.edit` changes what a move does, and `Abilities.onTick` adds to any skill
+- `SkillSetting` lets edit files change the numbers of your own skills
+- New events: `SkillUseEvent` and `QuestStepEvent`. `MoveReleaseEvent` can now change an attack with `setRelease`
+- Quest steps have names, and quests an `order`. New step types: `advancement` and `trigger`. New rewards: `teaches` and `forms`
+- `/dbs learn forms` unlocks a form for testing
+- A complete [example addon](examples/addon), and a [prompt for AI coding tools](AI_ADDON_PROMPT.md)
 - `PlayerForm` can set an eye colour, a fresh multiplier, whether eyebrows show, its first-time scene with `FormScene`, and when it stops costing Ki. A short name can be added in the language file. The older constructor still works
 - The older Ki technique classes were replaced by moves
 - The damage multiplier of a `PlayerForm` now also sets how much less damage it takes and how much faster it is

@@ -1,0 +1,8 @@
+{
+  "criteria": {
+    "bread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:bread" }] }
+    }
+  }
+}

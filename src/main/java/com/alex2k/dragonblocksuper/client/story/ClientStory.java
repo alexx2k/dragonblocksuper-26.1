@@ -3,6 +3,8 @@ package com.alex2k.dragonblocksuper.client.story;
 import com.alex2k.dragonblocksuper.ClientConfig;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
+import com.alex2k.dragonblocksuper.network.AbilityEditsPayload;
+import com.alex2k.dragonblocksuper.player.ability.AbilityEdits;
 import com.alex2k.dragonblocksuper.network.ChapterResultsPayload;
 import com.alex2k.dragonblocksuper.network.DialogueClosedPayload;
 import com.alex2k.dragonblocksuper.network.DialoguePayload;
@@ -55,6 +57,7 @@ public final class ClientStory {
             quests = payload.quests();
             sites = payload.sites();
         });
+        event.register(AbilityEditsPayload.TYPE, (payload, context) -> AbilityEdits.use(payload.result()));
         event.register(DialoguePayload.TYPE, (payload, context) -> waiting = payload);
         event.register(ChapterResultsPayload.TYPE, (payload, context) -> next = () -> new ResultsScreen(payload));
         event.register(WishPayload.TYPE, (payload, context) -> {
@@ -213,7 +216,8 @@ public final class ClientStory {
             }
             quest(id).ifPresent(quest -> balls.addAll(quest.rewards().dragonBalls()));
         }
-        if (progress().quest().filter(Story.WISH::equals).isPresent() && progress().step() >= 2) {
+        if (progress().quest().filter(Story.WISH::equals).flatMap(ClientStory::quest)
+                .filter(quest -> progress().isPast(quest, "step2")).isPresent()) {
             balls.add(1);
         }
         return balls;

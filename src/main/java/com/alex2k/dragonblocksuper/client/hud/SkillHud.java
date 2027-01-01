@@ -84,7 +84,7 @@ public final class SkillHud {
             long now = player.level().getGameTime();
             brokenSince = mode != GuardMode.BROKEN ? -1 : brokenSince < 0 ? now : brokenSince;
             float wait = brokenSince < 0 ? 0
-                    : Math.clamp(1 - (now - brokenSince + partialTick) / Guard.BROKEN_TICKS, 0.0F, 1.0F);
+                    : Math.clamp(1 - (now - brokenSince + partialTick) / Guard.BROKEN.value(), 0.0F, 1.0F);
             boolean unusable = mode == GuardMode.BROKEN || ki <= 0;
             int color = unusable ? ClassicUi.WARNING : mode == GuardMode.UP ? ClassicUi.GOLD : ClassicUi.TEXT;
             int frame = unusable ? ClassicUi.WARNING : mode == GuardMode.UP ? ClassicUi.GOLD : ClassicUi.CYAN;

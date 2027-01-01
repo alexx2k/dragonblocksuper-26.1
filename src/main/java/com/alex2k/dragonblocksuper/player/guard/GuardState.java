@@ -46,7 +46,7 @@ public final class GuardState {
 
     void raise(long tick) {
         // Tapping the key over and over must not make every hit a perfect block.
-        perfectUntilTick = tick - loweredTick >= Guard.PERFECT_REST_TICKS ? tick + Guard.PERFECT_TICKS : 0;
+        perfectUntilTick = tick - loweredTick >= Guard.PERFECT_REST_TICKS ? tick + Guard.PERFECT.ticks() : 0;
         blockedTick = -1;
         perfectTick = -1;
     }
@@ -60,7 +60,7 @@ public final class GuardState {
         held = false;
         worn = capacity;
         restUntilTick = tick + Guard.RECOVERY_DELAY_TICKS;
-        brokenUntilTick = tick + Guard.BROKEN_TICKS;
+        brokenUntilTick = tick + Guard.BROKEN.ticks();
     }
 
     boolean isBroken(long tick) {

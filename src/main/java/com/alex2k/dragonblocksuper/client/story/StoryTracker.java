@@ -117,9 +117,10 @@ public final class StoryTracker {
         if (ClientStory.needsRadar()) {
             return Component.translatable(KEY + "needs_radar");
         }
-        var text = Component.translatable(Quest.stepKey(progress.quest().orElseThrow(), progress.step()));
+        var text = Component.translatable(Quest.stepKey(progress.quest().orElseThrow(), step));
         int goal = switch (step.type()) {
             case DELIVER -> step.count();
+            case TRIGGER -> step.count() == 1 ? 0 : step.count();
             case ENCOUNTER -> Encounters.goal(step.encounter().orElseThrow());
             default -> 0;
         };

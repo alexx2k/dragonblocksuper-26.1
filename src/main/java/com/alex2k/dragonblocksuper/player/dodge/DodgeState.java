@@ -12,9 +12,9 @@ public final class DodgeState {
     }
 
     void start(long tick) {
-        readyTick = tick + Dodge.COOLDOWN_TICKS;
+        readyTick = tick + Dodge.COOLDOWN.ticks();
         burstEndTick = tick + Dodge.BURST_TICKS;
-        safeUntilTick = tick + Dodge.SAFE_TICKS;
+        safeUntilTick = tick + Dodge.SAFE.ticks();
         evadeShown = false;
     }
 

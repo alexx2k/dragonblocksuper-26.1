@@ -1,0 +1,38 @@
+name: Something is broken
+description: A crash, a bug, or something that does not look right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Pictures help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Dragon Block Super
+      placeholder: 0.2.0-alpha.1
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Singleplayer
+        - Somebody's world opened to LAN
+        - A server
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods and addons
+      description: Does it also happen without them?
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Drag in logs/latest.log or the file from crash-reports. Logs can contain your player name and server addresses, so have a look first.

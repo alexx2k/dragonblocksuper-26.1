@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+dependencies {
+    implementation files("libs/dragonblocksuper-${dbs_version}.jar")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Fills in the ${...} parts of neoforge.mods.toml.
+tasks.named('processResources', ProcessResources) {
+    var values = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, dbs_version: dbs_version]
+    inputs.properties values
+    filesMatching('META-INF/neoforge.mods.toml') { expand values }
+}

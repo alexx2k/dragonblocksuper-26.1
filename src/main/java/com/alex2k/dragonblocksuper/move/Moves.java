@@ -3,15 +3,21 @@ package com.alex2k.dragonblocksuper.move;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
+import com.alex2k.dragonblocksuper.player.ability.AbilityEdits;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 import net.minecraft.resources.Identifier;
 
 /** Every kind of attack. Each one is also an {@link Ability}, which is how players are taught and learn it. */
 public final class Moves {
     private static final Map<Identifier, Move> ALL = new LinkedHashMap<>();
+    private static final Map<Identifier, List<UnaryOperator<Move>>> EDITS = new HashMap<>();
+    private static volatile Map<Identifier, Move> current;
 
     // Charging has to beat throwing blasts for the same time, or nobody would. Costs follow damage, with a little off for
     // the risk of standing still.
@@ -41,15 +47,65 @@ public final class Moves {
         }
         Abilities.register(new Ability(move.id(), Ability.Kind.MOVE, move.learnCost(), move.unlockLevel()));
         ALL.put(move.id(), move);
+        refresh();
         return move;
     }
 
-    public static synchronized Optional<Move> find(Identifier id) {
-        return Optional.ofNullable(ALL.get(id));
+    /**
+     * Changes a move from this mod or another, such as what it does when it is let go. Call it on both sides during
+     * common mod construction. It does not matter which mod loads first. To change only numbers, a file in
+     * {@code move_edit} is simpler, and it has the last word.
+     */
+    public static synchronized void edit(Identifier id, UnaryOperator<Move> change) {
+        EDITS.computeIfAbsent(id, ignored -> new ArrayList<>()).add(change);
+        refresh();
+        Abilities.refresh();
     }
 
-    public static synchronized List<Move> all() {
-        return List.copyOf(ALL.values());
+    /** A move as its mod and {@link #edit} made it, before any edit files. */
+    public static synchronized Optional<Move> registered(Identifier id) {
+        Move move = ALL.get(id);
+        for (var change : move == null ? List.<UnaryOperator<Move>>of() : EDITS.getOrDefault(id, List.of())) {
+            move = change.apply(move);
+            if (!move.id().equals(id)) {
+                throw new IllegalArgumentException("An edit cannot change the ID of " + id);
+            }
+        }
+        return Optional.ofNullable(move);
+    }
+
+    /** Works everything out again the next time it is needed. */
+    public static synchronized void refresh() {
+        current = null;
+    }
+
+    private static Map<Identifier, Move> current() {
+        var known = current;
+        return known == null ? workOut() : known;
+    }
+
+    private static synchronized Map<Identifier, Move> workOut() {
+        var edits = AbilityEdits.current();
+        var moves = new LinkedHashMap<Identifier, Move>();
+        for (Identifier id : ALL.keySet()) {
+            if (!edits.disabled().contains(id)) {
+                moves.put(id, registered(id).orElseThrow());
+            }
+        }
+        for (var numbers : edits.moves()) {
+            moves.computeIfPresent(numbers.id(), (id, move) -> numbers.on(move));
+        }
+        current = moves;
+        return moves;
+    }
+
+    /** A move with every edit applied. Empty if its mod is gone or an edit disabled it. */
+    public static Optional<Move> find(Identifier id) {
+        return Optional.ofNullable(current().get(id));
+    }
+
+    public static List<Move> all() {
+        return List.copyOf(current().values());
     }
 
     private static Identifier id(String path) {

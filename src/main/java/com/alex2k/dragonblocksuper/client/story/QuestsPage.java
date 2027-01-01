@@ -14,6 +14,7 @@ import net.minecraft.resources.Identifier;
 public final class QuestsPage {
     private static final String KEY = "screen.dragonblocksuper.quests.";
     private static final int BALLS = 7;
+    private static final int MOST_STEPS = 6;
 
     private QuestsPage() {
     }
@@ -58,14 +59,17 @@ public final class QuestsPage {
         }
         var now = font.split(StoryTracker.objective(), width - 22);
         int rows = Math.min(3, now.size());
-        int height = 18 + progress.step() * 11 + rows * 9 + 3;
+        // A long quest from an addon shows the last few.
+        var steps = ClientStory.quest(id).orElseThrow().steps();
+        int first = Math.max(0, progress.step() - MOST_STEPS);
+        int height = 18 + (progress.step() - first) * 11 + rows * 9 + 3;
         g.fill(x, y, x + width, y + height, ClassicUi.ROW);
         g.fill(x, y, x + 2, y + height, ClassicUi.GOLD);
         ClassicUi.text(g, font, Component.translatable(Quest.titleKey(id)), x + 6, y + 4, width - 10, ClassicUi.GOLD);
         int line = y + 17;
-        for (int i = 0; i < progress.step(); i++, line += 11) {
+        for (int i = first; i < progress.step(); i++, line += 11) {
             PixelIcon.CHECK.draw(g, x + 7, line, ClassicUi.GAIN);
-            ClassicUi.text(g, font, Component.translatable(Quest.stepKey(id, i)), x + 18, line, width - 22,
+            ClassicUi.text(g, font, Component.translatable(Quest.stepKey(id, steps.get(i))), x + 18, line, width - 22,
                     ClassicUi.MUTED);
         }
         PixelIcon.ARROW.draw(g, x + 7, line, ClassicUi.CYAN);

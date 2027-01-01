@@ -156,17 +156,17 @@ public final class JournalScreen extends Screen {
             if (!lines.isEmpty()) {
                 lines.add(FormattedCharSequence.EMPTY);
             }
-            lines.addAll(font.split(Component.translatable(Quest.stepKey(quest, i)).withColor((i < done ? ClassicUi.GAIN
+            lines.addAll(font.split(Component.translatable(Quest.stepKey(quest, steps.get(i))).withColor((i < done ? ClassicUi.GAIN
                     : ClassicUi.CYAN) & 0xFFFFFF), width));
             if (i == done) {
                 break;
             }
             var step = steps.get(i);
             for (int k = 0; k < step.intro().size(); k++) {
-                spoken(lines, step.intro().get(k), Quest.introKey(quest, i, k), width);
+                spoken(lines, step.intro().get(k), Quest.introKey(quest, step, k), width);
             }
             for (int k = 0; k < step.lines().size(); k++) {
-                spoken(lines, step.lines().get(k), Quest.lineKey(quest, i, k), width);
+                spoken(lines, step.lines().get(k), Quest.lineKey(quest, step, k), width);
             }
         }
         text = lines;

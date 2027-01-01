@@ -25,3 +25,9 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
+
+      - name: Build the example addon against it
+        run: |
+          cp build/libs/dragonblocksuper-*.jar examples/addon/libs/
+          cd examples/addon
+          ./gradlew build

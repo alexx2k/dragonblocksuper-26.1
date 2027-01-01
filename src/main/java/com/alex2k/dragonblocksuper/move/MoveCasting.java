@@ -157,12 +157,14 @@ public final class MoveCasting {
         var release = new MoveRelease(player, move, active.own, charge,
                 stats.damage() * scale * Transformations.damageMultiplier(player), stats.size(), stats.reach(),
                 color(player, active.own), active.own.core());
-        if (NeoForge.EVENT_BUS.post(new MoveReleaseEvent(release)).isCanceled()
+        var event = NeoForge.EVENT_BUS.post(new MoveReleaseEvent(release));
+        if (event.isCanceled()
                 || !PlayerResourceManager.consumeKi(player, Math.min(available, Math.round(stats.kiCost() * scale)))) {
             cancel(player);
             return;
         }
         active.move = null;
+        release = event.release();
         active.release = release;
         active.since = now;
         active.nextUse = now + SHORTEST_GAP;

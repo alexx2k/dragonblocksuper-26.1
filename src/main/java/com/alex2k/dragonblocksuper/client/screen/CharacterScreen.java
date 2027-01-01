@@ -47,11 +47,13 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 public class CharacterScreen extends Screen {
@@ -72,7 +74,8 @@ public class CharacterScreen extends Screen {
     private static final int FORM_ROW = 46;
 
     /** These have cards of their own that show live numbers. */
-    private static final List<Ability> BUILT_IN_SKILLS = List.of(Abilities.FLIGHT, Abilities.DODGE, Abilities.BLOCK);
+    private static final List<Identifier> BUILT_IN_SKILLS =
+            List.of(Abilities.FLIGHT.id(), Abilities.DODGE.id(), Abilities.BLOCK.id());
 
     private enum Tab { STATS, SKILLS, MOVES, FORMS, QUESTS }
 
@@ -487,11 +490,17 @@ public class CharacterScreen extends Screen {
                 x + 98, y + 17, 66, ClassicUi.MUTED);
     }
 
+    /** One of the mod's own skills as it is now, or null if the player was not taught it or an edit disabled it. */
+    private @Nullable Ability taught(Ability skill) {
+        return Abilities.find(skill.id()).filter(shownBook::knows).orElse(null);
+    }
+
     /** Everything a fighter can do that is not an attack. */
     private void buildSkills() {
         startCards(CARDS_END);
-        if (shownBook.knows(Abilities.FLIGHT)) {
-            addAbilityCard(44, PixelIcon.FLIGHT, Abilities.FLIGHT,
+        var flight = taught(Abilities.FLIGHT);
+        if (flight != null) {
+            addAbilityCard(44, PixelIcon.FLIGHT, flight,
                     () -> Component.translatable(KEY + "flight_details",
                             minecraft.options.keyJump.getTranslatedKeyMessage(),
                             minecraft.options.keySprint.getTranslatedKeyMessage()),
@@ -502,20 +511,22 @@ public class CharacterScreen extends Screen {
                                 PlayerStatCalculator.getFlightDrain(maxKi, true));
                     });
         }
-        if (shownBook.knows(Abilities.DODGE)) {
-            addAbilityCard(44, PixelIcon.DODGE, Abilities.DODGE,
+        var dodge = taught(Abilities.DODGE);
+        if (dodge != null) {
+            addAbilityCard(44, PixelIcon.DODGE, dodge,
                     () -> Component.translatable(KEY + "dodge_details", ModKeyMappings.DODGE.getTranslatedKeyMessage()),
                     () -> Component.translatable(KEY + "dodge_cost",
                             PlayerStatCalculator.getDodgeCost(ClientPlayerData.getMaxKi()),
-                            String.format(Locale.ROOT, "%.1f", Dodge.COOLDOWN_TICKS / 20.0F)));
+                            String.format(Locale.ROOT, "%.1f", Dodge.COOLDOWN.value() / 20)));
         }
-        if (shownBook.knows(Abilities.BLOCK)) {
-            addAbilityCard(44, PixelIcon.BLOCK, Abilities.BLOCK,
+        var block = taught(Abilities.BLOCK);
+        if (block != null) {
+            addAbilityCard(44, PixelIcon.BLOCK, block,
                     () -> Component.translatable(KEY + "block_details", ModKeyMappings.BLOCK.getTranslatedKeyMessage()),
-                    () -> Component.translatable(KEY + "block_cost", Guard.REDUCTION_PERCENT));
+                    () -> Component.translatable(KEY + "block_cost", Math.round(Guard.REDUCTION.value())));
         }
         for (Ability ability : Abilities.all()) {
-            if (ability.kind() == Ability.Kind.SKILL && !BUILT_IN_SKILLS.contains(ability) && shownBook.knows(ability)) {
+            if (ability.kind() == Ability.Kind.SKILL && !BUILT_IN_SKILLS.contains(ability.id()) && shownBook.knows(ability)) {
                 addAbilityCard(44, PixelIcon.CONTROL, ability,
                         () -> Component.translatable(ability.descriptionKey()), () -> null);
             }

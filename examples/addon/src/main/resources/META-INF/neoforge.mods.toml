@@ -1,0 +1,15 @@
+license="MIT"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+description="Shows every way to extend Dragon Block Super."
+
+# Loading after Dragon Block Super lets this addon build on what it registers, and replace its texts.
+[[dependencies.${mod_id}]]
+modId="dragonblocksuper"
+type="required"
+versionRange="[${dbs_version},)"
+ordering="AFTER"
+side="BOTH"

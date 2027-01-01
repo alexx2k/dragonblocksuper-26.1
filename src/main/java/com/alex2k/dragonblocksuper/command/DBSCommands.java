@@ -8,6 +8,7 @@ import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
+import com.alex2k.dragonblocksuper.player.form.PlayerForm;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
@@ -33,6 +34,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -126,23 +128,38 @@ public final class DBSCommands {
     private static LiteralArgumentBuilder<CommandSourceStack> abilities(String name, boolean teach) {
         var command = operator(name);
         for (var kind : Ability.Kind.values()) {
-            var ofKind = Abilities.all().stream().filter(ability -> ability.kind() == kind).toList();
+            var ofKind = Abilities.registered().stream().filter(ability -> ability.kind() == kind).toList();
             var page = Commands.literal(kind == Ability.Kind.MOVE ? "moves" : "skills");
             for (var ability : ofKind) {
-                page.then(forPlayers(Commands.literal(commandName(ability)), false,
+                page.then(forPlayers(Commands.literal(commandName(ability.id())), false,
                         (player, n) -> changeAbilities(player, List.of(ability), teach)));
             }
             page.then(forPlayers(Commands.literal("all"), false,
                     (player, n) -> changeAbilities(player, ofKind, teach)));
             command.then(page);
         }
+        if (teach) {
+            var page = Commands.literal("forms");
+            for (var form : PlayerForms.all()) {
+                page.then(forPlayers(Commands.literal(commandName(form.id())), false,
+                        (player, n) -> unlockForm(player, form)));
+            }
+            command.then(page);
+        }
         return command;
     }
 
+    /** For trying a form out. It skips the training, but not who the form is meant for. */
+    private static Component unlockForm(ServerPlayer player, PlayerForm form) {
+        return PlayerForms.grant(player, form.id())
+                ? Component.translatable("command.dragonblocksuper.unlocked", player.getDisplayName(),
+                        Component.translatable(form.translationKey()))
+                : Component.translatable("command.dragonblocksuper.unchanged", player.getDisplayName());
+    }
+
     /** Addon entries keep their namespace, so two mods can use the same name. */
-    private static String commandName(Ability ability) {
-        return ability.id().getNamespace().equals(DragonBlockSuper.MODID) ? ability.id().getPath()
-                : ability.id().toString();
+    private static String commandName(Identifier id) {
+        return id.getNamespace().equals(DragonBlockSuper.MODID) ? id.getPath() : id.toString();
     }
 
     /** Steps count from 1, as in the tracker's text keys. One past the last finishes the quest. No rewards are given. */

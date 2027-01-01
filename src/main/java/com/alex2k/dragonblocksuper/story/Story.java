@@ -28,6 +28,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
+import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -80,16 +82,32 @@ public final class Story {
     /** Begins the next quest for a character without one: a new one, one from before the story, or after an update. */
     public static void refresh(ServerPlayer player) {
         var progress = progress(player);
-        if (player.getData(ModAttachments.CHARACTER_APPEARANCE).created() && progress.quest().isEmpty()) {
-            var next = startNext(progress);
-            if (!next.equals(progress)) {
-                save(player, next);
-            }
+        if (!player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
+            return;
+        }
+        var quest = progress.quest().flatMap(Quests::find);
+        // One that an edit took out, or whose addon is gone, must not hold up the rest. This mod's own wait: their
+        // file may only be broken for now.
+        boolean free = progress.quest().isEmpty() || quest.isEmpty() && progress.quest().filter(id ->
+                Quests.isDisabled(id) || !id.getNamespace().equals(DragonBlockSuper.MODID)).isPresent();
+        var next = free ? startNext(progress) : quest.map(progress::within).orElse(progress);
+        if (!next.equals(progress)) {
+            save(player, next);
         }
     }
 
     private static StoryProgress startNext(StoryProgress progress) {
-        return Quests.next(progress.completed()).map(id -> progress.at(id, 0)).orElse(progress);
+        for (var passed = Quests.passed(progress.completed()); !passed.isEmpty();
+                passed = Quests.passed(progress.completed())) {
+            for (Identifier id : passed) {
+                progress = progress.complete(id);
+            }
+        }
+        return next(progress);
+    }
+
+    private static StoryProgress next(StoryProgress progress) {
+        return Quests.next(progress.completed()).map(id -> progress.at(id, 0)).orElse(progress.quest().isEmpty() ? progress : progress.idle());
     }
 
     private static Optional<Quest> current(StoryProgress progress) {
@@ -129,13 +147,13 @@ public final class Story {
                     return;
                 }
                 if (step.type() == Quest.Type.TALK) {
-                    open(player, Kind.TALK, id, index, npc, step.lines(), line -> Quest.lineKey(id, index, line));
+                    open(player, Kind.TALK, id, index, npc, step.lines(), line -> Quest.lineKey(id, step, line));
                     return;
                 }
                 if (step.type() == Quest.Type.DELIVER) {
                     if (progress.count() == 0 && !step.intro().isEmpty()) {
                         open(player, Kind.DELIVER, id, index, npc, step.intro(),
-                                line -> Quest.introKey(id, index, line));
+                                line -> Quest.introKey(id, step, line));
                     } else {
                         deliver(player, npc);
                     }
@@ -268,10 +286,10 @@ public final class Story {
             player.level().playSound(null, player.blockPosition(), ModSounds.STORY_QUEST_STEP.get(), SoundSource.PLAYERS,
                     0.5F, 1);
         }
-        if (id.equals(MOUNTAIN) && index == 2 && step.npc().filter(ROSHI::equals).isPresent()) {
+        if (id.equals(MOUNTAIN) && step.name().equals("step3") && step.npc().filter(ROSHI::equals).isPresent()) {
             StorySites.bring(player, StorySites.MOUNTAIN);
         }
-        if (id.equals(MOUNTAIN) && index == 3) {
+        if (id.equals(MOUNTAIN) && step.name().equals("step4")) {
             // They have just watched how it is done.
             Abilities.find(Moves.KI_WAVE.id()).ifPresent(wave -> Abilities.teach(player, wave));
             // Under cover of the blast, to the place the mountain was.
@@ -293,8 +311,9 @@ public final class Story {
                     0.7F, 1.0F);
             PlayerForms.checkProgressionUnlocks(player);
         }
+        NeoForge.EVENT_BUS.post(new QuestStepEvent(player, id, step.name(), last));
         if (speak) {
-            open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, index, line));
+            open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, step, line));
         }
     }
 
@@ -305,6 +324,9 @@ public final class Story {
             player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.training_points_gained", gained));
         }
         rewards.items().forEach(item -> giveItem(player, item));
+        rewards.teaches().forEach(id -> Abilities.find(id).ifPresentOrElse(ability -> Abilities.teach(player, ability),
+                () -> DragonBlockSuper.LOGGER.warn("A quest teaches {}, which does not exist", id)));
+        rewards.forms().forEach(id -> PlayerForms.grant(player, id));
     }
 
     private static void giveItem(ServerPlayer player, Item item) {
@@ -349,7 +371,7 @@ public final class Story {
 
         int index = progress.step();
         var step = quest.steps().get(index);
-        if (id.equals(MOUNTAIN) && index <= 3 && player.level().dimension() == Level.OVERWORLD) {
+        if (id.equals(MOUNTAIN) && !progress.isPast(quest, "step4") && player.level().dimension() == Level.OVERWORLD) {
             StorySites.position(server, StorySites.MOUNTAIN).filter(pos -> player.distanceToSqr(pos.getCenter()) < 128 * 128)
                     .ifPresent(pos -> {
                         var peak = pos.offset(0, 27, -24).getCenter();
@@ -372,6 +394,11 @@ public final class Story {
                 type.get(PlayerDataHelper.get(player).getAttributes()) >= AttributeProgressionService.MAX_TRAINING_RANK)) {
             // Nothing left to raise.
             finishStep(player, id, index, true);
+        } else if (step.type() == Quest.Type.ADVANCEMENT) {
+            var advancement = server.getAdvancements().get(step.advancement().orElseThrow());
+            if (advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+                finishStep(player, id, index, true);
+            }
         }
     }
 
@@ -394,6 +421,25 @@ public final class Story {
         });
     }
 
+    /** For addons: something a {@link Quest.Type#TRIGGER} step counts has happened. Does nothing on any other step. */
+    public static void trigger(ServerPlayer player, Identifier trigger) {
+        trigger(player, trigger, 1);
+    }
+
+    public static void trigger(ServerPlayer player, Identifier trigger, int amount) {
+        var progress = progress(player);
+        var step = current(progress).map(quest -> quest.steps().get(progress.step())).orElse(null);
+        if (!canPlay(player) || amount <= 0 || step == null || step.type() != Quest.Type.TRIGGER
+                || step.trigger().filter(trigger::equals).isEmpty()) {
+            return;
+        }
+        int count = (int) Math.min((long) progress.count() + amount, step.count());
+        save(player, progress.withCount(count));
+        if (count >= step.count()) {
+            finishStep(player, progress.quest().orElseThrow(), progress.step(), true);
+        }
+    }
+
     // Encounters
 
     /** Whether a player may take part: it is their step in the story, or a fight they asked for. */
@@ -413,8 +459,8 @@ public final class Story {
             var progress = progress(player);
             Identifier id = progress.quest().orElseThrow();
             int index = progress.step();
-            var lines = current(progress).orElseThrow().steps().get(index).lines();
-            open(player, Kind.PLAIN, id, index, null, lines, line -> Quest.lineKey(id, index, line));
+            var step = current(progress).orElseThrow().steps().get(index);
+            open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, step, line));
         }
     }
 
@@ -457,7 +503,7 @@ public final class Story {
     /** Puts a player at the start of a step, counted from 0. One past the end means finished. */
     public static void set(ServerPlayer player, Identifier id, int step) {
         forgetDialogue(player);
-        var progress = new StoryProgress(Optional.empty(), 0, 0, Quests.before(id));
+        var progress = new StoryProgress(Optional.empty(), 0, "", 0, Quests.before(id));
         boolean done = step >= Quests.find(id).orElseThrow().steps().size();
         save(player, done ? startNext(progress.complete(id)) : progress.at(id, step));
         PlayerForms.checkProgressionUnlocks(player);

@@ -1,0 +1,21 @@
+{
+  "requires": ["dragonblocksuper:ch1/radar_girl"],
+  "order": -1,
+  "reminder": "exampleaddon:hermit",
+  "steps": [
+    { "name": "find", "type": "reach", "site": "exampleaddon:hermit_camp", "radius": 16 },
+    { "name": "listen", "type": "talk", "site": "exampleaddon:hermit_camp", "npc": "exampleaddon:hermit",
+      "lines": ["exampleaddon:hermit", "exampleaddon:hermit"] },
+    { "name": "hunt", "type": "trigger", "trigger": "exampleaddon:monster_beaten", "count": 2 },
+    { "name": "bread", "type": "advancement", "advancement": "exampleaddon:story/hold_bread" },
+    { "name": "ambush", "type": "encounter", "site": "exampleaddon:hermit_camp", "encounter": "exampleaddon:husk_ambush" },
+    { "name": "thanks", "type": "talk", "site": "exampleaddon:hermit_camp", "npc": "exampleaddon:hermit",
+      "lines": ["exampleaddon:hermit"] }
+  ],
+  "rewards": {
+    "training_points": 60,
+    "items": ["minecraft:golden_apple"],
+    "teaches": ["exampleaddon:triple_blast"],
+    "forms": ["exampleaddon:violet_dawn"]
+  }
+}

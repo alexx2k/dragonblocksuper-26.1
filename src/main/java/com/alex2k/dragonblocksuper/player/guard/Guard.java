@@ -4,6 +4,8 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
+import com.alex2k.dragonblocksuper.player.ability.SkillUseEvent;
 import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
@@ -30,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
@@ -44,15 +47,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class Guard {
     // Placeholders until balancing.
-    public static final int REDUCTION_PERCENT = 60;
-    public static final int BROKEN_TICKS = 100;
+    /** Percent of the damage that a block keeps off. */
+    public static final SkillSetting REDUCTION = SkillSetting.register(Abilities.BLOCK, "reduction", 60, 0, 100);
+    public static final SkillSetting BROKEN = SkillSetting.register(Abilities.BLOCK, "broken_ticks", 100, 1, 12000);
     static final int RECOVERY_DELAY_TICKS = 20;
     /** From empty to full. */
     static final int RECOVERY_TICKS_DOWN = 160;
     static final int RECOVERY_TICKS_UP = 480;
     /** Damage the guard can catch before it breaks, as a share of maximum health. */
-    private static final float CAPACITY = 1.0F;
-    static final int PERFECT_TICKS = 4;
+    private static final SkillSetting STRENGTH = SkillSetting.register(Abilities.BLOCK, "strength", 1, 0.05F, 100);
+    static final SkillSetting PERFECT = SkillSetting.register(Abilities.BLOCK, "perfect_ticks", 4, 0, 200);
+    /** Share of maximum Ki for blocking a whole guard's worth. */
+    public static final SkillSetting KI_COST = SkillSetting.register(Abilities.BLOCK, "ki_cost", 0.25F, 0, 1);
     static final int PERFECT_REST_TICKS = 10;
     private static final double MOVEMENT_PENALTY = -0.5;
     private static final float KNOCKBACK_SCALE = 0.4F;
@@ -92,6 +98,11 @@ public final class Guard {
                 : state.isHeld() && canGuard(player) ? GuardMode.UP : GuardMode.DOWN;
         state.recover(tick, capacity(player), next == GuardMode.UP);
         showStrength(player, state);
+        if (next == GuardMode.UP && previous != GuardMode.UP
+                && NeoForge.EVENT_BUS.post(new SkillUseEvent(player, Abilities.BLOCK)).isCanceled()) {
+            state.setHeld(false);
+            next = GuardMode.DOWN;
+        }
         if (next == previous) {
             return;
         }
@@ -114,7 +125,7 @@ public final class Guard {
     }
 
     private static float capacity(ServerPlayer player) {
-        return Math.max(1, player.getMaxHealth() * CAPACITY);
+        return Math.max(1, player.getMaxHealth() * STRENGTH.value());
     }
 
     private static void showStrength(ServerPlayer player, GuardState state) {
@@ -184,7 +195,7 @@ public final class Guard {
         var state = PlayerStateHelper.get(player).guard();
         long tick = player.level().getGameTime();
         boolean worn = state.wear(tick, event.getNewDamage(), capacity(player));
-        float prevented = event.getNewDamage() * REDUCTION_PERCENT / 100.0F;
+        float prevented = event.getNewDamage() * REDUCTION.value() / 100;
         event.setNewDamage(event.getNewDamage() - prevented);
         state.markBlocked(tick);
 

@@ -1,97 +1,187 @@
+<div align="center">
+
 # Dragon Block Super
 
-A Dragon Ball-inspired mod for Minecraft 26.1, built with NeoForge. It brings free-form training, exploration and character progression into a survival world.
+**Train, fight and transform your way through Dragon Ball, in a Minecraft survival world.**
 
-This is an early alpha: Chapter 1 can be played from start to finish, but numbers and balance will change. Back up worlds you care about. See the [changelog](CHANGELOG.md).
+![Minecraft 26.1](https://img.shields.io/badge/Minecraft-26.1-3c8527)
+![NeoForge 26.1.0.19-beta](https://img.shields.io/badge/NeoForge-26.1.0.19--beta-d7742f)
+![Java 25](https://img.shields.io/badge/Java-25-4b78a8)
+![Status: alpha](https://img.shields.io/badge/status-alpha-e0a030)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-555555)](LICENSE)
+
+<img src=".github/images/banner.jpg" alt="A Super Saiyan fires a golden Ki Wave in front of Kame House" width="100%">
+
+[Features](#features) · [Installing](#installing) · [First steps](#first-steps) · [Controls](#controls) · [Questions](#questions) · [Addons](#addons) · [Changelog](CHANGELOG.md)
+
+</div>
+
+Make your own fighter, meet Goku and Bulma in the woods and go looking for the seven Dragon Balls. Everything you do in survival makes you stronger: fight to earn Training Points, spend them on the stats and attacks you want, and build a fighting style of your own.
+
+> **This is an alpha.** Chapter 1 can be played from start to finish, but numbers and balance will change. Back up worlds you care about.
 
 ## Features
 
-- Character creation: Human or Saiyan, 11 hair styles after Dragon Ball characters, faces and clothes, with any colour you like. It fully replaces your Minecraft skin
-- Lock-on, and scouters that read power levels
-- Six trainable attributes, earned through combat
-- Ki, power release and four kinds of attack: blasts, waves, bombs and an energy burst that spreads out around you
-- A move creator: make your own versions, preview them, pick their colours and name, and level them up with Training Points
-- Three special attacks besides those: a barrage, a blinding flash and a cutting disc
-- Transformations with mastery, custom hair and auras. Saiyans unlock Super Saiyan after Chapter 1, with enough training, and can push on to Super Saiyan 3. Arrange your transformation wheel (X) on the Forms tab
-- Eight survival quests in Chapter 1, The Seven Dragon Balls, with places to find such as Kame House, Pilaf's castle and Korin's village
-- After the story: hunt the seven Dragon Balls for a wish, spar with Goku, Yamcha and Roshi, and fight the bosses again
-- Dinosaur Island, a stony island far out at sea, and bandits and robots on land
-- A journal, advancements and a settings screen
-- Flight: double-tap jump, sprint to fly wherever you look, and you catch yourself before a bad fall. Costs Ki, and Agility makes it faster
-- Dodge: a quick burst with R that makes attacks miss for a moment. Costs Ki
-- Block: hold F to raise your guard. Too many hits break it, and a well-timed block takes no damage
-- Health shown as a percentage bar
-- Capsule storage in three sizes
-- Plantable Saibamen
+### A story to play
 
-## Playing Chapter 1
+<img src=".github/images/goku_and_bulma.jpg" alt="Goku and Bulma at the camp by Goku's house" width="49%"> <img src=".github/images/great_ape.jpg" alt="A fighter hits a Great Ape with a Ki Wave at night" width="49%">
 
-Create a fighter in Survival and follow the marker to Goku’s house in the woods. Bring Goku three cooked meat or fish items. Use **V** for your profile and the Quests tab. Block (**F**), Dodge (**R**) and Basic Ki Blast (**Ctrl + right click**) are available immediately.
+Chapter 1, **The Seven Dragon Balls**, has eight quests with fights, scenes and rewards. Find Kame House, Yamcha's hideout, Fire Mountain, Pilaf's castle and more in your own world. A journal keeps the dialogue, the people you met and a map.
 
-The radar points to your next destination. Fights start automatically as you approach. Use the yellow cloud beside Roshi to earn Nimbus, then use the item to call it back. Move forward where you look, jump to rise and sneak to dismount. Fight on foot. Bulma replaces a lost radar and Roshi replaces a lost cloud.
+After the story, hunt the Dragon Balls for a wish, spar with Goku, Yamcha and Roshi, and fight the bosses again for a better time.
 
-Hold sneak for a second to skip a scene. The Journal button on the Quests tab keeps past dialogue, the people you met, a map and the fights.
+### Your own attacks
 
-### After the story
+<img src=".github/images/move_creator.png" alt="The move creator with a golden wave" width="42%"> <img src=".github/images/energy_burst.jpg" alt="An Energy Burst throws back a ring of Saibamen" width="56%">
 
-The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Everyone finds their own set, and the balls sleep for a day after a wish.
+Learn blasts, waves, bombs, bursts, barrages, a cutting disc and a blinding flash. Then make them yours in the **move creator**: name them, pick colours, shapes, trails and sounds, and level up their power, size and focus. Share a move with a short code.
 
-Pick a sparring partner or a boss under Fights in the journal, then go there. The first three wins a day give Training Points, less each time.
+### Transformations
 
-Talk to Roshi for a map to Dinosaur Island. Tyrannosaurs roar before they hunt, and every strong attack comes with a warning, so step aside. Grazers leave you alone if you leave them alone.
+<img src=".github/images/super_saiyan.gif" alt="A fighter pushes through to Super Saiyan for the first time" width="56%"> <img src=".github/images/super_saiyan_3.jpg" alt="Super Saiyan 3 from behind, with its long hair" width="42%">
 
-### Attacks
+Saiyans who finish Chapter 1 and train on can reach **Super Saiyan**, and later Super Saiyan 2 and 3. The first time is a moment of its own. Forms multiply your power, and fighting in them masters them until they cost less Ki, and one day none.
 
-Hold **Ctrl + right click** to charge the chosen move and let go to fire. The blast fires at once. Letting go early costs less and hits for less, and a heavy hit breaks the charge. **Ctrl + 1 to 4** picks a move.
+<img src=".github/images/forms.png" alt="The Forms tab with three pinned forms" width="49%"> <img src=".github/images/wheel.png" alt="The transformation wheel" width="41%">
 
-Learn attacks with Training Points on the Moves tab of your profile (**V**). Roshi shows you the Ki Wave in the story, and Energy Burst, Ki Wave and Ki Bomb also open at levels 10, 14 and 20. On the same tab, **Create a move** makes your own version, and **Edit** changes its look or raises its Power, Size and Focus. Deleting a version returns the points spent on it. A move code holds its attack, colours, name and style, so you can share it. Levels are not part of the code.
+### Your own fighter
 
-### Your look
+<img src=".github/images/character_creator.png" alt="The character creator with hair styles" width="49%"> <img src=".github/images/clothes.png" alt="The character creator with clothes" width="49%">
 
-Open the profile (**V**) and use the shirt button to change everything but your race, at any time. Every colour can come from a swatch, the sliders or a code such as `#EE7322`.
+Human or Saiyan, with 11 hair styles after Dragon Ball characters, faces, clothes and any colour you like. Change your look at any time, and take it to another world with a character code.
 
-The two arrow buttons under your character export and import a character code, a line of text that holds the whole character. Keep it to make the same character in another world, or share it. `/dbslook export` and `/dbslook import` do the same from chat.
+### A world worth exploring
 
-### Lock-on and scouters
+<img src=".github/images/tyrannosaur.jpg" alt="A Super Saiyan faces a tyrannosaur" width="49%"> <img src=".github/images/dinosaur_island.jpg" alt="Dinosaur Island far out at sea" width="49%">
+<img src=".github/images/nimbus.jpg" alt="Riding the Flying Nimbus over the sea" width="49%"> <img src=".github/images/shenron.jpg" alt="Shenron rises over Pilaf's castle at dusk" width="49%">
 
-**Z** locks your view on the opponent nearest your crosshair. Flick the mouse sideways to switch and press **Z** again to let go. It turns your view, and your attacks still need to hit.
+- **Dinosaur Island**, far out at sea, with tyrannosaurs, raptors and horned grazers
+- Desert bandits, and Pilaf's robots around his castle
+- The **Flying Nimbus** to ride, and scouters that read power levels
+- Capsules that carry your storage in three sizes
+- Saibamen to plant
 
-A scouter shows the name, power level, health and distance of whoever you look at. Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. It goes in the helmet slot. Sneak and use it to change eyes.
+### Combat with room to get better
 
-### Flight
+- Six attributes to train: Strength, Vitality, Spirit, Agility, Control and Willpower
+- Dodge through attacks, and block hits. A block at the right moment takes no damage at all
+- Lock on to an opponent
+- Training Points for the damage you deal, so tough enemies are worth more than easy ones
+- 23 advancements, a settings screen and hints the first time something matters
 
-Personal Flight is a separate skill reserved for a later chapter. For testing, an operator can teach it with `/dbs learn skills flight`, then you can learn it with Training Points in the profile.
+## Installing
 
-## Requirements
+You need **Minecraft 26.1**, **NeoForge 26.1.0.19-beta** and, for a server or for building, **Java 25**.
 
-- Minecraft 26.1
-- NeoForge 26.1.0.19-beta
-- Java 25
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.1.
+2. Get the Dragon Block Super jar. There is no release to download yet, so [build it](#building) for now.
+3. Put the jar in the `mods` folder of your Minecraft folder.
+4. Start the game with the NeoForge profile.
+
+To play together, the server and every player need the same version of the mod.
+
+## First steps
+
+1. Make a **new survival world** and create your fighter.
+2. Follow the marker in the corner to Goku's house in the woods. On the way, collect three cooked meat or fish items. He is hungry.
+3. Press **V** for your profile. Spend Training Points there, learn attacks and read your quests.
+4. Talk to everybody by right-clicking them. Bulma's radar points to where you go next.
+
+<details>
+<summary><b>Tips for Chapter 1</b></summary>
+
+- Fights start by themselves as you come near. Eat and rest first.
+- Use the yellow cloud beside Roshi to earn the Nimbus, then use the item to call it back. Move to fly where you look, jump to rise and sneak to get off.
+- Lost something? Bulma replaces the radar, and Roshi the cloud.
+- Hold sneak for a second to skip a scene.
+- Roshi shows you the Ki Wave in the story. Other attacks open as you level up.
+- Strong enemies show what they are about to do. Step aside or dodge.
+
+</details>
+
+<details>
+<summary><b>After Chapter 1</b></summary>
+
+- The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Everyone finds their own set, and the balls sleep for a day after a wish.
+- Pick a sparring partner or a boss under **Fights** in the journal, then go there. The first three wins a day give Training Points, less each time.
+- Talk to Roshi for a map to Dinosaur Island.
+- Saiyans: keep training. Hold **G** once you feel a new power.
+
+</details>
+
+<details>
+<summary><b>Moves, looks and scouters in detail</b></summary>
+
+**Attacks.** Hold Ctrl + right click to charge, and let go to fire. Letting go early costs less and hits for less, and a heavy hit breaks the charge. Learn attacks on the Moves tab. **Create a move** there makes your own version, and **Edit** changes its look or raises its Power, Size and Focus. Deleting a version returns the points spent on it. A move code holds its attack, colours, name and style, but not its levels.
+
+**Your look.** The shirt button in the profile changes everything but your race. Every colour can come from a swatch, the sliders or a code such as `#EE7322`. The two arrow buttons under your character export and import a character code. `/dbslook export` and `/dbslook import` do the same from chat.
+
+**Scouters.** Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. Wear it on your head, and it shows the name, power level, health and distance of whoever you look at. Sneak and use it to change eyes.
+
+**Lock-on.** It turns your view to the opponent nearest your crosshair, and your attacks still need to hit. Flick the mouse sideways to switch.
+
+</details>
+
+## Controls
+
+You can change all of them under Options → Controls.
+
+| Key | What it does |
+|---|---|
+| **V** | Profile: stats, skills, moves, forms and quests |
+| **C** (hold) | Charge Ki |
+| **Alt + C**, **Ctrl + C** | Raise or lower how much of your power you use |
+| **Ctrl + right click** | Use your move. Hold to charge it |
+| **Ctrl + 1** to **4** | Pick a move |
+| **R** | Dodge, while moving |
+| **F** (hold) | Block |
+| **Z** | Lock on, or let go |
+| **G** (hold) | Transform |
+| **H** | Back to base form |
+| **X** | Transformation wheel |
+
+## Questions
+
+**Does it work with my Minecraft skin?** No. Your fighter from the character creator replaces it.
+
+**Can I fly?** In Chapter 1 you have the Nimbus. Flying by yourself belongs to a later chapter. An operator can try it early with `/dbs learn skills flight`.
+
+**Can I add it to an old world?** Yes, but the places of the story only appear in parts you have not explored yet. A new world is best.
+
+**Will there be more?** Yes. Chapter 1 is the beginning. [Ideas and bugs](../../issues) are welcome.
+
+**Is there a version for Fabric or another Minecraft version?** No.
+
+## Addons
+
+Dragon Block Super is made to be extended. Addons can **add** moves, skills, transformations, hair, clothes, quests, characters and fights, and **change** the quests, moves and skills that are there. Many changes need no code at all. This makes the Ki Wave half as strong again:
+
+```json
+{
+  "move": "ki_wave",
+  "damage": { "multiply": 1.5 }
+}
+```
+
+- **[The addon guide](ADDONS.md)** explains everything, with tables and samples
+- **[A complete example addon](examples/addon)** to copy and start from
+- **[A prompt for AI coding tools](AI_ADDON_PROMPT.md)** that want to help you
+- **[Transformations in detail](TRANSFORMATIONS.md)**
 
 ## Building
 
 ```bash
+git clone https://github.com/alexx2k/dragonblocksuper-26.1.git
+cd dragonblocksuper-26.1
 ./gradlew build
 ```
 
-The jar is written to `build/libs/`. Use `./gradlew runClient` for a development client. On Windows use `gradlew.bat`.
+On Windows use `gradlew.bat build`. The jar is written to `build/libs/`. `./gradlew runClient` starts a development client.
 
-## Addons
+Hair, faces, clothes and scouters are generated by the `build_` scripts in `tools/hair/`, and capsules by `tools/capsule/build_capsule.py`. They need Python with Pillow, and the hair also NumPy. `tools/hair/convert_hair.py` turns an OBJ model into a hair style.
 
-Other mods can add their own moves, skills, transformations, hair styles and clothes. Start with [ADDONS.md](ADDONS.md). Transformations have more detail in [TRANSFORMATIONS.md](TRANSFORMATIONS.md).
+## Credits and licence
 
-## Model sources
+The code and original assets are released under the [MIT licence](LICENSE). It grants no rights to Dragon Ball names, characters or logos. The sounds are made from public domain (CC0) recordings, and [CREDITS_SOUNDS.md](CREDITS_SOUNDS.md) lists every source.
 
-Hair, faces and clothes, and scouters are generated by the `build_` scripts in `tools/hair/`, and capsule models and textures by `tools/capsule/build_capsule.py`. They need Pillow, and the hair also NumPy. `tools/hair/convert_hair.py` turns an OBJ model into a hair style.
-
-## Sounds
-
-The sounds are made from public domain (CC0) recordings. [CREDITS_SOUNDS.md](CREDITS_SOUNDS.md) lists every source.
-
-## Licence
-
-The code and original assets are released under the [MIT licence](LICENSE). It grants no rights to Dragon Ball names, characters or logos.
-
-## Disclaimer
-
-This is an unofficial fan project, not affiliated with or endorsed by Mojang, Microsoft or the owners of Dragon Ball.
+Dragon Block Super is an unofficial fan project. It is not affiliated with or endorsed by Mojang, Microsoft or the owners of Dragon Ball.

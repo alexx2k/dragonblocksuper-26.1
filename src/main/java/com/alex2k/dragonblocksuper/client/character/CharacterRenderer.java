@@ -96,11 +96,12 @@ public class CharacterRenderer<T extends Mob & AnimatedCharacter>
         // Two people at the same cell can be on opposite sides of the transformation.
         if (entity instanceof StoryNpc npc && npc.isCellGoku()) {
             var progress = ClientStory.progress();
-            if (progress.isOn(Story.FINALE, 1)) {
+            var finale = progress.quest().filter(Story.FINALE::equals).flatMap(ClientStory::quest);
+            if (finale.filter(quest -> progress.step() == quest.indexOf("step2")).isPresent()) {
                 state.isInvisible = true;
                 state.nameTag = null;
             } else if (progress.completed().contains(Story.FINALE)
-                    || progress.quest().filter(Story.FINALE::equals).isPresent() && progress.step() >= 2) {
+                    || finale.filter(quest -> progress.isPast(quest, "step2")).isPresent()) {
                 state.model = models.get(CharacterKind.CHILD_GOKU.find("child_goku_no_tail"));
             }
         }

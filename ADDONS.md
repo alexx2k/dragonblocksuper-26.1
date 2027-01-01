@@ -1,10 +1,84 @@
 # Making an addon
 
-Other mods can add their own moves, skills, transformations, hair styles and clothes. Everything here is still an alpha, so signatures may change between versions. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+An addon is a mod or a data pack that adds to Dragon Block Super or changes it. This guide covers all of it, from changing one number to a quest line with its own characters and fights.
 
-## Setup
+Dragon Block Super is an alpha. Names and numbers in this guide can change between versions, and the [changelog](CHANGELOG.md) has a part for addon developers.
 
-Put the Dragon Block Super jar in your project's `libs` folder and depend on it:
+**Contents**
+
+1. [What you can do](#what-you-can-do)
+2. [The quickest start](#the-quickest-start)
+3. [Setting up a project](#setting-up-a-project)
+4. [Changing moves and skills with files](#changing-moves-and-skills-with-files)
+5. [Changing quests with files](#changing-quests-with-files)
+6. [Writing a quest](#writing-a-quest)
+7. [A move](#a-move)
+8. [A skill](#a-skill)
+9. [A transformation](#a-transformation)
+10. [Hair and clothes](#hair-and-clothes)
+11. [Characters and places](#characters-and-places)
+12. [Fights](#fights)
+13. [Events](#events)
+14. [Text](#text)
+15. [Testing](#testing)
+16. [Rules that keep worlds safe](#rules-that-keep-worlds-safe)
+17. [When something does not work](#when-something-does-not-work)
+18. [What addons cannot do yet](#what-addons-cannot-do-yet)
+
+## What you can do
+
+| You want to | Use | Java needed |
+|---|---|---|
+| Change the damage, cost, cooldown, size or level of a move | [`move_edit`](#changing-a-move) file | No |
+| Change how dodging, blocking or flying works in numbers | [`skill_edit`](#changing-a-skill) file | No |
+| Turn a move, skill or quest off | `"disable": true` in an edit file | No |
+| Add, change, replace or remove steps of a quest, or change its rewards | [`quest_edit`](#changing-quests-with-files) file | No |
+| Write a new quest with the mod's characters, places and fights | [`quest`](#writing-a-quest) file | No |
+| Change any text | [Language file](#text) | No |
+| Change what a move does | [`Moves.edit`](#changing-what-a-move-does) | Yes |
+| Give a skill an extra effect | [`Abilities.onTick`](#adding-to-a-skill-of-the-mod) | Yes |
+| Add a move, skill, transformation, hair style or clothes | Register it | Yes |
+| Add a character, a place or a fight for quests | Register it | Yes |
+| React when a move is fired, a skill is used or a quest step is done | [Events](#events) | Yes |
+
+Everything in the table without Java also works in a plain data pack. Text is the exception: it needs a resource pack or a mod.
+
+## The quickest start
+
+[`examples/addon`](examples/addon) is a complete addon that uses every part of this guide. Copy the folder, put the Dragon Block Super jar in its `libs` folder and run `./gradlew runClient`. Its [README](examples/addon/README.md) explains how to rename it.
+
+If you work with an AI coding tool, [AI_ADDON_PROMPT.md](AI_ADDON_PROMPT.md) has a prompt to start with.
+
+If you only want to change numbers or quests, make a data pack. Put this in `saves/<your world>/datapacks/my_changes/`:
+
+`pack.mcmeta`
+
+```json
+{
+  "pack": {
+    "description": "My changes to Dragon Block Super",
+    "min_format": [101, 0],
+    "max_format": [101, 1]
+  }
+}
+```
+
+`data/my_changes/move_edit/stronger_wave.json`
+
+```json
+{
+  "move": "ki_wave",
+  "damage": { "multiply": 1.5 }
+}
+```
+
+Type `/reload` in the game. The Ki Wave now does half as much damage again, and the Moves tab shows it.
+
+## Setting up a project
+
+Skip this if you copied the example. To add Dragon Block Super to a NeoForge project of your own, you need Minecraft 26.1, the same NeoForge version as the mod and Java 25.
+
+Put the jar in your project's `libs` folder and depend on it in `build.gradle`:
 
 ```groovy
 dependencies {
@@ -12,7 +86,7 @@ dependencies {
 }
 ```
 
-In your `neoforge.mods.toml`, load after it on both sides:
+In `neoforge.mods.toml`, load after it on both sides:
 
 ```toml
 [[dependencies.myaddon]]
@@ -23,70 +97,471 @@ ordering = "AFTER"
 side = "BOTH"
 ```
 
-Register everything in your mod's constructor, on both client and server, and always under your own namespace. IDs end up in players' saves, so keep them once released. If your addon is removed, its entries are ignored and come back when it does.
+Register everything in your mod's constructor:
+
+```java
+@Mod("myaddon")
+public final class MyAddon {
+    public MyAddon(IEventBus modBus) {
+        Moves.register(TRIPLE_BLAST);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("myaddon", path);
+    }
+}
+```
+
+The constructor runs on the client and the server, and both need the same content. Use your own namespace for everything, never `dragonblocksuper`.
+
+Do not put the Dragon Block Super jar inside your own. Players install it themselves.
+
+## Changing moves and skills with files
+
+Edit files change numbers without touching the mod. Several addons and packs can change the same move, and a server owner can change them again.
+
+They live in `data/<your namespace>/move_edit/` and `data/<your namespace>/skill_edit/`. The file name is up to you.
+
+**Numbers** can be written in two ways:
+
+| You write | It means |
+|---|---|
+| `"damage": 30` | Make it 30 |
+| `"damage": { "multiply": 1.5 }` | One and a half times what it was |
+| `"damage": { "add": 4 }` | 4 more than it was |
+| `"damage": { "multiply": 2, "add": -3 }` | Multiply first, then add |
+
+Prefer `multiply` and `add`. They build on other addons' changes, and a plain number throws them away.
+
+**Names** without a namespace mean Dragon Block Super's own, so `ki_wave` is `dragonblocksuper:ki_wave`. Addon entries need the full ID.
+
+**Order**: the edit with the lowest `priority` is made first and the highest has the last word. Without one it is 0. Edits with the same priority go in order of their file's ID.
+
+**Conditions**: a file can start with `"neoforge:conditions"`, for example to be used only when another mod is installed:
+
+```json
+{
+  "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "anotheraddon" }],
+  "move": "anotheraddon:star_breaker",
+  "ki_cost": { "multiply": 0.8 }
+}
+```
+
+### Changing a move
+
+`data/myaddon/move_edit/heavier_bomb.json`
+
+```json
+{
+  "move": "ki_bomb",
+  "priority": 0,
+  "size": { "multiply": 1.25 },
+  "cooldown": { "add": 20 },
+  "level": 18
+}
+```
+
+Every field but `move` is optional.
+
+| Field | What it is |
+|---|---|
+| `disable` | `true` takes the move out of the game. Players who had it get it back when the edit is gone |
+| `damage` | Of the whole attack, in half hearts, for a new fighter |
+| `ki_cost` | Ki for a new fighter. It grows with their maximum |
+| `cooldown` | In ticks. 20 ticks are a second |
+| `charge` | Ticks to charge fully. 0 fires at once |
+| `size` | Radius of the energy in blocks |
+| `reach` | How far it goes in blocks |
+| `training_points` | What it costs to learn |
+| `level` | The level that teaches it. 0 means something else has to |
+
+The mod's own moves:
+
+| Move | Damage | Ki | Cooldown | Charge | Size | Reach | TP | Level |
+|---|---|---|---|---|---|---|---|---|
+| `basic_ki_blast` | 4 | 8 | 12 | 0 | 0.2 | 60 | 0 | 0 |
+| `solar_flare` | 0 | 20 | 240 | 12 | 1 | 14 | 80 | 8 |
+| `energy_burst` | 10 | 24 | 80 | 16 | 5 | 5 | 90 | 10 |
+| `ki_barrage` | 18 | 32 | 90 | 10 | 0.17 | 44 | 110 | 12 |
+| `ki_wave` | 20 | 36 | 80 | 24 | 0.5 | 32 | 120 | 14 |
+| `ki_disc` | 17 | 34 | 110 | 26 | 0.7 | 44 | 150 | 17 |
+| `ki_bomb` | 28 | 52 | 140 | 50 | 1 | 56 | 180 | 20 |
+
+Everyone has the Basic Ki Blast from the start, so its TP and level do nothing.
+
+### Changing a skill
+
+`data/myaddon/skill_edit/quicker_dodge.json`
+
+```json
+{
+  "skill": "dodge",
+  "settings": {
+    "cooldown": { "multiply": 0.8 },
+    "ki_cost": 0.05
+  }
+}
+```
+
+`disable`, `training_points`, `level` and `priority` work as for moves. `settings` holds the numbers of that one skill:
+
+| Skill | Setting | Normal | What it is |
+|---|---|---|---|
+| `dodge` | `cooldown` | 30 | Ticks until the next dodge |
+| | `safe_ticks` | 8 | How long attacks miss |
+| | `ki_cost` | 0.08 | Share of maximum Ki |
+| `block` | `reduction` | 60 | Percent of the damage that is stopped |
+| | `strength` | 1 | How much the guard takes before it breaks. 2 is twice as much |
+| | `perfect_ticks` | 4 | How long after raising it a block is perfect |
+| | `broken_ticks` | 100 | How long a broken guard stays down |
+| | `ki_cost` | 0.25 | Share of maximum Ki for a whole guard's worth of blocking |
+| `flight` | `ki_cost` | 0.015 | Share of maximum Ki per second |
+| | `sprint_ki_cost` | 0.04 | The same while sprinting |
+| | `speed` | 1 | 2 is twice as fast |
+
+Each setting has limits, such as 0 to 100 for `reduction`. A number outside them is moved to the nearest limit.
+
+## Changing quests with files
+
+A `quest_edit` changes a quest that the mod or another addon made. The rest of the quest stays as it is, and so do its texts and everyone's progress.
+
+`data/myaddon/quest_edit/turtle_snack.json`
+
+```json
+{
+  "quest": "ch1/lost_turtle",
+  "steps": [
+    {
+      "after": "step2",
+      "step": {
+        "name": "snack",
+        "type": "deliver",
+        "site": "turtle_road",
+        "npc": "turtle",
+        "item": "#dragonblocksuper:cooked_meals",
+        "count": 1,
+        "intro": ["turtle"],
+        "lines": ["turtle"]
+      }
+    },
+    { "change": "step1", "with": { "radius": 20 } }
+  ],
+  "add_rewards": { "training_points": 10 }
+}
+```
+
+| Field | What it does |
+|---|---|
+| `quest` | Which quest. Required |
+| `priority` | As for moves |
+| `disable` | `true` takes the quest out of the story. What needed it goes on as if it was done. Nobody gets its rewards, so think twice about quests that hand out something important |
+| `set` | Changes fields of the quest other than its steps, such as `{ "reminder": "goku" }`. Fields you leave out stay. `null` removes one |
+| `add_rewards` | Adds to what the quest pays: numbers are added up, lists get longer |
+| `steps` | A list of changes, made from top to bottom |
+
+Each entry in `steps` is one of these:
+
+| Entry | What it does |
+|---|---|
+| `"before": "step3", "step": { … }` | Puts a new step in front of `step3` |
+| `"after": "step3", "step": { … }` | Puts a new step behind it |
+| `"replace": "step3", "step": { … }` | Swaps it for another. Without a `name` the new step keeps the old name and texts |
+| `"change": "step3", "with": { … }` | Changes only the fields in `with`. `null` removes one |
+| `"remove": "step3"` | Takes it out |
+
+**Step names.** Steps of the mod's quests are called `step1`, `step2` and so on, as they stand in its file. They keep those names when an edit puts others between them. A step you add needs a `name`, and your namespace is put in front: `snack` above becomes `myaddon.snack`. Use that longer name to change it from another edit. Two addons can both add a `snack`.
+
+**Text.** The new step's texts go in your language file, under the quest you changed:
+
+```json
+{
+  "quest.dragonblocksuper.ch1.lost_turtle.myaddon.snack": "Give the turtle a cooked meal",
+  "quest.dragonblocksuper.ch1.lost_turtle.myaddon.snack.intro1": "You would not have something warm?",
+  "quest.dragonblocksuper.ch1.lost_turtle.myaddon.snack.line1": "I take back everything I said about fire."
+}
+```
+
+**Progress.** Players in the middle of a quest stay at their step when steps are added around it. If their step is gone, they go on with the one that took its place.
+
+**Mistakes.** An edit works completely or not at all. If anything in it is wrong, the log says so, for example `Skipped quest edit myaddon:turtle_snack: There is no step "step9"`, and the quest stays as it was.
+
+### The quests of Chapter 1
+
+The files are in [`data/dragonblocksuper/quest/ch1`](src/main/resources/data/dragonblocksuper/quest/ch1). Read the one you want to change first.
+
+| Quest | Needs | Steps |
+|---|---|---|
+| `ch1/radar_girl` | | talk, deliver, encounter, upgrade, talk |
+| `ch1/lost_turtle` | `radar_girl` | reach, encounter, talk |
+| `ch1/turtle_hermit` | `lost_turtle` | reach, talk, interact, encounter, talk |
+| `ch1/oolong` | `turtle_hermit` | reach, talk, encounter, encounter, talk |
+| `ch1/desert_bandit` | `oolong` | reach, encounter, interact |
+| `ch1/fire_mountain` | `desert_bandit` | reach, talk, talk, encounter, interact |
+| `ch1/emperors_wish` | `fire_mountain` | encounter, reach, encounter, reach, encounter |
+| `ch1/full_moon` | `emperors_wish` | talk, encounter, talk, talk |
+
+Change numbers, texts and rewards freely, and add steps wherever you like. Take more care when you remove a step. Some scenes expect the one before them, so play the quest to its end afterwards.
+
+## Writing a quest
+
+A quest is one file, `data/<your namespace>/quest/<name>.json`. The file says what happens and who speaks, and the language file has the words. A folder becomes part of the ID: `quest/part1/first.json` is `myaddon:part1/first`.
+
+This one needs no Java. It uses the mod's own characters and places:
+
+`data/myaddon/quest/camp_supper.json`
+
+```json
+{
+  "requires": ["ch1/radar_girl"],
+  "order": -1,
+  "reminder": "goku",
+  "steps": [
+    {
+      "name": "ask",
+      "type": "talk",
+      "site": "camp",
+      "npc": "goku",
+      "lines": ["goku", "goku"]
+    },
+    {
+      "name": "supper",
+      "type": "deliver",
+      "site": "camp",
+      "npc": "goku",
+      "item": "#dragonblocksuper:cooked_meals",
+      "count": 5,
+      "intro": ["goku"],
+      "lines": ["goku"],
+      "rewards": { "training_points": 15 }
+    }
+  ],
+  "rewards": {
+    "training_points": 30,
+    "items": ["minecraft:golden_apple"],
+    "teaches": ["solar_flare"]
+  }
+}
+```
+
+Its texts:
+
+```json
+{
+  "quest.myaddon.camp_supper.title": "Supper at the Camp",
+  "quest.myaddon.camp_supper.reminder": "Is it ready yet?",
+  "quest.myaddon.camp_supper.ask": "Talk to Goku",
+  "quest.myaddon.camp_supper.ask.line1": "You smell that? Me neither. That is the problem.",
+  "quest.myaddon.camp_supper.ask.line2": "Bring five cooked meals and I will show you a trick.",
+  "quest.myaddon.camp_supper.supper": "Bring Goku cooked meals",
+  "quest.myaddon.camp_supper.supper.intro1": "Is that for me?",
+  "quest.myaddon.camp_supper.supper.line1": "Now close your eyes. No, really, close them!"
+}
+```
+
+### Fields of a quest
+
+| Field | What it is |
+|---|---|
+| `requires` | Quests that must be finished first. Leave it out for a quest that is open from the start |
+| `order` | Of all quests a player could start next, the lowest number comes first. Without one it is 0. With the same number, the mod's own quests come before addons. Players do one quest at a time, so use a negative number to slip yours between two of the story |
+| `reminder` | Who says the reminder line when there is nothing else to say. Required |
+| `radar` | `true` shows the way only to players who carry the Dragon Radar |
+| `steps` | At least one. Required |
+| `rewards` | For the whole quest |
+
+### Fields of a step
+
+| Field | What it is |
+|---|---|
+| `type` | See below. Required |
+| `name` | Small letters, numbers, `_`, `-` and `.`. Part of the text keys and of saves. Without one it is `step1`, `step2` and so on. Give names, so you can add steps later without shifting texts |
+| `site` | The place, which the tracker points to |
+| `npc` | Who it is about |
+| `lines` | Who speaks when the step is done, or during a talk. One name for each line of text |
+| `intro` | Who speaks before handing something over |
+| `count` | How many. Without one it is 1 |
+| `radius` | How near is near enough, in blocks. Without one it is 16 |
+| `rewards` | Paid right after this step |
+
+| Type | Done when the player | Needs |
+|---|---|---|
+| `talk` | has heard someone out | `npc`, `lines` |
+| `reach` | comes within `radius` of the place | `site` |
+| `deliver` | hands over `count` items of a tag | `npc`, `item` |
+| `interact` | uses the object standing there | `site`, `npc` |
+| `encounter` | wins a fight, or sees a scene to its end | `site`, `encounter` |
+| `upgrade` | raises any attribute | |
+| `advancement` | has an advancement | `advancement`, with its full ID |
+| `trigger` | did what your code counts, `count` times | `trigger`, with its full ID |
+
+- `item` is always an item tag and starts with `#`. For a single item, make a tag with just that item, as in `data/myaddon/tags/item/bread.json`.
+- `advancement` is the strongest type without Java. Minecraft's advancements can notice crafting, killing, eating, travelling, enchanting and much more. Leave out `display` and the player never sees it. An advancement the player had before counts too.
+- `trigger` needs one line of Java wherever the thing happens: `Story.trigger(player, MyAddon.id("monster_beaten"))`. It only counts while the player is on a step that waits for it. `Story.trigger(player, id, 5)` counts five at once.
+
+A hidden advancement for a quest step, `data/myaddon/advancement/story/hold_bread.json`:
+
+```json
+{
+  "criteria": {
+    "bread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:bread" }] }
+    }
+  }
+}
+```
+
+### Rewards
+
+| Field | What it gives |
+|---|---|
+| `training_points` | Training Points |
+| `items` | One of each item in the list. Repeat an item to give more |
+| `teaches` | Moves and skills the player can learn from now on |
+| `forms` | Transformations, if the player's race can use them |
+| `dragon_balls` | Lights up story balls in the profile, by number of stars. They are not items |
+
+### What the mod has for your quests
+
+- **Places**: `camp`, `turtle_road`, `kame_house`, `village`, `oolong_house`, `hideout`, `fire_mountain`, `fire_mountain_ruins`, `castle`, `castle_cell`
+- **Speakers**: `bulma`, `goku`, `turtle`, `bear_thief`, `master_roshi`, `grandma`, `oolong`, `yamcha`, `puar`, `ox_king`, `child_chi_chi`, `mai`, `shu`, `pilaf`, `shenron`, and `you` for the player's own thoughts
+- **Fights and scenes**: see `encounter` in the mod's quest files
+
+Anyone can speak in `lines`, wherever they are. But `npc` has to stand at the `site`, and some characters only stand there during part of the story. Try it with a player who is that far.
 
 ## A move
 
-A `Move` is a kind of attack. Players learn it, then make their own versions of it with their own name, colours and levels. The Moves tab, the editor with its preview, slots, Ki costs, charging, cooldowns, poses and saving all work without any extra code.
+A `Move` is a kind of attack. Players learn it, then make their own versions with their own name, colours and levels. The Moves tab, the editor with its preview, slots, Ki costs, charging, cooldowns, poses, move codes and saving all work without extra code.
 
 ```java
-public static final Move TRIPLE_BLAST = Moves.register(new Move(
-        Identifier.fromNamespaceAndPath("myaddon", "triple_blast"),
+static final Move TRIPLE_BLAST = new Move(
+        MyAddon.id("triple_blast"),
         MoveShapes.of(MoveStyle.BLAST, release -> {
+            // The damage of a release is for the whole attack, so each bolt gets a third.
+            var third = release.withDamage(release.damage() / 3);
             for (int turn = -8; turn <= 8; turn += 8) {
-                KiAttacks.blast(release, turn, 0);
+                KiAttacks.blast(third, turn, 0);
             }
         }),
         14,      // Ki for a new fighter
-        3.0F,    // damage. A Basic Ki Blast is 4
+        6.0F,    // damage. A Basic Ki Blast has 4
         30,      // cooldown in ticks
         10,      // ticks to charge, or 0 to fire at once
         0.2F,    // radius in blocks
         48,      // reach in blocks
         60,      // Training Points to learn it
-        5));     // level that teaches it, or 0 to teach it yourself
+        5);      // level that teaches it, or 0 to teach it yourself
+
+// In the mod constructor:
+Moves.register(TRIPLE_BLAST);
 ```
 
-- `MoveShapes.BLAST`, `WAVE`, `BOMB`, `BURST`, `BARRAGE`, `FLASH` and `DISC` are the mod's own attacks. Use one directly if you only want other numbers.
-- `MoveShapes.of(style, action)` runs your code when the move is let go. The style picks the pose, the energy in the hands and the preview.
-- `MoveRelease` holds the finished numbers, with stats, levels, power release, form and charge already counted. `damage()` is for the whole attack.
-- `KiAttacks` has the building blocks: `blast`, `wave`, `bomb`, `burst`, `canHit` for who may be hurt, and `hit` to hurt someone. `hit` also gives the player Training Points for the health it took from a hostile mob.
-- An attack that goes on for a while, like the barrage, implements `MoveShape` itself and uses its `tick`. See `MoveShapes.BARRAGE`.
-- `release.trim()` is the shape, trail and voice the player picked. `KiAttacks` already uses it. Your moves work with move codes without extra code.
-- `MoveReleaseEvent` on the NeoForge event bus runs before any move goes off. Cancel it and nothing is spent.
+**The shape** says what the move does:
 
-The action only runs on the server thread. The Ki has already been paid.
+- `MoveShapes.BLAST`, `WAVE`, `BOMB`, `BURST`, `BARRAGE`, `FLASH` and `DISC` are the mod's own attacks. Use one directly if you only want other numbers.
+- `MoveShapes.of(style, action)` runs your code when the move is let go. `MoveStyle` picks the pose, the energy in the hands and the preview in the editor. It has the same seven names.
+- For an attack that goes on for a while, implement `MoveShape` yourself and use its `tick`. `MoveShapes.BARRAGE` is a short example.
+
+**The release** is what your code gets. Stats, levels, power release, form and charge are already counted in.
+
+| Method | What it is |
+|---|---|
+| `player()`, `move()`, `own()` | Who fires, the move, and the player's own version of it |
+| `damage()` | For the whole attack, in half hearts |
+| `size()`, `reach()` | In blocks |
+| `charge()` | How far it was charged, up to 1 |
+| `color()`, `core()`, `trim()` | The colours, shape, trail and voice the player picked |
+| `withDamage(…)`, `withRange(size, reach)`, `withColors(color, core)` | A copy with something changed |
+
+**The building blocks** are in `KiAttacks`. They look right, respect who may be hurt and use the player's colours.
+
+| Method | What it does |
+|---|---|
+| `blast(release)`, `blast(release, yaw, pitch)` | A bolt, turned by some degrees if you like |
+| `barrageBolt(release, index)` | One bolt of a barrage, from alternating hands |
+| `wave(release)`, `bomb(release)`, `burst(release)`, `disc(release)`, `flash(release)` | The other attacks |
+| `canHit(owner, target)` | Whether someone may be hurt. Ask it before any damage of your own |
+| `hit(level, attack, owner, target, damage, push)` | Hurts someone, and pays Training Points for it |
+
+The action runs on the server only, and the Ki has already been paid.
+
+### Changing what a move does
+
+Numbers belong in a [`move_edit` file](#changing-a-move), where others can adjust them. For anything else use `Moves.edit`, in the mod constructor. This makes the Energy Burst heal a little as well:
+
+```java
+Moves.edit(Moves.ENERGY_BURST.id(), move -> {
+    var before = move.shape();
+    return move.withShape(MoveShapes.of(before.style(), release -> {
+        before.release(release);
+        release.player().heal(2);
+    }));
+});
+```
+
+- It works for any move, also from an addon that loads later. Use its ID, and nothing happens if it is not there.
+- Keep `before` and call it, so other addons' changes survive. A move that uses `tick`, like the Ki Barrage, needs its `tick` passed on too. `MoveShapes.of` does not do that, so implement `MoveShape` for those.
+- `withKiCost`, `withDamage`, `withTiming`, `withRange` and `withLearning` change the numbers. Edit files come after this and have the last word.
+- `Moves.find(id)` is the move with every change, and is empty while it is disabled. `Moves.registered(id)` is the original.
 
 ## A skill
 
-A skill is anything that is not an attack. It appears on the Skills tab once taught.
+A skill is anything that is not an attack. It appears on the Skills tab once it is taught.
 
 ```java
-public static final Ability SECOND_WIND = Abilities.register(
-        new Ability(Identifier.fromNamespaceAndPath("myaddon", "second_wind"),
-                Ability.Kind.SKILL, 80, 10),    // Training Points, level that teaches it
-        player -> {                             // every server tick for living players who learned it
-            if (player.tickCount % 100 == 0) {
-                player.heal(1);
-            }
-        });
+static final Ability SECOND_WIND =
+        new Ability(MyAddon.id("second_wind"), Ability.Kind.SKILL, 80, 10);   // Training Points, level
+private static final SkillSetting HEALING = SkillSetting.register(SECOND_WIND, "healing", 1, 0, 20);
+
+// In the mod constructor:
+Abilities.register(SECOND_WIND, player -> {
+    if (player.tickCount % 100 == 0) {
+        player.heal(HEALING.value());
+    }
+});
 ```
 
-Leave out the action if your skill works some other way, and check `Abilities.has(player, SECOND_WIND)` where it matters. That works on both sides for the local player.
+- The action runs every server tick, for living players who learned the skill. Keep it cheap. Leave it out if your skill works some other way, and ask `Abilities.has(player, SECOND_WIND)` where it matters. That works on both sides for the local player.
+- `SkillSetting` is a number that `skill_edit` files can change, here with the normal value 1 and limits of 0 and 20. Read `value()` each time and never keep a copy, because `/reload` can change it. `ticks()` is the same as a whole number.
+- `Abilities.teach(player, ability)` teaches a move or skill from your code. For a move, get its ability with `Abilities.find(move.id())`. A quest does it with `teaches`.
 
-`Abilities.teach(player, ability)` teaches a move or skill early, for example as a quest reward. For a move, get its ability with `Abilities.find(move.id())`.
+### Adding to a skill of the mod
+
+```java
+// A fighter who learned to fly also never takes damage from falling far.
+Abilities.onTick(Abilities.FLIGHT.id(), player -> player.resetFallDistance());
+```
+
+It runs every server tick, after the skill's own code. To forbid a dodge or a block in some situation, use [`SkillUseEvent`](#events).
 
 ## A transformation
 
-See [TRANSFORMATIONS.md](TRANSFORMATIONS.md). Every form gets a first-time scene without any work, and you can adjust or replace it.
+```java
+static final PlayerForm VIOLET_DAWN = new PlayerForm(
+        MyAddon.id("violet_dawn"), "form.myaddon.violet_dawn",
+        50, 400,                   // ticks to transform for a new one, and seconds of fighting to master it
+        0.08F, 0.02F, 0.005F,      // share of maximum Ki to transform, then per second when new, and when mastered
+        1.4F, 0x9B5CFF,            // damage once mastered, and the aura
+        null, 0xFFFFFF, 0xB48CFF,  // hair mesh (none), its colour, and the eyes
+        player -> true)            // who may use it. Runs often, so only look and change nothing
+        .withControl(1500)         // from here on it costs no Ki
+        .withScene(FormScene.DEFAULT.withLine("form.myaddon.violet_dawn.line"));
+
+// In the mod constructor:
+PlayerForms.register(VIOLET_DAWN);
+```
+
+The wheel, the Forms tab, charging, mastery, the aura and a first-time scene work without extra code. A quest unlocks it with `forms`, and your own code with `PlayerForms.grant(player, id)`, which also tells the player.
+
+[TRANSFORMATIONS.md](TRANSFORMATIONS.md) explains every number, mastery, hair for forms and how to make a scene of your own.
 
 ## Hair and clothes
 
 Both appear in the character creator, after the mod's own. Colours, saving, other players and character codes work without extra code. Register them on both sides, or the server refuses the look.
 
 ```java
-CharacterParts.registerHair(Identifier.fromNamespaceAndPath("myaddon", "afro"));
-CharacterParts.registerOutfit(Identifier.fromNamespaceAndPath("myaddon", "tunic"));
+CharacterParts.registerHair(MyAddon.id("afro"));
+CharacterParts.registerOutfit(MyAddon.id("tunic"));
 ```
 
 ### Files for a hair style
@@ -103,7 +578,7 @@ All under `assets/myaddon/`:
 
 Without its own version, a transformed player gets the form's general hair. Forms from addons work the same way: the folder is named after the form's mesh.
 
-`tools/hair/convert_hair.py` in this repository makes the mesh and the picture from an OBJ file, for example one exported from Blender. It needs Python with NumPy and Pillow, and explains the size and direction to model in. It also warns if the hair covers the eyes or the space for a scouter lens.
+`tools/hair/convert_hair.py` in this repository makes the mesh and the picture from an OBJ file, for example one exported from Blender. It needs Python with NumPy and Pillow, and explains the size and direction to model in. It also warns if the hair covers the eyes or the space for a scouter lens. [`examples/addon/art/afro.obj`](examples/addon/art/afro.obj) is a model to try it with.
 
 ```sh
 python3 tools/hair/convert_hair.py afro.obj my_addon/src/main/resources/assets/myaddon afro
@@ -121,25 +596,207 @@ Clothes are a picture in the layout of a Minecraft skin, laid over the body. Use
 
 Pure red pixels take the player's main colour, pure green the second colour and pure blue the skin colour. A value of 200 is the plain shade, so `(150, 0, 0)` is a darker fold and `(230, 0, 0)` a highlight. Every other colour stays as you drew it. The mod's own clothes in the same folder are good examples.
 
-## Repeatable fights
+## Characters and places
 
-`Encounters.register(id, new Encounters.Type(goal, factory))` adds a fight. With `true` as a third value it is a scene that players can skip. `Challenges.register(new Challenges.Challenge(encounter, site, quest, reward, spar))` then lists it under Fights in the journal once the player has finished that quest. The site comes from `StorySites.register`, and the name from `challenge.<namespace>.<path>`. Register on both sides. These are newer than the rest of the API and the most likely to change.
+A quest character is an entity of type `StoryNpc`. It stands at its place, looks at players, cannot be hurt and talks when a quest says so. You register the entity as in any NeoForge mod:
+
+```java
+private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities("myaddon");
+
+static final Identifier HERMIT_ID = MyAddon.id("hermit");   // the name for quest files
+static final DeferredHolder<EntityType<?>, EntityType<StoryNpc>> HERMIT = ENTITIES.registerEntityType("hermit",
+        (type, level) -> new StoryNpc(type, level, HERMIT_ID), MobCategory.MISC,
+        builder -> builder.sized(0.6F, 1.95F).eyeHeight(1.65F).clientTrackingRange(8).fireImmune()
+                .noLootTable().noSave());
+
+// In the mod constructor:
+ENTITIES.register(modBus);
+modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HERMIT.get(),
+        Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25).build()));
+```
+
+Keep `noSave()`: the place brings its characters back by itself. The client also needs a renderer, see [`ExampleClient.java`](examples/addon/src/main/java/com/example/exampleaddon/ExampleClient.java), which borrows the villager's model.
+
+A place is a spot in the Overworld that the game picks once for each world and remembers:
+
+```java
+StorySites.register(new StorySites.Site(
+        MyAddon.id("hermit_camp"),
+        Optional.of(StorySites.CAMP),      // measured from Goku's house, or Optional.empty() for the world spawn
+        80, 140,                           // how far away, in blocks
+        true,                              // light a campfire in the middle
+        List.of(new StorySites.Resident(HERMIT, 2, 1))));   // who stands there, and where from the middle
+```
+
+`StorySites.position(server, id)` is where it ended up, or empty while the game is still looking. Nothing is built there except the campfire. `StorySites.standingSpot(level, pos)` finds ground to stand on nearby.
+
+## Fights
+
+An `Encounter` is a fight at a place. The mod starts it when a player whose quest wants it comes within 20 blocks, lets others join, starts over when everybody leaves, and gives everyone inside credit. You write what happens:
+
+```java
+final class HuskAmbush extends Encounter {
+    HuskAmbush(ServerLevel level, Identifier site, BlockPos middle) {
+        super(level, site, middle);
+    }
+
+    @Override
+    protected void fight(List<ServerPlayer> participants) {
+        // Every tick. Spawn, steer and count your enemies here.
+        setCount(beaten);
+        if (beaten == 3) {
+            succeed();
+        }
+    }
+
+    @Override
+    protected void end(boolean won) {
+        // Always remove what you spawned.
+    }
+}
+
+// In the mod constructor. 3 is the number the tracker counts to, or 0 for none:
+Encounters.register(MyAddon.id("husk_ambush"), new Encounters.Type(3, HuskAmbush::new));
+```
+
+| Method | When it runs |
+|---|---|
+| `stage()` | Every tick while a player comes near, before the fight. Put enemies in place |
+| `begin()` | Once, when the fight starts |
+| `fight(participants)` | Every tick of it. Required |
+| `pause()` | When nobody is inside any more. Hide boss bars here |
+| `end(won)` | At the end, also when it starts over and when the server stops |
+| `struck(npc, player)` | When someone hits a friendly character |
+
+- Call `succeed()` right away when `level.getDifficulty()` is Peaceful and your enemies are monsters. They cannot exist there, and the player would be stuck.
+- `new Encounters.Type(goal, factory, true)` is a scene that players can skip by holding sneak.
+- [`HuskAmbush.java`](examples/addon/src/main/java/com/example/exampleaddon/HuskAmbush.java) is a whole one.
+
+To let players fight it again from the journal, once they finished a quest:
+
+```java
+// fight, place, quest that opens it, Training Points, and whether it is a friendly spar
+Challenges.register(new Challenges.Challenge(
+        MyAddon.id("husk_ambush"), MyAddon.id("hermit_camp"), MyAddon.id("hermits_favour"), 30, false));
+```
+
+## Events
+
+All are on `NeoForge.EVENT_BUS` and run on the server.
+
+| Event | When | What you can do |
+|---|---|---|
+| `MoveReleaseEvent` | Before any move goes off | Cancel it, and nothing is spent. Or `setRelease` a copy with other damage, range or colours |
+| `SkillUseEvent` | Before a player dodges or raises their guard | Cancel it |
+| `QuestStepEvent` | After a step is done and paid | Look at `player()`, `quest()`, `step()` and `isQuestDone()` |
+
+```java
+// The last stand: below a quarter of their health, a fighter's attacks hit 25% harder.
+NeoForge.EVENT_BUS.addListener((MoveReleaseEvent event) -> {
+    var player = event.release().player();
+    if (player.getHealth() < player.getMaxHealth() / 4) {
+        event.setRelease(event.release().withDamage(event.release().damage() * 1.25F));
+    }
+});
+
+// Nobody can dodge while slowed.
+NeoForge.EVENT_BUS.addListener((SkillUseEvent event) -> {
+    if (event.skill().id().equals(Abilities.DODGE.id()) && event.player().hasEffect(MobEffects.SLOWNESS)) {
+        event.setCanceled(true);
+    }
+});
+```
 
 ## Text
 
-Names and descriptions come from your language file:
+Every name and line is in a language file, `assets/<namespace>/lang/en_us.json`. Slashes in an ID become dots.
+
+| Key | What it is |
+|---|---|
+| `ability.myaddon.triple_blast` | Name of a move or skill. Add `.description` for the line below it |
+| `form.myaddon.violet_dawn` | Name of a form, as you gave it in Java. Add `.short` for small Ki bars |
+| `hair.myaddon.afro`, `outfit.myaddon.tunic` | Names in the character creator |
+| `npc.myaddon.hermit` | Name over what a character says. Add `.about` for the journal |
+| `entity.myaddon.hermit` | Name over the character's head |
+| `place.myaddon.hermit_camp` | Name of a place |
+| `challenge.myaddon.husk_ambush` | Name of a repeatable fight |
+| `quest.myaddon.camp_supper.title` | Name of a quest |
+| `quest.myaddon.camp_supper.reminder` | The reminder line |
+| `quest.myaddon.camp_supper.supper` | What the tracker says during the step `supper` |
+| `quest.myaddon.camp_supper.supper.line1` | The first entry of `lines`, then `.line2` and so on |
+| `quest.myaddon.camp_supper.supper.intro1` | The first entry of `intro` |
+
+To change a text of Dragon Block Super, put the same key in `assets/dragonblocksuper/lang/en_us.json` of your addon. Only list the keys you change. This works because your addon loads after the mod, so keep `ordering = "AFTER"`. A resource pack can do the same.
 
 ```json
 {
-  "ability.myaddon.triple_blast": "Triple Blast",
-  "ability.myaddon.triple_blast.description": "Three bolts in a fan.",
-  "ability.myaddon.second_wind": "Second Wind",
-  "ability.myaddon.second_wind.description": "Slowly heals you.",
-  "hair.myaddon.afro": "Afro",
-  "outfit.myaddon.tunic": "Tunic"
+  "quest.dragonblocksuper.ch1.lost_turtle.title": "A Hungry Turtle Far from Home"
 }
 ```
 
 ## Testing
 
-`/dbs learn moves myaddon:triple_blast` and `/dbs learn skills myaddon:second_wind` teach them to you. Learn them in the profile with **V**.
+In a world with cheats:
+
+| Command | What it does |
+|---|---|
+| `/reload` | Reads data packs again, with quests and edits. For a mod, rebuild its resources first |
+| `/dbs learn moves myaddon:triple_blast` | Teaches a move. Learn it in the profile (**V**) |
+| `/dbs learn skills myaddon:second_wind` | Teaches a skill |
+| `/dbs learn forms myaddon:violet_dawn` | Unlocks a form |
+| `/dbs forget moves …`, `/dbs forget skills …` | Takes it away again |
+| `/dbs add tp 1000` | Gives Training Points |
+| `/dbs story get` | Your quest and step |
+| `/dbs story set myaddon:camp_supper 2` | Goes to the second step. What came before counts as done, without rewards |
+| `/dbs story reset` | Starts the story over |
+
+`/dbs story set` counts steps as they are after all edits.
+
+Then look at `logs/latest.log`, or `run/logs/latest.log` in a project. This line says how much was read:
+
+```
+Loaded 9 quests and 1 quest edits
+Loaded 1 move edits and 1 skill edits
+```
+
+Before you release, also try your addon:
+
+- with a new character and with one from before your addon
+- with a second player, or on a server
+- on a dedicated server, which finds client code in the wrong place
+- in a world where your addon was removed again
+
+## Rules that keep worlds safe
+
+- **IDs are forever.** IDs of moves, skills, forms, looks, quests and places, and names of quest steps, are written into players' saves. Choose them well and do not rename them after a release.
+- **Both sides need the same.** The server and every player need your addon if it has Java in it. A data pack is only needed on the server, and its edits are sent to everyone.
+- **Removing your addon is safe.** What players learned from it is ignored and comes back with it. A player in the middle of one of its quests goes on with the next one.
+- **Only the server decides.** Do not trust anything a client sends. Everything in this guide already runs in the right place.
+- **Change, do not replace.** A file of yours at the mod's own path, such as `data/dragonblocksuper/quest/ch1/oolong.json`, would replace the whole quest and break with every update. Use an edit.
+
+## When something does not work
+
+| You see | Look at |
+|---|---|
+| Nothing changed | The `Loaded …` lines in the log. If your file is not counted, check the folder: `move_edit`, `skill_edit`, `quest_edit` and `quest`, without an s |
+| `Skipped move edit …`, `Skipped quest edit …` | The rest of the line says why. Everything else still works |
+| `Couldn't parse data file` | The JSON is broken, or a field has the wrong kind of value |
+| `Couldn't read quest` | A step lacks something its type needs |
+| `Quest … can never start` | `requires` names a quest that does not exist |
+| The quest does not come | Players do one quest at a time, and the mod's come first. Set a lower `order` |
+| Words like `quest.myaddon.first.title` on screen | That key is missing in the language file |
+| Players cannot join | Versions differ, or the addon is missing on one side |
+| The server crashes with a class from `net.minecraft.client` | Client code is used outside your client class |
+| The server refuses a hair style or clothes | They are only registered on the client |
+
+If the mod itself is at fault, [open an issue](../../issues) with the log and the smallest addon that shows it.
+
+## What addons cannot do yet
+
+- Change the numbers of a transformation with a file, or change the mod's own forms
+- Add a race or an attribute
+- Add a voice, trail or shape to the move editor
+- Build a structure at a place. Use Minecraft's own structure files for that
+- Offer several quests at once
+
+Tell us in an issue which one you need. That helps decide what comes next.

@@ -80,7 +80,7 @@ record StatReadout(Component effect, Component next, Component detail) {
     /** Flight is not mentioned to anyone who has never been taught it. */
     static boolean knowsFlight() {
         var player = Minecraft.getInstance().player;
-        return player != null && Abilities.book(player).knows(Abilities.FLIGHT);
+        return player != null && Abilities.find(Abilities.FLIGHT.id()).filter(Abilities.book(player)::knows).isPresent();
     }
 
     /** Flying speed as a percentage of Creative's. */

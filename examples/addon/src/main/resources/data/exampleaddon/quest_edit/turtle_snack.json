@@ -1,0 +1,10 @@
+{
+  "quest": "dragonblocksuper:ch1/lost_turtle",
+  "steps": [
+    { "after": "step2",
+      "step": { "name": "snack", "type": "deliver", "site": "turtle_road", "npc": "turtle",
+        "item": "#dragonblocksuper:cooked_meals", "count": 1, "intro": ["turtle"], "lines": ["turtle"] } },
+    { "change": "step1", "with": { "radius": 20 } }
+  ],
+  "add_rewards": { "training_points": 10 }
+}

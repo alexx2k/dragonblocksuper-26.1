@@ -31,6 +31,32 @@ public record Move(Identifier id, MoveShape shape, int kiCost, float damage, int
         return Float.isFinite(value) && value > 0;
     }
 
+    // For Moves.edit. Each gives a copy with one thing changed.
+
+    public Move withShape(MoveShape shape) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
+    public Move withKiCost(int kiCost) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
+    public Move withDamage(float damage) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
+    public Move withTiming(int cooldownTicks, int chargeTicks) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
+    public Move withRange(float size, float reach) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
+    public Move withLearning(int learnCost, int unlockLevel) {
+        return new Move(id, shape, kiCost, damage, cooldownTicks, chargeTicks, size, reach, learnCost, unlockLevel);
+    }
+
     public MoveStyle style() {
         return shape.style();
     }

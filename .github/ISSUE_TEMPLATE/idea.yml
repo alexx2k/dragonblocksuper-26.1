@@ -1,0 +1,11 @@
+name: An idea
+description: Something you would like to see in the mod
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: Describe how it would play. What does it make more fun, or fix?
+    validations:
+      required: true

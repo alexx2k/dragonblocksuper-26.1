@@ -1,0 +1,20 @@
+name: Help with an addon
+description: Something in the addon API is missing, unclear or broken
+labels: [addons]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should your addon do?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: The smallest file or piece of code that shows the problem, and the line from the log.
+  - type: input
+    id: version
+    attributes:
+      label: Version of Dragon Block Super
+      placeholder: 0.2.0-alpha.1

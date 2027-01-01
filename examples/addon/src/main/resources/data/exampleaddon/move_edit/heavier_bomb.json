@@ -1,0 +1,6 @@
+{
+  "move": "dragonblocksuper:ki_bomb",
+  "size": { "multiply": 1.25 },
+  "cooldown": { "add": 20 },
+  "level": 18
+}

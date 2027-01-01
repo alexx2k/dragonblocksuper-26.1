@@ -1,6 +1,8 @@
 package com.alex2k.dragonblocksuper.player.stat;
 
 import com.alex2k.dragonblocksuper.player.data.Attributes;
+import com.alex2k.dragonblocksuper.player.dodge.Dodge;
+import com.alex2k.dragonblocksuper.player.flight.Flight;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 
 public class PlayerStatCalculator {
@@ -29,21 +31,26 @@ public class PlayerStatCalculator {
     /** Vanilla flying speed is 0.05. Sprinting doubles whatever this returns. */
     public static float getFlightSpeed(int agility) {
         float points = pointsAboveBaseline(agility);
-        return 0.045F * (1.0F + points / (40.0F + points));
+        return 0.045F * (1.0F + points / (40.0F + points)) * Flight.SPEED.value();
     }
 
     /** Ki per second in the air. */
     public static int getFlightDrain(int maxKi, boolean sprinting) {
-        return Math.max(sprinting ? 5 : 2, Math.round(maxKi * (sprinting ? 0.04F : 0.015F)));
+        float share = (sprinting ? Flight.SPRINT_KI_COST : Flight.KI_COST).value();
+        // The least it takes shrinks along with an edited cost, down to nothing.
+        return Math.round(Math.max(share * (sprinting ? 125 : 133), maxKi * share));
     }
 
     /**
      * Ki for the damage a block kept off, measured against the player's own health and Ki. Blocking a whole guard's worth
-     * takes a quarter of maximum Ki.
+     * takes a quarter of maximum Ki, unless an edit says otherwise.
      */
     public static int getGuardCost(float prevented, float maxHealth, int maxKi) {
-        double share = prevented / (Math.max(1, maxHealth) * Guard.REDUCTION_PERCENT / 100.0);
-        return Math.max(1, (int) Math.round(maxKi * 0.25 * share));
+        if (Guard.KI_COST.value() <= 0 || prevented <= 0) {
+            return 0;
+        }
+        double share = prevented / (Math.max(1, maxHealth) * Guard.REDUCTION.value() / 100.0);
+        return Math.max(1, (int) Math.round(maxKi * Guard.KI_COST.value() * share));
     }
 
     /** Damage of a Ki attack before any form boost. */
@@ -65,7 +72,7 @@ public class PlayerStatCalculator {
     }
 
     public static int getDodgeCost(int maxKi) {
-        return Math.max(10, Math.round(maxKi * 0.08F));
+        return Math.round(Math.max(Dodge.KI_COST.value() * 125, maxKi * Dodge.KI_COST.value()));
     }
 
     /** Ki needed to take off again after running out. */

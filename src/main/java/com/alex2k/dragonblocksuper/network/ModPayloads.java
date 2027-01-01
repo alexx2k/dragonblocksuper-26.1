@@ -12,8 +12,9 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("23");
+        PayloadRegistrar registrar = event.registrar("24");
 
+        registrar.playToClient(AbilityEditsPayload.TYPE, AbilityEditsPayload.STREAM_CODEC);
         registrar.playToClient(StorySyncPayload.TYPE, StorySyncPayload.STREAM_CODEC);
         registrar.playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC);
         registrar.playToServer(DialogueClosedPayload.TYPE, DialogueClosedPayload.STREAM_CODEC,

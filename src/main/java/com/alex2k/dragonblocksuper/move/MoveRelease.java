@@ -13,6 +13,18 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record MoveRelease(ServerPlayer player, Move move, PlayerMove own, float charge, float damage, float size, float reach,
                           int color, int core) {
+    public MoveRelease withDamage(float damage) {
+        return new MoveRelease(player, move, own, charge, damage, size, reach, color, core);
+    }
+
+    public MoveRelease withRange(float size, float reach) {
+        return new MoveRelease(player, move, own, charge, damage, size, reach, color, core);
+    }
+
+    public MoveRelease withColors(int color, int core) {
+        return new MoveRelease(player, move, own, charge, damage, size, reach, color, core);
+    }
+
     public MoveTrim trim() {
         return own.trim();
     }

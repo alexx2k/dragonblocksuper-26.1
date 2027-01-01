@@ -1,5 +1,7 @@
 # Adding a transformation
 
+This is the detailed part of the [addon guide](ADDONS.md) about forms. The guide explains how to set up a project, and the [example addon](examples/addon) has a working form.
+
 Add Dragon Block Super as a dependency on both client and server. In your addon's common mod constructor, call `PlayerForms.register` with a `PlayerForm` from `com.alex2k.dragonblocksuper.player.form`. Use the same registration and namespaced ID on both sides.
 
 ```java
@@ -47,4 +49,6 @@ Flashes need at least 10 ticks between them, for players who are sensitive to fl
 
 After that, changing form keeps health as it is, with one exception: going from an active form straight into one with a higher multiplier gives back 30% of maximum health, at most once every five minutes for each form.
 
-On the server, call `PlayerForms.unlock(player, MY_FORM)` on the server thread after the player has created a character and met your progression requirements. The unlock is saved and joins the player's wheel if there is room. The wheel holds eight, and players choose which on the Forms tab of their profile. Keep the eligibility check free of side effects because it also runs during charging and while the form is active. Charge, status messages, Ki, mastery, and damage then use the shared system automatically.
+The easiest way to give out a form is a quest, with `"forms": ["myaddon:my_form"]` under its rewards. To try it yourself, use `/dbs learn forms myaddon:my_form`.
+
+From your own code, call `PlayerForms.grant(player, MY_FORM)` on the server, which also tells the player, or `PlayerForms.unlock(player, MY_FORM)` on the server thread after the player has created a character and met your progression requirements. The unlock is saved and joins the player's wheel if there is room. The wheel holds eight, and players choose which on the Forms tab of their profile. Keep the eligibility check free of side effects because it also runs during charging and while the form is active. Charge, status messages, Ki, mastery, and damage then use the shared system automatically.

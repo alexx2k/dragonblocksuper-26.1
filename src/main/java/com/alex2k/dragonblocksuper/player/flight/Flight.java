@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
@@ -30,6 +31,11 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class Flight {
     private static final Identifier GRANT = Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "flight");
+    /** Ki per second, as a share of the maximum. */
+    public static final SkillSetting KI_COST = SkillSetting.register(Abilities.FLIGHT, "ki_cost", 0.015F, 0, 1);
+    public static final SkillSetting SPRINT_KI_COST = SkillSetting.register(Abilities.FLIGHT, "sprint_ki_cost", 0.04F, 0, 1);
+    /** 2 is twice as fast. */
+    public static final SkillSetting SPEED = SkillSetting.register(Abilities.FLIGHT, "speed", 1, 0.1F, 5);
     private static final float VANILLA_FLYING_SPEED = 0.05F;
 
     private Flight() {

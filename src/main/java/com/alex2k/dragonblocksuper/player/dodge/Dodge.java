@@ -5,6 +5,8 @@ import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.network.DodgeStartPayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
+import com.alex2k.dragonblocksuper.player.ability.SkillUseEvent;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.Awakening;
@@ -24,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -37,9 +40,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class Dodge {
     // Placeholders until balancing.
-    public static final int COOLDOWN_TICKS = 30;
+    public static final SkillSetting COOLDOWN = SkillSetting.register(Abilities.DODGE, "cooldown", 30, 0, 12000);
+    /** How long attacks miss. */
+    public static final SkillSetting SAFE = SkillSetting.register(Abilities.DODGE, "safe_ticks", 8, 0, 200);
+    /** Share of maximum Ki. */
+    public static final SkillSetting KI_COST = SkillSetting.register(Abilities.DODGE, "ki_cost", 0.08F, 0, 1);
     public static final int BURST_TICKS = 5;
-    public static final int SAFE_TICKS = 8;
 
     private Dodge() {
     }
@@ -54,7 +60,10 @@ public final class Dodge {
         var state = PlayerStateHelper.get(player).dodge();
         long tick = player.level().getGameTime();
         int maxKi = PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes());
-        if (!state.isReady(tick) || !PlayerResourceManager.consumeKi(player, PlayerStatCalculator.getDodgeCost(maxKi))) {
+        int cost = PlayerStatCalculator.getDodgeCost(maxKi);
+        if (!state.isReady(tick) || PlayerDataHelper.get(player).getResources().getCurrentKi() < cost
+                || NeoForge.EVENT_BUS.post(new SkillUseEvent(player, Abilities.DODGE)).isCanceled()
+                || cost > 0 && !PlayerResourceManager.consumeKi(player, cost)) {
             return;
         }
         state.start(tick);
@@ -69,7 +78,7 @@ public final class Dodge {
         }
         direction = direction.normalize();
         PacketDistributor.sendToPlayer(player,
-                new DodgeStartPayload((float) direction.x, (float) direction.z, COOLDOWN_TICKS));
+                new DodgeStartPayload((float) direction.x, (float) direction.z, COOLDOWN.ticks()));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.DODGE_STEP.get(), SoundSource.PLAYERS, 0.8F, 1);
     }

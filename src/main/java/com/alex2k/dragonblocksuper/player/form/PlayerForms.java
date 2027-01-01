@@ -53,6 +53,11 @@ public final class PlayerForms {
         return Optional.ofNullable(FORMS.get(id));
     }
 
+    /** Every form there is, in the order they were registered. */
+    public static synchronized List<PlayerForm> all() {
+        return List.copyOf(FORMS.values());
+    }
+
     public static synchronized List<PlayerForm> unlocked(Player player) {
         List<Identifier> ids = player.getExistingData(ModAttachments.UNLOCKED_FORM_IDS).orElse(List.of());
         return FORMS.values().stream().filter(form -> ids.contains(form.id())).toList();
@@ -140,6 +145,16 @@ public final class PlayerForms {
                     wheel.add(id);
                     player.setData(ModAttachments.FORM_WHEEL, List.copyOf(wheel));
                 });
+        return true;
+    }
+
+    /** Unlocks a form, for example as a reward, and tells the player. Forms meant for others stay locked. */
+    public static boolean grant(ServerPlayer player, Identifier id) {
+        var form = find(id).filter(found -> found.canUse().test(player)).orElse(null);
+        if (form == null || !unlock(player, id)) {
+            return false;
+        }
+        announceUnlock(player, form);
         return true;
     }
 
