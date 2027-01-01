@@ -8,6 +8,7 @@ import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.flight.FlightMode;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -106,8 +107,10 @@ public final class FlightHud {
 
         // What it costs. Creative flies for free.
         if (!player.hasInfiniteMaterials() && ClientPlayerData.getMaxKi() > 0) {
-            int drain = PlayerStatCalculator.getFlightDrain(ClientPlayerData.getMaxKi(), mode == FlightMode.SPRINT);
-            g.centeredText(minecraft.font, Component.translatable("hud.dragonblocksuper.flight_drain", drain),
+            float drain = PlayerStatCalculator.getFlightDrain(ClientPlayerData.getMaxKi(), mode == FlightMode.SPRINT,
+                    ClientPlayerData.getKiEffort());
+            g.centeredText(minecraft.font, Component.translatable("hud.dragonblocksuper.flight_drain",
+                            String.format(Locale.ROOT, "%.1f", drain)),
                     x + BOX / 2, y - 10, ClassicUi.MUTED);
         }
     }

@@ -4,10 +4,12 @@ import java.util.Objects;
 import net.minecraft.resources.Identifier;
 
 /**
- * A move or skill. A player must be taught it before the profile mentions it, then learns it with Training Points.
+ * A move or skill. A player must be taught it before the profile mentions it, then learns it with Training
+ * Points.
  *
  * @param cost        Training Points to learn it
- * @param unlockLevel the level that teaches it, or 0 if only {@link Abilities#teach} does
+ * @param unlockLevel the level from which seeing someone do it is enough to be taught, or 0 if only
+ *                    {@link Abilities#teach} does
  */
 public record Ability(Identifier id, Kind kind, int cost, int unlockLevel) {
     /** Which profile page lists it. Attacks are moves, everything else is a skill. */

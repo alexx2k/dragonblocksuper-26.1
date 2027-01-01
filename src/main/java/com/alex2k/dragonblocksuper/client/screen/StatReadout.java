@@ -28,8 +28,8 @@ record StatReadout(Component effect, Component next, Component detail) {
 
         return switch (attribute) {
             case STRENGTH -> make("melee", capped,
-                    "+" + decimal(PlayerStatCalculator.getMeleeDamageBonus(rank) * release),
-                    "+" + decimal(PlayerStatCalculator.getMeleeDamageBonus(after) * release), atRelease);
+                    "+" + decimal(PlayerStatCalculator.getMeleeDamageBonus(rank, release)),
+                    "+" + decimal(PlayerStatCalculator.getMeleeDamageBonus(after, release)), atRelease);
             case VITALITY -> make("health", capped,
                     "+" + decimal(PlayerStatCalculator.getMaxHealthBonus(rank)),
                     "+" + decimal(PlayerStatCalculator.getMaxHealthBonus(after)), Component.empty());

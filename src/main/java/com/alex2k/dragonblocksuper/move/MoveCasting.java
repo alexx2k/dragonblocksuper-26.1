@@ -116,7 +116,8 @@ public final class MoveCasting {
 
     private static void push(ServerPlayer player) {
         var active = PlayerStateHelper.get(player).casting();
-        int cost = Math.max(1, PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes()) / 120);
+        int cost = Math.max(1, Math.round(PlayerStateHelper.kiEffort(player)
+                * PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes()) / 120));
         boolean strong = PlayerResourceManager.consumeKi(player, cost);
         active.effort = Math.min(1, active.effort + (strong ? 0.25F : 0.08F));
     }
@@ -225,6 +226,7 @@ public final class MoveCasting {
         show(player, cast(player).in(MoveCast.Phase.RELEASED));
         player.setData(ModAttachments.JOURNEY, Journey.of(player).withMoveUsed());
         Feats.grant(player, "first_move");
+        Abilities.show(player, move.id());
         move.shape().release(release);
     }
 

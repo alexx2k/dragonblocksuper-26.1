@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
  * @param today       paid wins of that day, by encounter
  * @param balls       Dragon Balls of this round found so far, one bit for each star count, the lowest for one star
  * @param round       which seven places this player is looking in. Every wish moves them on to new ones
- * @param ballsReturn game time from which the balls can be found
+ * @param ballsReturn game time from which the balls can be found, and Shenron called
  */
 public record Journey(Map<Identifier, BlockPos> places, Map<Identifier, Integer> wins, Map<Identifier, Integer> best,
                       long day, Map<Identifier, Integer> today, int perfectBlocks, int movesUsed, int balls, int round,
@@ -113,9 +113,18 @@ public record Journey(Map<Identifier, BlockPos> places, Map<Identifier, Integer>
         return new Journey(places, wins, best, day, today, perfectBlocks, movesUsed, found, round, ballsReturn);
     }
 
+    public Journey withBallsReturn(long returning) {
+        return new Journey(places, wins, best, day, today, perfectBlocks, movesUsed, balls, round, returning);
+    }
+
     /** After a wish: the balls fly off to seven new places and sleep for a while. */
     public Journey withWish(long returning) {
         return new Journey(places, wins, best, day, today, perfectBlocks, movesUsed, 0, round + 1, returning);
+    }
+
+    /** Ticks as minutes, rounded up, for people to read. */
+    public static int minutes(long ticks) {
+        return (int) Math.ceilDiv(Math.max(0, ticks), 60L * 20);
     }
 
     public int totalWins() {

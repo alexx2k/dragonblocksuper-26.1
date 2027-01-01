@@ -123,7 +123,7 @@ To play together, the server and every player need the same version of the mod.
 - Use the yellow cloud beside Roshi to earn the Nimbus, then use the item to call it back. Move to fly where you look, jump to rise and sneak to get off.
 - Lost something? Bulma replaces the radar, Roshi the cloud, and Goku the Power Pole.
 - Hold sneak for a second to skip a scene.
-- Roshi shows you the Ki Wave in the story. Other attacks open as you level up.
+- Roshi shows you the Ki Wave in the story. When your level is high enough for something else, ask him at Kame House and he shows you. You can only learn what you have seen, and watching another player counts too.
 - Strong enemies show what they are about to do. Step aside or dodge.
 
 </details>
@@ -131,7 +131,7 @@ To play together, the server and every player need the same version of the mod.
 <details>
 <summary><b>After Chapter 1</b></summary>
 
-- The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Nobody can take a ball away from you, and a party finds them together. The balls sleep for a day after a wish.
+- The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Nobody can take a ball away from you, and a party finds them together. Once Shenron was called, he and the balls rest for 10 minutes.
 - Pick a sparring partner, a boss or a chore under **Fights** in the journal, then go there. The first three wins a day give Training Points, less each time.
 - Talk to Roshi for a map to Dinosaur Island.
 - Keep training. Hold **G** once you feel a new power.
@@ -159,7 +159,7 @@ To play together, the server and every player need the same version of the mod.
 
 Machines have no Ki. A scouter reads them, and is exact from the start, but only for whoever you look at.
 
-**Image training.** Learn it on the Skills tab from level 10, then open **Mind** in the journal and pick an opponent. Stand on solid ground, away from enemies, and hold still while you sit down. Your health, food and Ki are the same as before when you wake up. To stop early, open **Mind** again. Three wins a day give Training Points, and harder opponents give more.
+**Image training.** From level 10, ask Roshi to show you, and learn it on the Skills tab. Then open **Mind** in the journal and pick an opponent. Stand on solid ground, away from enemies, and hold still while you sit down. Your health, food and Ki are the same as before when you wake up. To stop early, open **Mind** again. Three wins a day give Training Points, and harder opponents give more.
 
 **Power Pole.** Goku gives you his old one at the end of Chapter 1. Hold right click to let it grow and let go to strike everything in its way. Look down at the ground while you do, and it lifts you up instead.
 
@@ -167,7 +167,7 @@ Machines have no Ki. A scouter reads them, and is exact from the start, but only
 
 **Training weights.** Roshi gives you a weighted turtle shell after the Nimbus. Right-click to put it on. You are 15% slower and do 15% less damage, and every fight gives 30% more Training Points. Take it off for hard fights. It goes over your chest, or on your back with Curios. Lost it? Ask Roshi for another.
 
-**Heavy Blow.** Learn it on the Skills tab from level 8. Run at an enemy with empty hands and land a full punch. Press the dodge key while they fly to appear in front of them, and hit again. Bosses stand firm.
+**Heavy Blow.** From level 8, ask Roshi to show you, and learn it on the Skills tab. Run at an enemy with empty hands and land a full punch. Press the dodge key while they fly to appear in front of them, and hit again. Bosses stand firm.
 
 **Beam struggles.** Waves that meet head on lock together. Tap the fire key quickly. Holding it helps a little, and a stronger wave helps more. You can't dodge or block until it is decided.
 
@@ -208,10 +208,21 @@ They are in `config/dragonblocksuper-server.toml`. To give one world its own, pu
 | `beamStruggles` | true | Whether waves that meet push against each other |
 | `partySize` | 4 | The most players in a party. 1 turns parties off |
 | `shareDragonBalls` | true | Whether a party shares the balls it finds |
+| `dragonBallSleepMinutes` | 10 | How long Shenron and the Dragon Balls rest after he was called. 0 turns it off |
 | `shareQuests` | true | Whether a party finishes quest steps together |
 | `duels` | true | Whether players can challenge each other. Duels also need the `pvp` game rule |
 
 Mods that protect land are asked before any ground breaks, and can refuse.
+
+Operators can also give and take Dragon Balls. The balls are not items: they are counted for each player and shown on screen.
+
+| Command | What it does |
+|---|---|
+| `/dbs balls add 4` | Gives you the four-star ball. Put a player's name after it for somebody else |
+| `/dbs balls add all` | Gives all seven, and ends the rest |
+| `/dbs balls remove all` | Takes them away. A single number works too |
+
+They can be used once Chapter 1 is finished.
 
 </details>
 
@@ -223,7 +234,7 @@ You can change all of them under Options → Controls.
 |---|---|
 | **V** | Profile: stats, skills, moves, forms and quests |
 | **C** (hold) | Charge Ki |
-| **Alt + C**, **Ctrl + C** | Raise or lower how much of your power you use |
+| **Alt + C**, **Ctrl + C** | Raise or lower how much of your power you use. Less means softer hits, but everything costs less Ki |
 | **Ctrl + right click** | Use your move. Hold to charge it |
 | **Ctrl + 1** to **4** | Pick a move |
 | **B** | Ki Sense on or off |

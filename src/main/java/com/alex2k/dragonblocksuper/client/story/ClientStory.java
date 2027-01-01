@@ -201,7 +201,7 @@ public final class ClientStory {
                 .min(Comparator.comparingDouble(at -> player.distanceToSqr(at.getX(), player.getY(), at.getZ())));
     }
 
-    /** Stars of the balls found so far, in the story or in the search after it. */
+    /** Stars of the balls the player has now, in the story or in the search after it. */
     public static TreeSet<Integer> dragonBalls() {
         var balls = new TreeSet<Integer>();
         var player = Minecraft.getInstance().player;
@@ -221,8 +221,9 @@ public final class ClientStory {
             quest(id).ifPresent(quest -> balls.addAll(quest.rewards().dragonBalls()));
         }
         if (progress().quest().filter(Story.WISH::equals).flatMap(ClientStory::quest)
-                .filter(quest -> progress().isPast(quest, "step2")).isPresent()) {
-            balls.add(1);
+                .filter(quest -> progress().isPast(quest, "step1")).isPresent()) {
+            // Pilaf has them, and the player never gets them back.
+            balls.clear();
         }
         return balls;
     }

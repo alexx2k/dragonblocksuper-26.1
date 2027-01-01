@@ -74,7 +74,7 @@ public final class SkillHud {
         }
         if (dodge) {
             float cooldown = DodgeClientEvents.cooldown(partialTick);
-            boolean lowKi = ki < PlayerStatCalculator.getDodgeCost(ClientPlayerData.getMaxKi());
+            boolean lowKi = ki < PlayerStatCalculator.getDodgeCost(ClientPlayerData.getMaxKi(), ClientPlayerData.getKiEffort());
             int color = lowKi ? ClassicUi.WARNING : cooldown > 0 ? ClassicUi.MUTED : ClassicUi.TEXT;
             int frame = lowKi ? ClassicUi.WARNING : cooldown > 0 ? ClassicUi.FRAME : ClassicUi.CYAN;
             draw(g, player, slot++, PixelIcon.DODGE, 1 - cooldown, COOLDOWN_FILL, color, frame);

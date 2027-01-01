@@ -21,12 +21,13 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class KiRecovery {
     /** How long charging takes to reach full strength. */
-    public static final int FOCUS_TICKS = 20;
+    public static final int FOCUS_TICKS = 12;
     private static final int STEP_TICKS = 5;
-    // Charging while flying stretches a flight but never keeps a sprint flight going by itself.
     private static final double FLYING_SCALE = 0.35;
+    /** Charging stretches a sprint flight by giving back part of what it costs, but never keeps it going by itself. */
+    private static final double MOST_OF_SPRINT = 0.7;
     // Enough to hold a form that has been trained a little, not a raw Super Saiyan 2.
-    private static final double TRANSFORMED_SCALE = 0.5;
+    private static final double TRANSFORMED_SCALE = 0.25;
 
     private KiRecovery() {
     }
@@ -51,6 +52,11 @@ public final class KiRecovery {
         if (state.isCharging()) {
             double full = PlayerStatCalculator.getChargingKiRegen(attributes)
                     * (flying ? FLYING_SCALE : 1) * (transformed ? TRANSFORMED_SCALE : 1);
+            if (flying && player.isSprinting()) {
+                full = Math.min(full, MOST_OF_SPRINT
+                        * PlayerStatCalculator.getFlightDrain(PlayerStatCalculator.getMaxKi(attributes), true,
+                                PlayerStateHelper.kiEffort(player)));
+            }
             rate += (full - rate) * Math.min(1.0, (double) state.chargeTicks() / FOCUS_TICKS);
         }
         int gained = state.collectRecoveredKi(rate * STEP_TICKS / 20);

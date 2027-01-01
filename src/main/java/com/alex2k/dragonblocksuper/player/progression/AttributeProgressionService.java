@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
+import com.alex2k.dragonblocksuper.story.Demonstration;
 import com.alex2k.dragonblocksuper.story.Story;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -46,6 +47,7 @@ public final class AttributeProgressionService {
         PlayerStatModifiers.apply(player);
         PlayerForms.checkProgressionUnlocks(player);
         Abilities.checkLevel(player);
+        Demonstration.levelReached(player);
         Story.attributeRaised(player);
         return true;
     }

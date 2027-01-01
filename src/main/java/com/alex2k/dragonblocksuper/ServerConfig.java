@@ -13,6 +13,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.BooleanValue BEAM_STRUGGLES;
     public static final ModConfigSpec.IntValue PARTY_SIZE;
     public static final ModConfigSpec.BooleanValue SHARE_DRAGON_BALLS;
+    public static final ModConfigSpec.IntValue BALL_SLEEP_MINUTES;
     public static final ModConfigSpec.BooleanValue SHARE_QUESTS;
     public static final ModConfigSpec.BooleanValue DUELS;
 
@@ -48,6 +49,9 @@ public final class ServerConfig {
         SHARE_DRAGON_BALLS = builder
                 .comment("A Dragon Ball found by one member counts for the whole party.")
                 .define("shareDragonBalls", true);
+        BALL_SLEEP_MINUTES = builder
+                .comment("Minutes until a player can find Dragon Balls or call Shenron again after he was called.")
+                .defineInRange("dragonBallSleepMinutes", 10, 0, 1440);
         SHARE_QUESTS = builder
                 .comment("Members who stand together and are on the same quest step finish it together.")
                 .define("shareQuests", true);

@@ -18,6 +18,7 @@ public class PlayerState {
     private double formTraining;
     private long lastBlow = -1000;
     private int releasePercent = PlayerStatCalculator.BASE_RELEASE_PERCENT;
+    private boolean heldBack;
     private double unpaidTraining;
     private int recentTraining;
     private long trainedAt;
@@ -111,8 +112,15 @@ public class PlayerState {
         return releasePercent;
     }
 
-    public void setReleasePercent(int releasePercent) {
-        this.releasePercent = releasePercent;
+    /** The player chose this. Below their limit they are holding back, and stay there until they raise it again. */
+    public void chooseRelease(int percent, int limit) {
+        releasePercent = percent;
+        heldBack = percent < limit;
+    }
+
+    /** Power release follows its limit, unless the player is holding back. */
+    public void limitRelease(int limit) {
+        releasePercent = heldBack ? Math.min(releasePercent, limit) : limit;
     }
 
     public boolean tryAdjustRelease(long tick) {

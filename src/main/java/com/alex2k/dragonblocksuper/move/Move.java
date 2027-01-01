@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
  * @param size          radius of the energy in blocks
  * @param reach         how far it goes in blocks
  * @param learnCost     Training Points to learn it
- * @param unlockLevel   the level that teaches it, or 0 if only {@code Abilities.teach} does
+ * @param unlockLevel   the level from which seeing it is enough to be taught, or 0 if only {@code Abilities.teach} does
  */
 public record Move(Identifier id, MoveShape shape, int kiCost, float damage, int cooldownTicks, int chargeTicks,
                    float size, float reach, int learnCost, int unlockLevel) {

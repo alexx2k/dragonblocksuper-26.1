@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.move.Move;
 import com.alex2k.dragonblocksuper.move.Moves;
+import com.alex2k.dragonblocksuper.story.Story;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,12 +16,15 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Every move and skill, and the server rules for them: teaching (by the story, or an operator for now) and then
- * learning with Training Points.
+ * Every move and skill, and the server rules for them: seeing one, being taught it (by the story, or by seeing it at a
+ * high enough level) and then learning it with Training Points.
  */
 public final class Abilities {
     private static final Map<Identifier, Ability> ALL = new LinkedHashMap<>();
@@ -28,6 +32,10 @@ public final class Abilities {
     private static volatile Map<Identifier, Ability> current;
     private static final Identifier BASIC_KI_BLAST =
             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "basic_ki_blast");
+
+    private static final double SIGHT_RANGE = 32;
+    /** Cosine of the angle from the middle of the view within which something counts as watched. */
+    private static final double IN_VIEW = 0.5;
 
     // Costs are placeholders until balancing.
     public static final Ability FLIGHT = register("flight", Ability.Kind.SKILL, 150);
@@ -154,7 +162,7 @@ public final class Abilities {
             return;
         }
         var original = book(player);
-        var updated = original;
+        var updated = original.seen().isPresent() ? original : fromBeforeSeeing(player, original);
         for (Identifier basic : List.of(BLOCK.id(), DODGE.id(), BASIC_KI_BLAST)) {
             var ability = find(basic).orElse(null);
             if (ability != null) {
@@ -168,14 +176,66 @@ public final class Abilities {
         MoveEditing.grantLearned(player);
     }
 
-    /** Teaches whatever the player's level has reached. */
+    /**
+     * Levels used to teach by themselves. What was only offered that way waits until the player sees it. What they
+     * paid for, or were shown in the story, stays.
+     */
+    private static AbilityBook fromBeforeSeeing(ServerPlayer player, AbilityBook book) {
+        var taught = book.taught().stream().filter(id -> book.learned().contains(id)
+                || find(id).filter(ability -> ability.unlockLevel() > 0).isEmpty()
+                || id.equals(Moves.KI_WAVE.id()) && Story.sawKiWave(player)).toList();
+        var seen = new ArrayList<>(taught);
+        book.learned().stream().filter(id -> !seen.contains(id)).forEach(seen::add);
+        return new AbilityBook(taught, book.learned(), Optional.of(List.copyOf(seen)));
+    }
+
+    /**
+     * The player watched someone do this. From its level on they are taught it, now or when they get there. Something
+     * without a level still needs a teacher.
+     */
+    public static void witness(ServerPlayer player, Identifier ability) {
+        var book = book(player);
+        if (!book.saw(ability) && find(ability).isPresent()
+                && player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
+            player.setData(ModAttachments.ABILITIES, book.see(ability));
+            checkLevel(player);
+        }
+    }
+
+    /** Call when someone does this in the world. Everyone who is watching them has then seen it. */
+    public static void show(LivingEntity doer, Identifier ability) {
+        if (doer.level() instanceof ServerLevel level) {
+            for (var player : level.players()) {
+                if (player != doer && !book(player).saw(ability) && isWatching(player, doer)) {
+                    witness(player, ability);
+                }
+            }
+        }
+    }
+
+    public static boolean isWatching(ServerPlayer player, LivingEntity doer) {
+        var way = doer.getEyePosition().subtract(player.getEyePosition());
+        return player.level() == doer.level() && player.isAlive() && !player.isSpectator()
+                && !player.hasEffect(MobEffects.BLINDNESS) && way.lengthSqr() < SIGHT_RANGE * SIGHT_RANGE
+                && way.normalize().dot(player.getLookAngle()) > IN_VIEW && player.hasLineOfSight(doer);
+    }
+
+    /** What the player's level has reached, but nobody has shown them yet. */
+    public static List<Ability> unseen(Player player) {
+        int level = PlayerDataHelper.get(player).getLevel();
+        var book = book(player);
+        return all().stream().filter(ability -> ability.unlockLevel() > 0 && level >= ability.unlockLevel()
+                && !book.knows(ability) && !book.saw(ability.id())).toList();
+    }
+
+    /** Teaches whatever the player has seen and their level has reached. */
     public static void checkLevel(ServerPlayer player) {
         if (!player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
             return;
         }
         int level = PlayerDataHelper.get(player).getLevel();
         for (Ability ability : all()) {
-            if (ability.unlockLevel() > 0 && level >= ability.unlockLevel()) {
+            if (ability.unlockLevel() > 0 && level >= ability.unlockLevel() && book(player).saw(ability.id())) {
                 teach(player, ability);
             }
         }

@@ -33,7 +33,9 @@ public record CharacterKind(String id, List<Form> forms) {
     public static final CharacterKind BEAR_THIEF = kind("bear_thief",
             Form.of("bear_thief", 0, 0, 0, PUNCH, 12, "chop", 74));
     public static final CharacterKind MASTER_ROSHI = kind("master_roshi",
-            Form.of("roshi", 0.6F, 1.7F, 1.45F, PUNCH, 11, "kamehameha_charge", 66),
+            Form.of("roshi", 0.6F, 1.7F, 1.45F, PUNCH, 11, "kamehameha_charge", 66,
+                    "show_blast", 34, "show_wave", 96, "show_bomb", 72, "show_burst", 62, "show_barrage", 66,
+                    "show_flash", 56, "show_disc", 58, "show_heavy_blow", 46, "show_focus", 90),
             Form.of("roshi_bulk", 0.9F, 2.2F, 1.95F, PUNCH, 11, "kamehameha", 98));
     public static final CharacterKind FLYING_NIMBUS = kind("flying_nimbus",
             Form.of("flying_nimbus", 1.9F, 0.65F, 0.4F));

@@ -8,6 +8,7 @@ import com.alex2k.dragonblocksuper.party.Duels;
 import com.alex2k.dragonblocksuper.party.Parties;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
+import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
 import com.alex2k.dragonblocksuper.player.form.PlayerForm;
@@ -16,6 +17,8 @@ import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
+import com.alex2k.dragonblocksuper.story.Demonstration;
+import com.alex2k.dragonblocksuper.story.DragonHunt;
 import com.alex2k.dragonblocksuper.story.Quests;
 import com.alex2k.dragonblocksuper.story.Story;
 import com.mojang.brigadier.Command;
@@ -32,6 +35,8 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -52,6 +57,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /dbs set|add tp|ki &lt;number&gt; [players]
  * /dbs set race &lt;race&gt; [players]
  * /dbs learn|forget moves|skills &lt;name|all&gt; [players]
+ * /dbs balls add|remove &lt;1 to 7|all&gt; [players]
  * /dbs story get|reset [players]
  * /dbs story set &lt;quest&gt; &lt;step&gt; [players]
  * /dbs party invite|remove &lt;player&gt;, accept, decline, leave
@@ -90,6 +96,7 @@ public final class DBSCommands {
                 // it still costs Training Points.
                 .then(abilities("learn", true))
                 .then(abilities("forget", false))
+                .then(balls())
                 .then(story())
                 .then(character())
                 .then(party())
@@ -188,6 +195,32 @@ public final class DBSCommands {
             command.then(page);
         }
         return command;
+    }
+
+    /** The Dragon Balls a player has, for the search after Chapter 1. They are not items. */
+    private static LiteralArgumentBuilder<CommandSourceStack> balls() {
+        var command = operator("balls");
+        for (boolean add : new boolean[] {true, false}) {
+            var page = Commands.literal(add ? "add" : "remove");
+            for (int stars = 1; stars <= Journey.BALLS; stars++) {
+                int ball = 1 << stars - 1;
+                page.then(forPlayers(Commands.literal(Integer.toString(stars)), false, (player, n) -> changeBalls(player, ball, add)));
+            }
+            page.then(forPlayers(Commands.literal("all"), false, (player, n) -> changeBalls(player, Journey.ALL_BALLS, add)));
+            command.then(page);
+        }
+        return command;
+    }
+
+    private static Component changeBalls(ServerPlayer player, int balls, boolean add) {
+        int before = Journey.of(player).balls();
+        if (!DragonHunt.set(player, add ? before | balls : before & ~balls)) {
+            return Component.translatable("command.dragonblocksuper.unchanged", player.getDisplayName());
+        }
+        var have = IntStream.rangeClosed(1, Journey.BALLS).filter(Journey.of(player)::hasBall).mapToObj(Integer::toString)
+                .collect(Collectors.joining(", "));
+        return Component.translatable("command.dragonblocksuper.balls" + (DragonHunt.isOpen(player) ? "" : "_later"),
+                player.getDisplayName(), have.isEmpty() ? "0" : have);
     }
 
     /** For trying a form out. It skips the training, but not who the form is meant for. */
@@ -362,6 +395,7 @@ public final class DBSCommands {
         PlayerStatModifiers.apply(player);
         PlayerForms.checkProgressionUnlocks(player);
         Abilities.checkLevel(player);
+        Demonstration.levelReached(player);
         PlayerDataSync.sync(player);
     }
 }

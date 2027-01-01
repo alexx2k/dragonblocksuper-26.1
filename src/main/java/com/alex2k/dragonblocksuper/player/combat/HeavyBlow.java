@@ -11,6 +11,7 @@ import com.alex2k.dragonblocksuper.player.guard.Guard;
 import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
+import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import com.alex2k.dragonblocksuper.story.entity.StoryBoss;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import com.alex2k.dragonblocksuper.world.BrokenGround;
@@ -98,7 +99,8 @@ public final class HeavyBlow {
     }
 
     private static int cost(ServerPlayer player) {
-        return Math.round(KI_COST.value() * PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes()));
+        return Math.round(KI_COST.value() * PlayerStateHelper.kiEffort(player)
+                * PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes()));
     }
 
     private static boolean canPay(ServerPlayer player) {
@@ -154,6 +156,7 @@ public final class HeavyBlow {
             fighter.flying = new Flying(player, event.getEntity(), event.getNewDamage());
             fighter.nextUse = now + COOLDOWN.ticks();
             fighter.followUntil = 0;
+            Abilities.show(player, Abilities.HEAVY_BLOW.id());
         }
     }
 

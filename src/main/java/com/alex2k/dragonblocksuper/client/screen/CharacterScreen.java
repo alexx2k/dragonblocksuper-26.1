@@ -544,9 +544,10 @@ public class CharacterScreen extends Screen {
                             minecraft.options.keySprint.getTranslatedKeyMessage()),
                     () -> {
                         int maxKi = Math.max(1, ClientPlayerData.getMaxKi());
+                        float effort = ClientPlayerData.getKiEffort();
                         return Component.translatable(KEY + "flight_cost",
-                                PlayerStatCalculator.getFlightDrain(maxKi, false),
-                                PlayerStatCalculator.getFlightDrain(maxKi, true));
+                                String.format(Locale.ROOT, "%.1f", PlayerStatCalculator.getFlightDrain(maxKi, false, effort)),
+                                String.format(Locale.ROOT, "%.1f", PlayerStatCalculator.getFlightDrain(maxKi, true, effort)));
                     });
         }
         var dodge = taught(Abilities.DODGE);
@@ -554,7 +555,7 @@ public class CharacterScreen extends Screen {
             addAbilityCard(44, PixelIcon.DODGE, dodge,
                     () -> Component.translatable(KEY + "dodge_details", ModKeyMappings.DODGE.getTranslatedKeyMessage()),
                     () -> Component.translatable(KEY + "dodge_cost",
-                            PlayerStatCalculator.getDodgeCost(ClientPlayerData.getMaxKi()),
+                            PlayerStatCalculator.getDodgeCost(ClientPlayerData.getMaxKi(), ClientPlayerData.getKiEffort()),
                             String.format(Locale.ROOT, "%.1f", Dodge.COOLDOWN.value() / 20)));
         }
         var block = taught(Abilities.BLOCK);
@@ -691,11 +692,12 @@ public class CharacterScreen extends Screen {
 
     private static Component masteryDetails(PlayerForm form, int seconds) {
         float mastered = Math.min(1, seconds / (float) form.masterySeconds());
-        float drain = form.drain(seconds);
+        float effort = ClientPlayerData.getKiEffort();
+        float drain = form.drain(seconds) * effort;
         String stage = mastered < 1 ? "form_growing" : drain == 0 ? "form_controlled"
                 : form.controlSeconds() > 0 ? "form_controlling" : "form_mastered";
         return Component.translatable(KEY + stage, FormRadialScreen.multiplier(form.power(mastered)),
-                FormRadialScreen.multiplier(form.power(1)), percent(drain), percent(form.masteredDrainFraction()));
+                FormRadialScreen.multiplier(form.power(1)), percent(drain), percent(form.masteredDrainFraction() * effort));
     }
 
     private static String percent(float share) {

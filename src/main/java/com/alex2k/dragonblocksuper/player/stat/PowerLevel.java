@@ -36,7 +36,8 @@ public final class PowerLevel {
         if (entity instanceof ServerPlayer player) {
             var stats = PlayerDataHelper.get(player).getAttributes();
             float release = PlayerStateHelper.get(player).releasePercent() / 100.0F;
-            damage = 1 + PlayerStatCalculator.getMeleeDamageBonus(stats.getStrength()) * release
+            damage = PlayerStatCalculator.getMeleeReleaseFactor(release)
+                    + PlayerStatCalculator.getMeleeDamageBonus(stats.getStrength(), release)
                     + PlayerStatCalculator.getKiDamage(4, stats.getWillpower(), release);
             var form = PlayerForms.power(player);
             damage *= form.damage() * form.toughness() * TrainingWeights.damage(player);

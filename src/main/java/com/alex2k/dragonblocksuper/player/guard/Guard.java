@@ -202,7 +202,7 @@ public final class Guard {
 
         var data = PlayerDataHelper.get(player);
         PlayerResourceManager.addKi(data, -PlayerStatCalculator.getGuardCost(prevented, player.getMaxHealth(),
-                PlayerStatCalculator.getMaxKi(data.getAttributes())));
+                PlayerStatCalculator.getMaxKi(data.getAttributes()), PlayerStateHelper.kiEffort(player)));
         PlayerDataSync.sync(player);
         if (worn || data.getResources().getCurrentKi() <= 0) {
             state.shatter(tick, capacity(player));

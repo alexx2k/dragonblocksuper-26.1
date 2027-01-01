@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class PlayerStatModifiers {
     private static final Identifier STRENGTH = id("strength");
+    private static final Identifier RELEASE = id("release");
     private static final Identifier VITALITY = id("vitality");
     private static final Identifier AGILITY = id("agility");
 
@@ -30,7 +31,7 @@ public final class PlayerStatModifiers {
     public static void apply(ServerPlayer player) {
         var stats = PlayerDataHelper.get(player).getAttributes();
         var state = PlayerStateHelper.get(player);
-        state.setReleasePercent(Math.min(state.releasePercent(), PlayerStatCalculator.getMaxReleasePercent(stats.getControl())));
+        state.limitRelease(PlayerStatCalculator.getMaxReleasePercent(stats.getControl()));
         applyHeight(player);
         applyStrength(player);
         applyForm(player);
@@ -59,6 +60,8 @@ public final class PlayerStatModifiers {
         boolean trained = player.getMainHandItem().isEmpty()
                 && player.getData(ModAttachments.CHARACTER_APPEARANCE).created();
         update(player, Attributes.ATTACK_DAMAGE, MARTIAL_ARTS, trained ? MARTIAL_ARTS_DAMAGE : 0, Operation.ADD_VALUE);
+        update(player, Attributes.ATTACK_DAMAGE, RELEASE, PlayerStatCalculator.getMeleeReleaseFactor(release) - 1,
+                Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Multiplies everything a blow or step is made of. Not saved, like the form itself. */

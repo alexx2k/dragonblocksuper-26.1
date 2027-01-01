@@ -61,7 +61,6 @@ public final class DragonHunt {
     private static final int APART = 220;
     private static final int TRIES = 60;
     private static final double APPEAR_RANGE = 72;
-    private static final int SLEEP_TICKS = 24000;
     private static final int LONGEST_WISH = 20 * 90;
     /** Members of a party this close to whoever calls Shenron get their wish as well. */
     private static final double PARTY_RANGE = 48;
@@ -132,6 +131,10 @@ public final class DragonHunt {
         return player.level().getServer().overworld().getGameTime() < Journey.of(player).ballsReturn();
     }
 
+    private static long wakeUp(ServerPlayer player) {
+        return player.level().getServer().overworld().getGameTime() + ServerConfig.BALL_SLEEP_MINUTES.get() * 60L * 20;
+    }
+
     /** Which seven places a player looks in: those of whoever in the party made the most wishes. */
     private static int round(ServerPlayer player) {
         return partners(player).stream().mapToInt(mate -> Journey.of(mate).round())
@@ -140,6 +143,10 @@ public final class DragonHunt {
 
     /** About once a second for each player. */
     static void tick(ServerPlayer player) {
+        if (Journey.of(player).ballsReturn() > wakeUp(player)) {
+            // From when they slept longer.
+            player.setData(ModAttachments.JOURNEY, Journey.of(player).withBallsReturn(wakeUp(player)));
+        }
         var journey = Journey.of(player);
         var level = player.level().getServer().overworld();
         if (!isOpen(player) || asleep(player)) {
@@ -270,6 +277,11 @@ public final class DragonHunt {
         if (!isOpen(player) || !Journey.of(player).hasAllBalls() || calling(player).isPresent()) {
             return false;
         }
+        if (asleep(player)) {
+            long left = Journey.of(player).ballsReturn() - player.level().getServer().overworld().getGameTime();
+            player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.dragon_ball.asleep", Journey.minutes(left)));
+            return false;
+        }
         var level = player.level();
         Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot());
         Vec3 middle = player.position().add(ahead.scale(4));
@@ -304,7 +316,11 @@ public final class DragonHunt {
         // One Shenron for the whole party, with a wish for each.
         partners(player).stream().filter(mate -> mate.level() == level && mate.distanceTo(player) < PARTY_RANGE && mate.isAlive()
                 && Journey.of(mate).hasAllBalls() && calling(mate).isEmpty()).forEach(mate -> calling.waiting.add(mate.getUUID()));
-        wishers(calling).forEach(sky::addPlayer);
+        wishers(calling).forEach(wisher -> {
+            sky.addPlayer(wisher);
+            // Counts from now, whether or not they make a wish.
+            wisher.setData(ModAttachments.JOURNEY, Journey.of(wisher).withBallsReturn(wakeUp(wisher)));
+        });
         level.addFreshEntity(dragon);
         calling.actors.add(dragon);
         for (int stars = 1; stars <= Journey.BALLS; stars++) {
@@ -338,7 +354,7 @@ public final class DragonHunt {
                 calling.waiting.removeIf(id -> wishers.stream().noneMatch(player -> player.getUUID().equals(id)
                         && player.isAlive() && player.level() == calling.level && player.distanceTo(calling.dragon) < 64));
                 if (calling.waiting.isEmpty() || calling.ticks > LONGEST_WISH || calling.dragon.isRemoved()) {
-                    // The balls stay with whoever found them, so they can call again.
+                    // The balls stay with whoever found them, so they can call again once he has rested.
                     wishers(calling).forEach(player -> PacketDistributor.sendToPlayer(player, WishPayload.CLOSE));
                     calling.leaving = calling.waiting.isEmpty() ? 1 : FAREWELL;
                 } else if (calling.ticks == SPEECH) {
@@ -373,13 +389,13 @@ public final class DragonHunt {
             return;
         }
         var wish = Wish.values()[choice];
-        player.setData(ModAttachments.JOURNEY,
-                Journey.of(player).withWish(player.level().getServer().overworld().getGameTime() + SLEEP_TICKS));
+        player.setData(ModAttachments.JOURNEY, Journey.of(player).withWish(wakeUp(player)));
         player.setData(ModAttachments.BALL_PLACES, Map.of());
         calling.waiting.remove(player.getUUID());
         calling.dragon.play("speak");
         player.level().playSound(null, player.blockPosition(), ModSounds.DRAGON_WISH.get(), SoundSource.PLAYERS, 1, 1);
-        player.sendSystemMessage(Component.translatable("message.dragonblocksuper.dragon_ball.granted"));
+        player.sendSystemMessage(Component.translatable("message.dragonblocksuper.dragon_ball.granted",
+                ServerConfig.BALL_SLEEP_MINUTES.get()));
         Feats.grant(player, "wish");
         wish.grant(player);
         if (!calling.waiting.isEmpty()) {
@@ -404,9 +420,18 @@ public final class DragonHunt {
         calling.actors.forEach(Entity::discard);
     }
 
-    /** For operators and tests: gives a player every ball of their round. */
-    public static void giveAll(ServerPlayer player) {
-        player.setData(ModAttachments.JOURNEY, Journey.of(player).withBalls(Journey.ALL_BALLS));
+    /**
+     * For operators: which balls a player has, one bit for each. Giving some also wakes them, so they are of use at once.
+     * Returns whether that changed anything.
+     */
+    public static boolean set(ServerPlayer player, int balls) {
+        var journey = Journey.of(player);
+        if (balls == journey.balls() || calling(player).isPresent()) {
+            return false;
+        }
+        boolean more = (balls & ~journey.balls()) != 0;
+        player.setData(ModAttachments.JOURNEY, more ? journey.withBalls(balls).withBallsReturn(0) : journey.withBalls(balls));
+        return true;
     }
 
     static void clear() {

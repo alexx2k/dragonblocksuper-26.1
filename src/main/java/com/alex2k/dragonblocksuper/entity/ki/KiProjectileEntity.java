@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.move.KiAttacks;
 import com.alex2k.dragonblocksuper.move.MoveRelease;
+import com.alex2k.dragonblocksuper.move.MoveStyle;
 import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
@@ -118,6 +119,22 @@ public class KiProjectileEntity extends AbstractHurtingProjectile {
         disc.refreshDimensions();
         disc.quarry = quarry;
         return disc;
+    }
+
+    /** A harmless one from a teacher, to be watched: a blast, a bomb or a disc. */
+    public static KiProjectileEntity shown(ServerLevel level, LivingEntity owner, MoveStyle style, float size, int color) {
+        var shown = new KiProjectileEntity(ModEntities.KI_PROJECTILE.get(), level);
+        shown.setOwner(owner);
+        shown.damage = 0;
+        if (style == MoveStyle.BOMB) {
+            shown.impactType = KiImpactType.EXPLODE;
+            shown.blastRadius = size * 3;
+        }
+        shown.entityData.set(DATA_COLOUR, color);
+        shown.entityData.set(DATA_LOOK, MoveTrim.CLASSIC.packed() | (style == MoveStyle.DISC ? DISC_FLAG : 0));
+        shown.entityData.set(DATA_SIZE, size);
+        shown.refreshDimensions();
+        return shown;
     }
 
     /** Sends it off with its middle at the given point. */

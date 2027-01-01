@@ -64,7 +64,7 @@ public final class Dodge {
         var state = PlayerStateHelper.get(player).dodge();
         long tick = player.level().getGameTime();
         int maxKi = PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes());
-        int cost = PlayerStatCalculator.getDodgeCost(maxKi);
+        int cost = PlayerStatCalculator.getDodgeCost(maxKi, PlayerStateHelper.kiEffort(player));
         if (!state.isReady(tick) || PlayerDataHelper.get(player).getResources().getCurrentKi() < cost
                 || NeoForge.EVENT_BUS.post(new SkillUseEvent(player, Abilities.DODGE)).isCanceled()
                 || cost > 0 && !PlayerResourceManager.consumeKi(player, cost)) {

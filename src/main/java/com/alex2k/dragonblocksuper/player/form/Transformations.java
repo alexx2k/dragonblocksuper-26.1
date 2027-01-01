@@ -161,7 +161,7 @@ public final class Transformations {
         if (state.advanceTransformedTicks() % 20 != 0) {
             return;
         }
-        int drain = state.collectFormKi(maxKi(player) * (double) drainFraction);
+        int drain = state.collectFormKi(maxKi(player) * (double) drainFraction * PlayerStateHelper.kiEffort(player));
         if (drain > 0) {
             PlayerResourceManager.consumeKi(player, Math.min(drain, currentKi));
         }
@@ -198,7 +198,7 @@ public final class Transformations {
 
     private static int activationCost(ServerPlayer player, PlayerForm form) {
         float fraction = form.activation(PlayerForms.seconds(player, form));
-        return fraction == 0 ? 0 : Math.max(1, (int) (maxKi(player) * (double) fraction));
+        return fraction == 0 ? 0 : Math.max(1, (int) (maxKi(player) * (double) fraction * PlayerStateHelper.kiEffort(player)));
     }
 
     private static void activate(ServerPlayer player, PlayerState state, PlayerForm form) {

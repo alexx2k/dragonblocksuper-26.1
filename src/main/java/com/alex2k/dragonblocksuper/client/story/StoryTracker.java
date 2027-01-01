@@ -100,11 +100,12 @@ public final class StoryTracker {
 
     private static Component hunt() {
         var journey = Journey.of(Minecraft.getInstance().player);
+        long asleep = journey.ballsReturn() - Minecraft.getInstance().level.getGameTime();
+        if (asleep > 0) {
+            return Component.translatable(KEY + "balls_asleep", Journey.minutes(asleep));
+        }
         if (journey.hasAllBalls()) {
             return Component.translatable(KEY + "all_balls");
-        }
-        if (journey.ballsReturn() > Minecraft.getInstance().level.getGameTime()) {
-            return Component.translatable(KEY + "balls_asleep");
         }
         return Component.translatable(KEY + "count", Component.translatable(KEY + "hunt"),
                 Integer.bitCount(journey.balls()), Journey.BALLS);

@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.client.data;
 
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.move.MoveStats;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.move.PlayerMove;
@@ -99,6 +100,11 @@ public final class ClientPlayerData {
 
     public static int getMaxReleasePercent() {
         return maxReleasePercent;
+    }
+
+    /** Share of the usual Ki that things cost at the current power release. */
+    public static float getKiEffort() {
+        return maxReleasePercent <= 0 ? 1 : PlayerStatCalculator.getKiEffort(releasePercent, maxReleasePercent);
     }
 
     public static int getLevel() {

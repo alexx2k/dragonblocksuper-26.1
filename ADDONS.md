@@ -173,7 +173,7 @@ Every field but `move` is optional.
 | `size` | Radius of the energy in blocks |
 | `reach` | How far it goes in blocks |
 | `training_points` | What it costs to learn |
-| `level` | The level that teaches it. 0 means something else has to |
+| `level` | The level from which it can be taught, once the player has seen it. Roshi shows it at Kame House. 0 means something else has to teach it |
 
 The mod's own moves:
 
@@ -223,8 +223,8 @@ Everyone has the Basic Ki Blast from the start, so its TP and level do nothing.
 | `ki_sense` | `range` | 24 | How far level 1 reaches, in blocks |
 | | `range_per_level` | 26 | How much further each level reaches |
 | | `upgrade_price` | 1 | Multiplies the Training Points of all its upgrades |
-| `flight` | `ki_cost` | 0.015 | Share of maximum Ki per second |
-| | `sprint_ki_cost` | 0.04 | The same while sprinting |
+| `flight` | `ki_cost` | 0.01 | Ki per second, as a share of a new fighter's maximum. More Ki raises it only a little |
+| | `sprint_ki_cost` | 0.025 | The same while sprinting |
 | | `speed` | 1 | 2 is twice as fast |
 
 Each setting has limits, such as 0 to 100 for `reduction`. A number outside them is moved to the nearest limit.
@@ -459,7 +459,7 @@ static final Move TRIPLE_BLAST = new Move(
         0.2F,    // radius in blocks
         48,      // reach in blocks
         60,      // Training Points to learn it
-        5);      // level that teaches it, or 0 to teach it yourself
+        5);      // level from which Roshi shows it, or 0 to teach it yourself
 
 // In the mod constructor:
 Moves.register(TRIPLE_BLAST);
@@ -537,6 +537,7 @@ Abilities.register(SECOND_WIND, player -> {
 - `Abilities.teach(player, ability)` teaches a move or skill from your code. For a move, get its ability with `Abilities.find(move.id())`. A quest does it with `teaches`.
 
 - `Abilities.grant(player, ability)` teaches it and learns it at once, for free.
+- `Abilities.show(doer, id)` is for a character or player who performs it: everyone watching has then seen it. `Abilities.witness(player, id)` does the same for one player. Whoever has seen it is taught it as soon as their level is high enough. Players who use a move show it to others by themselves.
 
 ### A skill with upgrades
 
@@ -811,6 +812,7 @@ In a world with cheats:
 | `/dbs learn forms myaddon:violet_dawn` | Unlocks a form |
 | `/dbs forget moves …`, `/dbs forget skills …` | Takes it away again |
 | `/dbs add tp 1000` | Gives Training Points |
+| `/dbs balls add all` | Gives every Dragon Ball. A number from 1 to 7 gives one, `remove` takes them away |
 | `/dbs story get` | Your quest and step |
 | `/dbs story set myaddon:camp_supper 2` | Goes to the second step. What came before counts as done, without rewards |
 | `/dbs story reset` | Starts the story over |

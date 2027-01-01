@@ -9,7 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.common.NeoForge;
 
 final class ExampleSkills {
-    /** A new skill: slow healing. Level 10 teaches it, and it costs 80 Training Points to learn. */
+    /** A new skill: slow healing. Roshi shows it from level 10, and it costs 80 Training Points to learn. */
     static final Ability SECOND_WIND =
             new Ability(ExampleAddon.id("second_wind"), Ability.Kind.SKILL, 80, 10);
     /** A number that edit files can change. Read it each time with value(). */

@@ -35,6 +35,11 @@ public record PowerControlPayload(Action action) implements CustomPacketPayload 
             return;
         }
 
+        if (payload.action() == Action.DESCEND) {
+            // Only leaves the form. Power release stays where it was.
+            Transformations.descend(player);
+            return;
+        }
         var state = PlayerStateHelper.get(player);
         int current = state.releasePercent();
         int cap = PlayerStatCalculator.getMaxReleasePercent(PlayerDataHelper.get(player).getAttributes().getControl());
@@ -43,15 +48,13 @@ public record PowerControlPayload(Action action) implements CustomPacketPayload 
         int next = switch (payload.action()) {
             case RAISE -> Math.min(cap, current + step);
             case LOWER -> Math.max(minimum, current - step);
-            case DESCEND -> minimum;
+            case DESCEND -> current;
         };
-        if (payload.action() == Action.DESCEND) {
-            Transformations.descend(player);
-        } else if (next != current && !state.tryAdjustRelease(player.level().getGameTime())) {
+        if (next != current && !state.tryAdjustRelease(player.level().getGameTime())) {
             return;
         }
+        state.chooseRelease(next, cap);
         if (next != current) {
-            state.setReleasePercent(next);
             PlayerStatModifiers.applyStrength(player);
             PlayerDataSync.sync(player);
         }

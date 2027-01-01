@@ -54,7 +54,7 @@ final class CharacterClip {
         var clips = new HashMap<String, CharacterClip>();
         for (var entry : json.entrySet()) {
             String name = entry.getKey();
-            boolean needsBothHands = name.startsWith("kamehameha") || name.equals("power_up");
+            boolean needsBothHands = name.startsWith("kamehameha") || name.startsWith("show_") || name.equals("power_up");
             clips.put(name, new CharacterClip(mesh, entry.getValue().getAsJsonArray(), needsBothHands));
         }
         return Map.copyOf(clips);

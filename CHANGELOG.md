@@ -19,7 +19,12 @@ The first alpha with all of Chapter 1.
 - 62 sounds for Ki, auras, fighting, Shenron, the radar, dinosaurs and robots. All are made from public domain recordings, see [CREDITS_SOUNDS.md](CREDITS_SOUNDS.md)
 - Three more attacks: the Ki Barrage, the Solar Flare and the cutting Ki Disc
 - More for your own moves: shapes, trails, voices and move codes to share them
-- Collectable Dragon Balls after Chapter 1, with a wish from Shenron. The balls scatter again afterwards
+- Collectable Dragon Balls after Chapter 1, with a wish from Shenron. The balls scatter again afterwards, and rest for 10 minutes
+- You can only learn a move or skill you have seen. Roshi shows you the next one at Kame House when your level is high enough
+- More maximum Ki, and Ki recovers faster: about 5 seconds to charge a full bar, 40 at rest
+- Flying costs less Ki, and lasts longer the more Ki you have
+- Power release scales all melee damage, and rises with your limit by itself unless you lowered it. Holding back makes everything cost less Ki
+- `/dbs balls` gives and takes Dragon Balls, for operators
 - Sparring with Goku, Yamcha and Roshi, and rematches against the bosses, with best times
 - Dinosaur Island: a stony island far out at sea with tyrannosaurs, raptors, horned grazers and old bones. Roshi has a map
 - Desert bandits in dry lands and Pilaf's patrol robots around his castle

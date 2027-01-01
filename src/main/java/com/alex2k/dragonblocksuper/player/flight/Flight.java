@@ -12,6 +12,7 @@ import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
+import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,9 +33,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class Flight {
     private static final Identifier GRANT = Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "flight");
-    /** Ki per second, as a share of the maximum. */
-    public static final SkillSetting KI_COST = SkillSetting.register(Abilities.FLIGHT, "ki_cost", 0.015F, 0, 1);
-    public static final SkillSetting SPRINT_KI_COST = SkillSetting.register(Abilities.FLIGHT, "sprint_ki_cost", 0.04F, 0, 1);
+    /** Ki per second, as a share of a new fighter's maximum. See {@link PlayerStatCalculator#getFlightDrain}. */
+    public static final SkillSetting KI_COST = SkillSetting.register(Abilities.FLIGHT, "ki_cost", 0.01F, 0, 1);
+    public static final SkillSetting SPRINT_KI_COST = SkillSetting.register(Abilities.FLIGHT, "sprint_ki_cost", 0.025F, 0, 1);
     /** 2 is twice as fast. */
     public static final SkillSetting SPEED = SkillSetting.register(Abilities.FLIGHT, "speed", 1, 0.1F, 5);
     private static final float VANILLA_FLYING_SPEED = 0.05F;
@@ -105,9 +106,9 @@ public final class Flight {
     }
 
     private static void drain(ServerPlayer player, PlayerState state, int maxKi) {
-        int perSecond = PlayerStatCalculator.getFlightDrain(maxKi, player.isSprinting());
+        float perSecond = PlayerStatCalculator.getFlightDrain(maxKi, player.isSprinting(), PlayerStateHelper.kiEffort(player));
         // Counted per tick, so tapping flight on and off is never free.
-        int due = state.addFlightCost(perSecond / 20.0F, player.tickCount % 5 == 0);
+        int due = state.addFlightCost(perSecond / 20, player.tickCount % 5 == 0);
         if (due > 0) {
             var data = PlayerDataHelper.get(player);
             PlayerResourceManager.addKi(data, -due);

@@ -46,6 +46,7 @@ public final class StoryEvents {
             PacketDistributor.sendToAllPlayers(StorySyncPayload.of(server));
         }
         Encounters.tick(server);
+        Demonstration.tick();
         DragonHunt.tick(server);
     }
 
@@ -62,6 +63,7 @@ public final class StoryEvents {
             Story.refresh(player);
             player.syncData(ModAttachments.STORY);
             Feats.catchUp(player);
+            Demonstration.remind(player);
         }
     }
 
@@ -79,6 +81,7 @@ public final class StoryEvents {
     public static void stop(ServerStoppedEvent event) {
         MISSING_SITES.clear();
         Encounters.clear();
+        Demonstration.clear();
         DragonHunt.clear();
         StorySites.clear();
     }

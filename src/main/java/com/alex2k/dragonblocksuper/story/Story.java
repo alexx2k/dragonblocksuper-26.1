@@ -56,12 +56,13 @@ public final class Story {
     public static final Identifier FINALE = StorySites.id("ch1/full_moon");
     public static final Identifier WISH = StorySites.id("ch1/emperors_wish");
     private static final Identifier MOUNTAIN = StorySites.id("ch1/fire_mountain");
+    private static final Identifier TURTLE_HERMIT = StorySites.id("ch1/turtle_hermit");
     private static final Identifier SAIYAN_ASIDE = StorySites.id("you");
     private static final Identifier ROSHI = StorySites.id("master_roshi");
     private static final double TALK_RANGE = 10;
     private static final double SHARE_RANGE = 48;
 
-    private enum Kind { TALK, DELIVER, PLAIN }
+    private enum Kind { TALK, DELIVER, SHOW, PLAIN }
 
     /** Dialogue a player has open. Only the server's own record of it counts when the client says it was closed. */
     private record Dialogue(int id, Kind kind, Identifier quest, int step, StoryNpc npc) {
@@ -136,6 +137,13 @@ public final class Story {
         return progress(player).quest().filter(FIRST_LESSON::equals).isPresent();
     }
 
+    /** Whether the player has watched Roshi put out the fire, where the Ki Wave is taught. */
+    public static boolean sawKiWave(Player player) {
+        var progress = progress(player);
+        return progress.completed().contains(MOUNTAIN) || progress.quest().filter(MOUNTAIN::equals).flatMap(Quests::find)
+                .filter(quest -> progress.isPast(quest, "step4")).isPresent();
+    }
+
     static boolean needsProp(ServerPlayer player, Identifier site) {
         var progress = progress(player);
         return current(progress).map(quest -> quest.steps().get(progress.step()))
@@ -188,6 +196,14 @@ public final class Story {
         if (npc.npcId().equals(ROSHI) && Nimbus.earned(player)) {
             if (Abilities.grant(player, Abilities.KI_SENSE)) {
                 say(player, ROSHI, "npc.dragonblocksuper.master_roshi.ki_sense");
+                return;
+            }
+            if (Demonstration.isBusy(npc)) {
+                return;
+            }
+            if (Demonstration.next(player, npc).isPresent()) {
+                // He begins once they have stopped reading.
+                open(player, Kind.SHOW, null, 0, npc, List.of(ROSHI), ignored -> "npc.dragonblocksuper.master_roshi.show");
                 return;
             }
             if (!player.getInventory().contains(stack -> stack.is(ModItems.FLYING_NIMBUS))) {
@@ -256,8 +272,14 @@ public final class Story {
         }
         OPEN.remove(player.getUUID());
         if (dialogue.kind() == Kind.PLAIN || !canPlay(player) || dialogue.npc().isRemoved()
-                || dialogue.npc().level() != player.level() || player.distanceTo(dialogue.npc()) > TALK_RANGE
-                || !progress(player).isOn(dialogue.quest(), dialogue.step())) {
+                || dialogue.npc().level() != player.level() || player.distanceTo(dialogue.npc()) > TALK_RANGE) {
+            return;
+        }
+        if (dialogue.kind() == Kind.SHOW) {
+            Demonstration.start(player, dialogue.npc());
+            return;
+        }
+        if (!progress(player).isOn(dialogue.quest(), dialogue.step())) {
             return;
         }
         if (dialogue.kind() == Kind.TALK) {
@@ -359,6 +381,9 @@ public final class Story {
             player.level().playSound(null, player.blockPosition(), ModSounds.STORY_QUEST_DONE.get(), SoundSource.PLAYERS,
                     0.7F, 1.0F);
             PlayerForms.checkProgressionUnlocks(player);
+            if (id.equals(TURTLE_HERMIT)) {
+                Demonstration.remind(player);
+            }
         }
         NeoForge.EVENT_BUS.post(new QuestStepEvent(player, id, step.name(), last));
         if (speak) {
