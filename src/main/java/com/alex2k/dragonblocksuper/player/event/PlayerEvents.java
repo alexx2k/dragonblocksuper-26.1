@@ -57,6 +57,8 @@ public class PlayerEvents {
             Abilities.grantBasics(serverPlayer);
             serverPlayer.syncData(ModAttachments.ABILITIES);
             serverPlayer.syncData(ModAttachments.MOVE_BOOK);
+            serverPlayer.syncData(ModAttachments.SKILL_LEVELS);
+            serverPlayer.syncData(ModAttachments.IMAGE_LEVELS);
             PlayerDataSync.sync(serverPlayer);
         }
     }

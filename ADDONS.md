@@ -220,6 +220,9 @@ Everyone has the Basic Ki Blast from the start, so its TP and level do nothing.
 | | `ki_cost` | 0.06 | Share of maximum Ki, for the blow and for each time the attacker follows |
 | | `follows` | 2 | How often one can follow in a row |
 | | `wall_damage` | 0.5 | Part of the blow's damage that a wall does on top |
+| `ki_sense` | `range` | 24 | How far level 1 reaches, in blocks |
+| | `range_per_level` | 26 | How much further each level reaches |
+| | `upgrade_price` | 1 | Multiplies the Training Points of all its upgrades |
 | `flight` | `ki_cost` | 0.015 | Share of maximum Ki per second |
 | | `sprint_ki_cost` | 0.04 | The same while sprinting |
 | | `speed` | 1 | 2 is twice as fast |
@@ -296,7 +299,8 @@ The files are in [`data/dragonblocksuper/quest/ch1`](src/main/resources/data/dra
 
 | Quest | Needs | Steps |
 |---|---|---|
-| `ch1/radar_girl` | | talk, deliver, encounter, upgrade, talk |
+| `ch1/first_lesson` | | talk, encounter, talk |
+| `ch1/radar_girl` | `first_lesson` | talk, deliver, encounter, upgrade, talk |
 | `ch1/lost_turtle` | `radar_girl` | reach, encounter, talk |
 | `ch1/turtle_hermit` | `lost_turtle` | reach, talk, interact, encounter, talk |
 | `ch1/oolong` | `turtle_hermit` | reach, talk, encounter, encounter, talk |
@@ -532,6 +536,22 @@ Abilities.register(SECOND_WIND, player -> {
 - `SkillSetting` is a number that `skill_edit` files can change, here with the normal value 1 and limits of 0 and 20. Read `value()` each time and never keep a copy, because `/reload` can change it. `ticks()` is the same as a whole number.
 - `Abilities.teach(player, ability)` teaches a move or skill from your code. For a move, get its ability with `Abilities.find(move.id())`. A quest does it with `teaches`.
 
+- `Abilities.grant(player, ability)` teaches it and learns it at once, for free.
+
+### A skill with upgrades
+
+```java
+// In the mod constructor, after registering the skill. Level 2 costs 100 Training Points, level 3 costs 200:
+SkillLevels.register(SECOND_WIND, 100, 200);
+
+// Where it matters:
+player.heal(HEALING.value() * SkillLevels.of(player, SECOND_WIND));
+```
+
+The Skills tab then offers each level. `SkillLevels.of` is 0 for someone who has not learned the skill, and 1 to begin with. Levels are saved with the player. `upgrade_price` is added to the skill's settings by itself.
+
+Put entity types without Ki, such as robots, in the tag `data/dragonblocksuper/tags/entity_type/no_ki.json`. Ki Sense does not feel them.
+
 ### Adding to a skill of the mod
 
 ```java
@@ -720,6 +740,8 @@ To let players fight it again from the journal, once they finished a quest:
 Challenges.register(new Challenges.Challenge(
         MyAddon.id("husk_ambush"), MyAddon.id("hermit_camp"), MyAddon.id("hermits_favour"), 30, false));
 ```
+
+The last value can also be a `Challenges.Kind`: `FIGHT`, `SPAR`, or `CHORE` for work, which pays more with a training weight on.
 
 ## Events
 

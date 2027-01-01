@@ -6,6 +6,7 @@ import com.alex2k.dragonblocksuper.client.combat.LockOn;
 import com.alex2k.dragonblocksuper.client.data.ClientPlayerData;
 import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.screen.CharacterScreen;
+import com.alex2k.dragonblocksuper.client.sense.SenseHud;
 import com.alex2k.dragonblocksuper.move.MoveBook;
 import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
@@ -96,6 +97,9 @@ public class ClientInputHandler {
         }
         if (consumePress(ModKeyMappings.LOCK_ON) && free) {
             LockOn.toggle(inputPlayer);
+        }
+        if (consumePress(ModKeyMappings.KI_SENSE) && free && Abilities.has(inputPlayer, Abilities.KI_SENSE)) {
+            SenseHud.toggle(inputPlayer);
         }
         handleMoveSlots(free);
         handleFireInput(free && !blocking);

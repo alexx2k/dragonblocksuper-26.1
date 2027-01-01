@@ -19,7 +19,6 @@ final class NimbusRings extends Encounter {
     private static final List<BlockPos> COURSE = List.of(new BlockPos(0, 9, 15), new BlockPos(15, 12, 15),
             new BlockPos(19, 14, 0), new BlockPos(9, 12, -15), new BlockPos(-8, 9, -10));
     private static final DustParticleOptions GOLD = new DustParticleOptions(0xFFCF36, 2);
-    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
     private static final double RADIUS = 2.5;
     private Vec3 center;
     private Vec3 side;
@@ -79,10 +78,8 @@ final class NimbusRings extends Encounter {
 
     private void show(ServerPlayer player) {
         Vec3 delta = center.subtract(player.position());
-        double turns = Math.atan2(-delta.x, delta.z) / (2 * Math.PI) - player.getYRot() / 360.0;
-        String arrow = ARROWS[Math.floorMod(Math.round(turns * ARROWS.length), ARROWS.length)];
         player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.nimbus.ring",
-                count() + 1, arrow, Math.round(delta.length()), (int) Math.floor(center.y)));
+                count() + 1, arrowTo(player, center), Math.round(delta.length()), (int) Math.floor(center.y)));
         for (int i = 0; i < 28; i++) {
             double angle = i * Math.PI / 14;
             Vec3 point = center.add(side.scale(RADIUS * Math.cos(angle))).add(0, RADIUS * Math.sin(angle), 0);

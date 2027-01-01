@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.client.ki;
 
+import com.alex2k.dragonblocksuper.client.pole.PoleArms;
 import com.alex2k.dragonblocksuper.client.aura.AuraPainter;
 import com.alex2k.dragonblocksuper.client.guard.GuardPose;
 import com.alex2k.dragonblocksuper.move.MoveCast;
@@ -246,6 +247,7 @@ public final class KiPreview {
         avatar.isCrouching = false;
         avatar.attackTime = 0;
         avatar.setRenderData(GuardPose.RAISE, null);
+        PoleArms.drop(avatar);
         CastClientEvents.wear(avatar, frame);
         avatar.rightHandItemState.clear();
         avatar.leftHandItemState.clear();

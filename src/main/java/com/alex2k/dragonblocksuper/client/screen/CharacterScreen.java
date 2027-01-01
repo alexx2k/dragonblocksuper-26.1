@@ -23,11 +23,14 @@ import com.alex2k.dragonblocksuper.move.PlayerMove;
 import com.alex2k.dragonblocksuper.network.FormSelectionPayload;
 import com.alex2k.dragonblocksuper.network.FormWheelPayload;
 import com.alex2k.dragonblocksuper.network.LearnAbilityPayload;
+import com.alex2k.dragonblocksuper.network.RaiseSkillPayload;
 import com.alex2k.dragonblocksuper.network.MoveActionPayload;
 import com.alex2k.dragonblocksuper.network.RedeemAttributePayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
 import com.alex2k.dragonblocksuper.player.ability.AbilityBook;
+import com.alex2k.dragonblocksuper.player.ability.SkillLevels;
+import com.alex2k.dragonblocksuper.player.sense.KiSense;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.dodge.Dodge;
@@ -77,7 +80,8 @@ public class CharacterScreen extends Screen {
 
     /** These have cards of their own that show live numbers. */
     private static final List<Identifier> BUILT_IN_SKILLS =
-            List.of(Abilities.FLIGHT.id(), Abilities.DODGE.id(), Abilities.BLOCK.id());
+            List.of(Abilities.FLIGHT.id(), Abilities.DODGE.id(), Abilities.BLOCK.id(), Abilities.KI_SENSE.id(),
+                    Abilities.IMAGE_TRAINING.id());
 
     private enum Tab { STATS, SKILLS, MOVES, FORMS, QUESTS }
 
@@ -91,6 +95,7 @@ public class CharacterScreen extends Screen {
     private final List<MoveRow> moveRows = new ArrayList<>();
     private final List<FormRow> formRows = new ArrayList<>();
     private final Map<Ability, ClassicButton> learnButtons = new LinkedHashMap<>();
+    private final Map<Ability, ClassicButton> raiseButtons = new LinkedHashMap<>();
     // Cards that do not fit are scrolled to, one at a time.
     private int firstCard;
     private int cardCount;
@@ -236,6 +241,8 @@ public class CharacterScreen extends Screen {
             rebuildWidgets();
         } else if (!FormState.of(minecraft.player).equals(shownForms)) {
             rebuildWidgets();
+        } else if (tab == Tab.SKILLS && !levels().equals(shownLevels)) {
+            rebuildWidgets();
         }
         refreshButtons();
     }
@@ -247,6 +254,14 @@ public class CharacterScreen extends Screen {
             button.setTooltip(Tooltip.create(missing > 0 ? Component.translatable(KEY + "need_more", missing)
                     : Component.translatable(KEY + "learn_tooltip", Component.translatable(ability.translationKey()),
                             ability.cost())));
+        });
+        raiseButtons.forEach((skill, button) -> {
+            int next = SkillLevels.of(minecraft.player, skill) + 1;
+            int missing = SkillLevels.cost(skill, next) - ClientPlayerData.getTrainingPoints();
+            button.setLocked(missing > 0);
+            button.setTooltip(Tooltip.create(missing > 0 ? Component.translatable(KEY + "need_more", missing)
+                    : Component.translatable(KEY + "raise_tooltip", Component.translatable(skill.translationKey()), next,
+                            SkillLevels.cost(skill, next))));
         });
         upgradeButtons.forEach((attribute, button) -> {
             button.setLocked(!affordable(attribute));
@@ -510,8 +525,16 @@ public class CharacterScreen extends Screen {
         return Abilities.find(skill.id()).filter(shownBook::knows).orElse(null);
     }
 
+    private Map<Identifier, Integer> shownLevels = Map.of();
+
+    private Map<Identifier, Integer> levels() {
+        return minecraft.player == null ? Map.of()
+                : minecraft.player.getExistingData(ModAttachments.SKILL_LEVELS).orElse(Map.of());
+    }
+
     /** Everything a fighter can do that is not an attack. */
     private void buildSkills() {
+        shownLevels = Map.copyOf(levels());
         startCards(CARDS_END);
         var flight = taught(Abilities.FLIGHT);
         if (flight != null) {
@@ -539,6 +562,22 @@ public class CharacterScreen extends Screen {
             addAbilityCard(44, PixelIcon.BLOCK, block,
                     () -> Component.translatable(KEY + "block_details", ModKeyMappings.BLOCK.getTranslatedKeyMessage()),
                     () -> Component.translatable(KEY + "block_cost", Math.round(Guard.REDUCTION.value())));
+        }
+        var sense = taught(Abilities.KI_SENSE);
+        if (sense != null) {
+            addAbilityCard(53, PixelIcon.SENSE, sense,
+                    () -> Component.translatable(KEY + "sense_details", ModKeyMappings.KI_SENSE.getTranslatedKeyMessage(),
+                            KiSense.range(Math.max(1, SkillLevels.of(minecraft.player, sense)))),
+                    () -> {
+                        int level = Math.max(1, SkillLevels.of(minecraft.player, sense));
+                        return level >= SkillLevels.most(sense) ? Component.translatable(KEY + "sense_level." + level)
+                                : Component.translatable(KEY + "sense_next", Component.translatable(KEY + "sense_level." + (level + 1)),
+                                        KiSense.range(level + 1));
+                    });
+        }
+        var image = taught(Abilities.IMAGE_TRAINING);
+        if (image != null) {
+            addAbilityCard(44, PixelIcon.MEDITATE, image, () -> Component.translatable(KEY + "image_details"), () -> null);
         }
         for (Ability ability : Abilities.all()) {
             if (ability.kind() == Ability.Kind.SKILL && !BUILT_IN_SKILLS.contains(ability.id()) && shownBook.knows(ability)) {
@@ -733,8 +772,19 @@ public class CharacterScreen extends Screen {
                     pressed -> ClientPacketDistributor.sendToServer(new LearnAbilityPayload(ability.id())));
             learnButtons.put(ability, addRenderableWidget(button));
         }
-        cards.add(new Card(offset, height, icon, Component.translatable(ability.translationKey()), detail, extra,
-                buttonWidth));
+        Component name = Component.translatable(ability.translationKey());
+        int level = SkillLevels.of(minecraft.player, ability);
+        if (level > 0 && SkillLevels.most(ability) > 1) {
+            name = Component.translatable(KEY + "skill_level", name, level, SkillLevels.most(ability));
+            if (level < SkillLevels.most(ability)) {
+                buttonWidth = 86;
+                var button = new ClassicButton(left + TABLE_X + TABLE_WIDTH - buttonWidth - 2, top + offset + 2, buttonWidth, 13,
+                        Component.translatable(KEY + "raise", SkillLevels.cost(ability, level + 1)), ClassicButton.Style.NORMAL,
+                        pressed -> ClientPacketDistributor.sendToServer(new RaiseSkillPayload(ability.id(), level + 1)));
+                raiseButtons.put(ability, addRenderableWidget(button));
+            }
+        }
+        cards.add(new Card(offset, height, icon, name, detail, extra, buttonWidth));
     }
 
     private void drawCards(GuiGraphicsExtractor g, int mouseX, int mouseY) {

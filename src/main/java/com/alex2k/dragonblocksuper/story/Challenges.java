@@ -6,6 +6,7 @@ import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
 import com.alex2k.dragonblocksuper.player.progression.Feats;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,13 +28,24 @@ public final class Challenges {
     public static final int PAID_WINS = 3;
     private static final int DAY = 24000;
 
+    public enum Kind { FIGHT, SPAR, CHORE }
+
     /**
      * @param encounter what is fought. Also its ID
      * @param quest     the quest that has to be finished first
      * @param reward    Training Points for the first win of a day
-     * @param spar      a friendly match, in which nobody is beaten for real
+     * @param kind      a real fight, a friendly match in which nobody is beaten for real, or work, which pays more with
+     *                  a training weight on
      */
-    public record Challenge(Identifier encounter, Identifier site, Identifier quest, int reward, boolean spar) {
+    public record Challenge(Identifier encounter, Identifier site, Identifier quest, int reward, Kind kind) {
+        public Challenge(Identifier encounter, Identifier site, Identifier quest, int reward, boolean spar) {
+            this(encounter, site, quest, reward, spar ? Kind.SPAR : Kind.FIGHT);
+        }
+
+        public boolean spar() {
+            return kind == Kind.SPAR;
+        }
+
         public String nameKey() {
             return "challenge." + encounter.getNamespace() + "." + encounter.getPath();
         }
@@ -54,7 +66,12 @@ public final class Challenges {
         own("yamcha", StorySites.HIDEOUT, "desert_bandit", 55, false);
         own("pilaf_machine", StorySites.CASTLE, "emperors_wish", 75, false);
         own("great_ape", StorySites.CASTLE, "full_moon", 90, false);
+        register(new Challenge(StorySites.id("milk_round"), StorySites.VILLAGE, StorySites.id("ch1/turtle_hermit"), 45, Kind.CHORE));
+        register(new Challenge(StorySites.id("ploughing"), StorySites.CAMP, StorySites.id("ch1/turtle_hermit"), 40, Kind.CHORE));
     }
+
+    static final Identifier MILK_ROUND = StorySites.id("milk_round");
+    static final Identifier PLOUGHING = StorySites.id("ploughing");
 
     private Challenges() {
     }
@@ -94,6 +111,12 @@ public final class Challenges {
         return paid >= PAID_WINS ? 0 : challenge.reward() >> paid;
     }
 
+    /** Whether Roshi's chores are still to be done today, for someone he may ask. */
+    static boolean choresWait(Player player) {
+        return ALL.stream().filter(challenge -> challenge.kind() == Kind.CHORE && challenge.isOpen(player))
+                .anyMatch(challenge -> Journey.of(player).paid(challenge.encounter(), day(player)) == 0);
+    }
+
     /** The player asked for a fight, or for none. */
     public static void choose(ServerPlayer player, Identifier encounter) {
         var challenge = find(encounter).filter(found -> found.isOpen(player)).orElse(null);
@@ -124,7 +147,12 @@ public final class Challenges {
         }
         var journey = Journey.of(player);
         Integer best = journey.best().get(encounter);
+        int reward = reward(player, challenge);
         player.setData(ModAttachments.JOURNEY, journey.withWin(encounter, ticks));
+        if (challenge.kind() == Kind.CHORE) {
+            reward = Math.round(reward * TrainingWeights.training(player));
+            Feats.grant(player, "chores");
+        }
         if (challenge.spar()) {
             Feats.grant(player, "sparring");
             if (Journey.of(player).wins().keySet().containsAll(ALL.stream().filter(Challenge::spar)
@@ -135,7 +163,6 @@ public final class Challenges {
         if (!isOn(player, encounter)) {
             return;
         }
-        int reward = reward(player, challenge);
         player.setData(ModAttachments.CHALLENGE, NONE);
         var time = Component.translatable("message.dragonblocksuper.challenge." + (best != null && ticks < best
                 ? "won_best" : "won"), Component.translatable(challenge.nameKey()), time(ticks));

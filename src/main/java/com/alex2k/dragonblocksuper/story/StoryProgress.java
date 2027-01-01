@@ -67,6 +67,13 @@ public record StoryProgress(Optional<Identifier> quest, int step, String name, i
         return new StoryProgress(Optional.empty(), 0, "", 0, completed);
     }
 
+    /** Counts a quest as done without touching the current one. */
+    StoryProgress skip(Identifier id) {
+        var done = new ArrayList<>(completed);
+        done.addFirst(id);
+        return new StoryProgress(quest, step, name, count, List.copyOf(done));
+    }
+
     StoryProgress withCount(int value) {
         return new StoryProgress(quest, step, name, value, completed);
     }

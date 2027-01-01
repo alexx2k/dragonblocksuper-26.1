@@ -34,10 +34,13 @@ public final class Encounters {
     private static final Map<Identifier, Integer> PAUSED = new HashMap<>();
 
     static {
+        register("sense_lesson", SenseLesson.FINDS, SenseLesson::new);
         register("goku_spar", GokuSpar.HITS, GokuSpar::new);
         register("bear_thief", 0, BearFight::new);
         register("nimbus_rings", 5, NimbusRings::new);
         ChapterFights.register();
+        register("milk_round", MilkRound.STOPS, MilkRound::new);
+        register("ploughing", Ploughing.TILES, Ploughing::new);
         SparFight.register();
         scene("first_kamehameha", ChapterScene::mountain);
         scene("theft", ChapterScene::theft);
@@ -88,6 +91,11 @@ public final class Encounters {
     /** For addons too. Call it while the game loads, on both sides. IDs are permanent once released. */
     public static void register(Identifier id, Type type) {
         TYPES.put(id, type);
+    }
+
+    /** One outside the story, for {@link ImageTraining} to run. */
+    static Encounter create(Identifier id, ServerLevel level, BlockPos middle) {
+        return TYPES.get(id).factory().create(level, ImageTraining.MIND.identifier(), middle);
     }
 
     public static int goal(Identifier id) {
@@ -166,6 +174,12 @@ public final class Encounters {
     private static void finish(Identifier id, Encounter encounter, boolean won) {
         ACTIVE.remove(id);
         encounter.end(won);
+    }
+
+    /** Whether a player is inside an encounter that is going on, and there for it. */
+    static boolean takesPart(ServerPlayer player, Encounter encounter) {
+        return ACTIVE.entrySet().stream().anyMatch(entry -> entry.getValue() == encounter
+                && Story.isOnEncounter(player, entry.getKey())) && isWithin(player, encounter.middle, INSIDE_RANGE);
     }
 
     private static boolean isWithin(ServerPlayer player, BlockPos middle, double range) {

@@ -11,7 +11,10 @@ import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
 import com.alex2k.dragonblocksuper.client.screen.CharacterScreen;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
+import com.alex2k.dragonblocksuper.player.sense.KiSense;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
+import com.alex2k.dragonblocksuper.player.pole.PoleState;
+import com.alex2k.dragonblocksuper.player.pole.PowerPole;
 import com.alex2k.dragonblocksuper.player.flight.FlightMode;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
@@ -76,7 +79,12 @@ public final class Hints {
                 player -> !PlayerForms.unlocked(player).isEmpty(), player -> PlayerForms.active(player).isPresent()),
         NIMBUS(PixelIcon.FLIGHT, minecraft -> minecraft.options.keyUse,
                 player -> player.getInventory().contains(stack -> stack.is(ModItems.FLYING_NIMBUS)),
-                player -> player.getVehicle() instanceof Nimbus);
+                player -> player.getVehicle() instanceof Nimbus),
+        SENSE(PixelIcon.SENSE, minecraft -> ModKeyMappings.KI_SENSE,
+                player -> Abilities.has(player, Abilities.KI_SENSE), KiSense::isOn),
+        POLE(PixelIcon.POLE, minecraft -> minecraft.options.keyUse,
+                player -> player.getMainHandItem().is(ModItems.POWER_POLE),
+                player -> PowerPole.state(player).use() != PoleState.Use.NONE);
 
         private final PixelIcon icon;
         private final Function<Minecraft, KeyMapping> key;

@@ -70,6 +70,10 @@ public class ModItems {
                             .setAllowedEntities(EntityType.PLAYER).build())
                     .component(ModDataComponents.TRAINING_WEIGHT.get(), new TrainingWeight(0.3F, 0.15F, 0.15F)));
 
+    /** Goku's. It is drawn by a layer of its own in the hands of players, because it grows. */
+    public static final DeferredItem<PowerPoleItem> POWER_POLE =
+            ITEMS.registerItem("power_pole", PowerPoleItem::new, PowerPoleItem::staff);
+
     /** One for every character, in story order. */
     public static final List<DeferredItem<SpawnEggItem>> CHARACTER_EGGS = CharacterKind.all()
             .map(kind -> ITEMS.registerItem(kind.id() + "_spawn_egg", SpawnEggItem::new,

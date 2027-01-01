@@ -35,6 +35,14 @@ public final class Abilities {
     public static final Ability BLOCK = register("block", Ability.Kind.SKILL, 0);
     public static final Ability HEAVY_BLOW = register(new Ability(
             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "heavy_blow"), Ability.Kind.SKILL, 120, 8));
+    public static final Ability KI_SENSE = register(new Ability(
+            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "ki_sense"), Ability.Kind.SKILL, 80, 0));
+    public static final Ability IMAGE_TRAINING = register(new Ability(
+            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "image_training"), Ability.Kind.SKILL, 60, 10));
+
+    static {
+        SkillLevels.register(KI_SENSE, 120, 180, 260, 360);
+    }
 
     private Abilities() {
     }
@@ -185,6 +193,19 @@ public final class Abilities {
         return true;
     }
 
+    /** Gives a skill outright, at no cost. Returns false if the player has it already or an edit disabled it. */
+    public static boolean grant(ServerPlayer player, Ability ability) {
+        var book = book(player);
+        if (book.has(ability) || find(ability.id()).isEmpty()) {
+            return false;
+        }
+        player.setData(ModAttachments.ABILITIES, book.teach(ability).learn(ability));
+        MoveEditing.grantLearned(player);
+        player.sendSystemMessage(Component.translatable("message.dragonblocksuper.ability.learned",
+                Component.translatable(ability.translationKey())));
+        return true;
+    }
+
     /** Returns false if there was nothing to forget. */
     public static boolean forget(ServerPlayer player, Ability ability) {
         var book = book(player);
@@ -192,6 +213,7 @@ public final class Abilities {
             return false;
         }
         player.setData(ModAttachments.ABILITIES, book.forget(ability));
+        SkillLevels.set(player, ability, 1);
         MoveEditing.forget(player, ability.id());
         return true;
     }

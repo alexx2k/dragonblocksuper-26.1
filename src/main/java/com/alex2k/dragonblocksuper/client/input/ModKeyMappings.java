@@ -31,6 +31,7 @@ public class ModKeyMappings {
     public static final KeyMapping OPEN_FORM_MENU = keyboard("action_menu", KeyModifier.NONE, GLFW.GLFW_KEY_X);
     public static final KeyMapping DODGE = keyboard("dodge", KeyModifier.NONE, GLFW.GLFW_KEY_R);
     public static final KeyMapping LOCK_ON = keyboard("lock_on", KeyModifier.NONE, GLFW.GLFW_KEY_Z);
+    public static final KeyMapping KI_SENSE = keyboard("ki_sense", KeyModifier.NONE, GLFW.GLFW_KEY_B);
     // Shared with vanilla hand swapping, which gives way once blocking is learned.
     public static final KeyMapping BLOCK = keyboard("block", KeyModifier.NONE, GLFW.GLFW_KEY_F);
     public static final KeyMapping USE_TECHNIQUE_1 = new KeyMapping("key.dragonblocksuper.fire_technique",
@@ -61,6 +62,7 @@ public class ModKeyMappings {
             event.register(OPEN_FORM_MENU);
             event.register(DODGE);
             event.register(LOCK_ON);
+            event.register(KI_SENSE);
             event.register(BLOCK);
             event.register(USE_TECHNIQUE_1);
             event.register(OPEN_CHARACTER_SCREEN);

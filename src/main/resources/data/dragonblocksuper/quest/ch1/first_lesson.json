@@ -1,0 +1,10 @@
+{
+  "reminder": "master_roshi",
+  "steps": [
+    { "type": "talk", "site": "arrival", "npc": "master_roshi",
+      "lines": ["master_roshi", "master_roshi", "master_roshi"] },
+    { "type": "encounter", "site": "arrival", "encounter": "sense_lesson" },
+    { "type": "talk", "site": "arrival", "npc": "master_roshi",
+      "lines": ["master_roshi", "master_roshi", "master_roshi"] }
+  ]
+}

@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.story.Places;
 import com.alex2k.dragonblocksuper.story.Quest;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
+import com.alex2k.dragonblocksuper.story.encounter.ImageTraining;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,7 +30,8 @@ public final class StoryTracker {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (player == null || minecraft.options.hideGui || player.isSpectator()
-                || minecraft.getDebugOverlay().showDebugScreen() || !ClientConfig.SHOW_STORY_TRACKER.get()) {
+                || minecraft.getDebugOverlay().showDebugScreen() || !ClientConfig.SHOW_STORY_TRACKER.get()
+                || ImageTraining.isIn(player)) {
             return;
         }
         Component title = title();
@@ -70,7 +72,11 @@ public final class StoryTracker {
         }
         var challenge = ClientStory.challenge();
         if (challenge.isPresent()) {
-            return Component.translatable(KEY + (challenge.get().spar() ? "sparring" : "rematch"));
+            return Component.translatable(KEY + switch (challenge.get().kind()) {
+                case SPAR -> "sparring";
+                case CHORE -> "chore";
+                case FIGHT -> "rematch";
+            });
         }
         if (ClientStory.hunting()) {
             return Component.translatable("screen.dragonblocksuper.quests.dragon_balls");

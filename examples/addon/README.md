@@ -7,7 +7,7 @@ It has one of everything the [addon guide](../../ADDONS.md) explains:
 | File | What it shows |
 |---|---|
 | `ExampleMoves.java` | A new attack, Triple Blast. Energy Burst also heals. Every attack hits harder at low health |
-| `ExampleSkills.java` | A new skill, Second Wind, with a number that edit files can change. Nobody can dodge while slowed |
+| `ExampleSkills.java` | A new skill, Second Wind, with a number that edit files can change and two upgrades. Nobody can dodge while slowed |
 | `ExampleLooks.java` | A transformation with its own line in the first-time scene, a hair style and clothes |
 | `ExampleItems.java` | Heavy Boots, a training weight |
 | `ExampleStory.java`, `HuskAmbush.java` | A character, a place, a fight, something for a quest to count, and a reaction to a quest step |

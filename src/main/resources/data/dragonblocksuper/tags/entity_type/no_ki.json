@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:armor_stand",
+    "minecraft:mannequin",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:copper_golem",
+    "dragonblocksuper:patrol_robot",
+    "dragonblocksuper:pilaf_machine"
+  ]
+}

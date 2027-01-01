@@ -11,12 +11,12 @@ import org.joml.Vector3f;
  * @param shoulder turns the arm, which hangs straight down when untouched
  * @param bend     the elbow in radians. Never above 0, as an elbow only folds one way
  */
-record ArmReach(Quaternionf shoulder, float bend) {
+public record ArmReach(Quaternionf shoulder, float bend) {
     private static final float UPPER = 4;
     private static final float FOREARM = 6;
 
     /** @param elbow roughly which way the elbow should point */
-    static ArmReach to(Vector3f from, Vector3f hand, Vector3f elbow) {
+    public static ArmReach to(Vector3f from, Vector3f hand, Vector3f elbow) {
         Vector3f way = new Vector3f(hand).sub(from);
         // Never fully locked, never folded further than the sleeve can follow.
         float distance = Math.clamp(way.length(), 6.3F, UPPER + FOREARM - 0.02F);

@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.player.form.Awakening;
 import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.DragonHunt;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
+import com.alex2k.dragonblocksuper.story.encounter.ImageTraining;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -21,7 +22,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record JournalPayload(Action action, Identifier about, int number) implements CustomPacketPayload {
     /** Order is part of the protocol. */
-    public enum Action { CHALLENGE, SKIP_SCENE, WISH }
+    public enum Action { CHALLENGE, SKIP_SCENE, WISH, IMAGE }
 
     public static final Type<JournalPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "journal"));
@@ -34,6 +35,10 @@ public record JournalPayload(Action action, Identifier about, int number) implem
 
     public static JournalPayload challenge(Identifier encounter) {
         return new JournalPayload(Action.CHALLENGE, encounter, 0);
+    }
+
+    public static JournalPayload image(Identifier opponent) {
+        return new JournalPayload(Action.IMAGE, opponent, 0);
     }
 
     public static JournalPayload skipScene() {
@@ -58,6 +63,7 @@ public record JournalPayload(Action action, Identifier about, int number) implem
                         Encounters.skip(player);
                     }
                 }
+                case IMAGE -> ImageTraining.choose(player, payload.about());
                 case WISH -> DragonHunt.choose(player, payload.number());
             }
         }

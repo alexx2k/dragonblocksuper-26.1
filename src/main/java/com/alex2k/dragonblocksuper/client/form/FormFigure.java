@@ -1,5 +1,6 @@
 package com.alex2k.dragonblocksuper.client.form;
 
+import com.alex2k.dragonblocksuper.client.pole.PoleArms;
 import com.alex2k.dragonblocksuper.client.flight.FlightClientEvents;
 import com.alex2k.dragonblocksuper.client.guard.GuardPose;
 import com.alex2k.dragonblocksuper.client.ki.CastPose;
@@ -55,6 +56,7 @@ public final class FormFigure {
         state.hasRedOverlay = false;
         state.setRenderData(GuardPose.RAISE, null);
         state.setRenderData(CastPose.FRAME, null);
+        PoleArms.drop(state);
         FlightClientEvents.land(state);
         state.rightHandItemState.clear();
         state.leftHandItemState.clear();

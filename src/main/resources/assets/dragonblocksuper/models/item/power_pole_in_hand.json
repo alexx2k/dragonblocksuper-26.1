@@ -1,0 +1,181 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "pole": "dragonblocksuper:item/power_pole_wood",
+    "particle": "dragonblocksuper:item/power_pole_wood"
+  },
+  "elements": [
+    {
+      "from": [
+        7.1,
+        7.1,
+        -11
+      ],
+      "to": [
+        8.9,
+        8.9,
+        5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#pole",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            4,
+            16
+          ],
+          "texture": "#pole",
+          "rotation": 90
+        },
+        "north": {
+          "uv": [
+            8,
+            0,
+            10,
+            2
+          ],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        7.1,
+        7.1,
+        5
+      ],
+      "to": [
+        8.9,
+        8.9,
+        21
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            0,
+            6,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ],
+          "texture": "#pole",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            4,
+            16
+          ],
+          "texture": "#pole",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            10,
+            2
+          ],
+          "texture": "#pole"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        20,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        20,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        14,
+        8,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        -2
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        14,
+        8,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        -2
+      ]
+    }
+  }
+}

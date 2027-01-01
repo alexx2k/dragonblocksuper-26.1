@@ -1,0 +1,24 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:milk_bucket"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.chores"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.chores.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

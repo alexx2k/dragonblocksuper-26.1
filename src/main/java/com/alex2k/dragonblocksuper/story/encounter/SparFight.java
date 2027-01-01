@@ -87,12 +87,16 @@ final class SparFight extends ArenaFight {
     @Override
     protected void enter() {
         // Otherwise the one who lives here would stand and watch themselves.
-        StorySites.setAway(resident(), true);
+        if (!ImageTraining.isMind(level)) {
+            StorySites.setAway(resident(), true);
+        }
     }
 
     @Override
     protected void left() {
-        StorySites.setAway(resident(), false);
+        if (!ImageTraining.isMind(level)) {
+            StorySites.setAway(resident(), false);
+        }
     }
 
     @Override
@@ -294,8 +298,10 @@ final class SparFight extends ArenaFight {
             return;
         }
         float blow = damage * Math.max(1, player.getMaxHealth() / 20);
-        if (player.getHealth() + player.getAbsorptionAmount() <= Math.max(LEAST_HEALTH, blow)) {
-            Challenges.lost(player, boss.getDisplayName());
+        if (player.getHealth() + player.getAbsorptionAmount() <= Math.max(LEAST_HEALTH, blow * hardness)) {
+            if (!ImageTraining.isMind(level)) {
+                Challenges.lost(player, boss.getDisplayName());
+            }
             boss.setGlowingTag(false);
             boss.getNavigation().stop();
             endWhenLeft();

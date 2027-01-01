@@ -1,0 +1,17 @@
+{
+  "type": "dragonblocksuper:mind",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        { "block": "minecraft:barrier", "height": 62 },
+        { "block": "minecraft:white_concrete", "height": 1 },
+        { "block": "minecraft:smooth_quartz", "height": 1 }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

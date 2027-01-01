@@ -51,6 +51,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * that step, then moves them on, then pays. So nothing can pay twice, however often it is asked for.
  */
 public final class Story {
+    private static final Identifier FIRST_LESSON = StorySites.id("ch1/first_lesson");
+    private static final Identifier RADAR_GIRL = StorySites.id("ch1/radar_girl");
     public static final Identifier FINALE = StorySites.id("ch1/full_moon");
     public static final Identifier WISH = StorySites.id("ch1/emperors_wish");
     private static final Identifier MOUNTAIN = StorySites.id("ch1/fire_mountain");
@@ -67,6 +69,8 @@ public final class Story {
 
     private static final Map<UUID, Dialogue> OPEN = new HashMap<>();
     private static int nextDialogue;
+    /** The day Roshi last asked someone to do his chores. Once a day is enough. */
+    private static final Map<UUID, Long> ASKED = new HashMap<>();
 
     private Story() {
     }
@@ -89,6 +93,12 @@ public final class Story {
         var progress = progress(player);
         if (!player.getData(ModAttachments.CHARACTER_APPEARANCE).created()) {
             return;
+        }
+        if (!progress.completed().contains(FIRST_LESSON) && (progress.completed().contains(RADAR_GIRL)
+                || progress.quest().filter(RADAR_GIRL::equals).isPresent())) {
+            // From before the lesson was part of the story. Roshi makes up for it at Kame House.
+            progress = progress.skip(FIRST_LESSON);
+            save(player, progress);
         }
         var quest = progress.quest().flatMap(Quests::find);
         // One that an edit took out, or whose addon is gone, must not hold up the rest. This mod's own wait: their
@@ -119,6 +129,11 @@ public final class Story {
         // A changed data pack may have dropped the quest or shortened it. Progress waits, untouched.
         return progress.quest().flatMap(Quests::find)
                 .filter(quest -> progress.step() >= 0 && progress.step() < quest.steps().size());
+    }
+
+    /** Whether Roshi still has something to show this player where they arrived. */
+    static boolean needsFirstLesson(ServerPlayer player) {
+        return progress(player).quest().filter(FIRST_LESSON::equals).isPresent();
     }
 
     static boolean needsProp(ServerPlayer player, Identifier site) {
@@ -171,6 +186,10 @@ public final class Story {
             return;
         }
         if (npc.npcId().equals(ROSHI) && Nimbus.earned(player)) {
+            if (Abilities.grant(player, Abilities.KI_SENSE)) {
+                say(player, ROSHI, "npc.dragonblocksuper.master_roshi.ki_sense");
+                return;
+            }
             if (!player.getInventory().contains(stack -> stack.is(ModItems.FLYING_NIMBUS))) {
                 boolean given = player.getInventory().add(new ItemStack(ModItems.FLYING_NIMBUS.get()));
                 say(player, ROSHI, "npc.dragonblocksuper.master_roshi." + (given ? "new_nimbus" : "no_room"));
@@ -187,9 +206,22 @@ public final class Story {
                     say(player, ROSHI, "npc.dragonblocksuper.master_roshi.island_map");
                     return;
                 }
+            }
+            long today = Challenges.day(player);
+            if (Challenges.choresWait(player) && !Long.valueOf(today).equals(ASKED.put(player.getUUID(), today))) {
+                say(player, ROSHI, "npc.dragonblocksuper.master_roshi.chores");
+                return;
+            }
+            if (progress.completed().contains(FINALE)) {
                 say(player, ROSHI, "npc.dragonblocksuper.master_roshi.later");
                 return;
             }
+        }
+        if (npc.npcId().equals(StoryNpc.GOKU) && progress.completed().contains(FINALE)
+                && !player.getInventory().contains(stack -> stack.is(ModItems.POWER_POLE))) {
+            boolean given = player.getInventory().add(new ItemStack(ModItems.POWER_POLE.get()));
+            say(player, StoryNpc.GOKU, "npc.dragonblocksuper.goku." + (given ? "power_pole" : "no_room"));
+            return;
         }
         remind(player, npc, progress);
     }

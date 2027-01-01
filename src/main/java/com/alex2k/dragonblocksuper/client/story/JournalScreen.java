@@ -6,7 +6,9 @@ import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.network.JournalPayload;
+import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.Journey;
+import com.alex2k.dragonblocksuper.story.encounter.ImageTraining;
 import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.Places;
 import com.alex2k.dragonblocksuper.story.Quest;
@@ -43,7 +45,7 @@ public final class JournalScreen extends Screen {
     private static final int CONTENT_Y = 42;
     private static final int MAP_WIDTH = 184;
 
-    private enum Page { STORY, PEOPLE, MAP, FIGHTS }
+    private enum Page { STORY, PEOPLE, MAP, FIGHTS, MIND }
 
     /** Who is who. Others, from addons, appear without a picture. */
     private static final Map<String, EntityType<? extends LivingEntity>> FACES = new HashMap<>();
@@ -78,7 +80,7 @@ public final class JournalScreen extends Screen {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
         for (var tab : Page.values()) {
-            var button = new ClassicButton(left + 6 + tab.ordinal() * 73, top + 22, 72, 16,
+            var button = new ClassicButton(left + 6 + tab.ordinal() * 59, top + 22, 56, 16,
                     Component.translatable(KEY + tab.name().toLowerCase(java.util.Locale.ROOT)), ClassicButton.Style.TAB,
                     pressed -> {
                         page = tab;
@@ -98,6 +100,7 @@ public final class JournalScreen extends Screen {
             case PEOPLE -> buildPeople();
             case MAP -> buildMap();
             case FIGHTS -> buildFights();
+            case MIND -> buildMind();
         }
     }
 
@@ -372,7 +375,11 @@ public final class JournalScreen extends Screen {
             var challenge = all.get(i + listScroll);
             boolean on = challenge == current;
             var button = new ClassicButton(left + WIDTH - 65, top + CONTENT_Y + i * 20 + 2, 56, 15,
-                    Component.translatable(KEY + (on ? "cancel" : challenge.spar() ? "spar" : "fight")),
+                    Component.translatable(KEY + (on ? "cancel" : switch (challenge.kind()) {
+                        case FIGHT -> "fight";
+                        case SPAR -> "spar";
+                        case CHORE -> "work";
+                    })),
                     on ? ClassicButton.Style.NORMAL : ClassicButton.Style.PRIMARY, pressed -> {
                         ClientPacketDistributor.sendToServer(JournalPayload.challenge(challenge.encounter()));
                         if (!on) {
@@ -399,7 +406,11 @@ public final class JournalScreen extends Screen {
             boolean on = challenge == shownChallenge;
             g.fill(left + 7, y, left + WIDTH - 7, y + 19, ClassicUi.ROW);
             g.fill(left + 7, y, left + 9, y + 19, on ? ClassicUi.CYAN : open ? ClassicUi.GOLD : ClassicUi.DISABLED);
-            (open ? challenge.spar() ? PixelIcon.FIGHTER : PixelIcon.FLAME : PixelIcon.LOCK).draw(g, left + 13, y + 6,
+            (!open ? PixelIcon.LOCK : switch (challenge.kind()) {
+                case FIGHT -> PixelIcon.FLAME;
+                case SPAR -> PixelIcon.FIGHTER;
+                case CHORE -> PixelIcon.HOE;
+            }).draw(g, left + 13, y + 6,
                     open ? ClassicUi.GOLD : ClassicUi.DISABLED);
             ClassicUi.text(g, font, Component.translatable(challenge.nameKey()), left + 25, y + 1, WIDTH - 96,
                     open ? ClassicUi.TEXT : ClassicUi.DISABLED);
@@ -416,6 +427,66 @@ public final class JournalScreen extends Screen {
                         journey.wins().getOrDefault(challenge.encounter(), 0));
             }
             ClassicUi.text(g, font, below, left + 25, y + 10, WIDTH - 96, color);
+        }
+    }
+
+    // Mind
+
+    private static final int MIND_TOP = CONTENT_Y + 24;
+
+    private List<Identifier> opponents() {
+        return ImageTraining.opponents();
+    }
+
+    private void buildMind() {
+        var player = minecraft.player;
+        var all = opponents();
+        int rows = (contentHeight() - 24) / 20;
+        listScroll = Math.clamp(listScroll, 0, Math.max(0, all.size() - rows));
+        boolean inside = ImageTraining.isIn(player);
+        if (inside) {
+            addRenderableWidget(new ClassicButton(left + WIDTH - 73, top + CONTENT_Y + 2, 64, 15, Component.translatable(KEY + "wake"),
+                    ClassicButton.Style.PRIMARY, pressed -> sit(ImageTraining.SHADOW)));
+        }
+        for (int i = 0; i < Math.min(rows, all.size() - listScroll); i++) {
+            var opponent = all.get(i + listScroll);
+            var button = new ClassicButton(left + WIDTH - 73, top + MIND_TOP + i * 20 + 2, 64, 15,
+                    Component.translatable(KEY + "meditate"), ClassicButton.Style.PRIMARY, pressed -> sit(opponent));
+            button.setLocked(inside || !ImageTraining.isOpen(player, opponent));
+            addRenderableWidget(button);
+        }
+    }
+
+    private void sit(Identifier opponent) {
+        ClientPacketDistributor.sendToServer(JournalPayload.image(opponent));
+        minecraft.setScreen(null);
+    }
+
+    private void drawMind(GuiGraphicsExtractor g) {
+        var player = minecraft.player;
+        boolean learned = Abilities.has(player, Abilities.IMAGE_TRAINING);
+        boolean inside = ImageTraining.isIn(player);
+        var help = font.split(Component.translatable(KEY + (inside ? "mind_inside" : learned ? "mind_help" : "mind_locked")), WIDTH - (inside ? 92 : 20));
+        for (int i = 0; i < Math.min(2, help.size()); i++) {
+            g.text(font, help.get(i), left + 9, top + CONTENT_Y + 2 + i * 9, ClassicUi.MUTED);
+        }
+        var all = opponents();
+        int rows = (contentHeight() - 24) / 20;
+        for (int i = 0; i < Math.min(rows, all.size() - listScroll); i++) {
+            var opponent = all.get(i + listScroll);
+            int y = top + MIND_TOP + i * 20;
+            boolean open = ImageTraining.isOpen(player, opponent);
+            int color = open ? ClassicUi.GOLD : ClassicUi.DISABLED;
+            g.fill(left + 7, y, left + WIDTH - 7, y + 19, ClassicUi.ROW);
+            g.fill(left + 7, y, left + 9, y + 19, color);
+            (open ? PixelIcon.MEDITATE : PixelIcon.LOCK).draw(g, left + 13, y + 6, color);
+            ClassicUi.text(g, font, Component.translatable(KEY + "mind_level", ImageTraining.name(opponent),
+                    ImageTraining.level(player, opponent) + 1), left + 25, y + 1, WIDTH - 104, open ? ClassicUi.TEXT : ClassicUi.DISABLED);
+            int reward = ImageTraining.reward(player, opponent);
+            Component below = open ? reward > 0 ? Component.translatable(KEY + "reward", reward) : Component.translatable(KEY + "paid")
+                    : Challenges.find(opponent).filter(found -> learned).map(found -> Component.translatable(KEY + "locked",
+                            Component.translatable(Quest.titleKey(found.quest())))).orElse(Component.translatable(KEY + "mind_needs"));
+            ClassicUi.text(g, font, below, left + 25, y + 10, WIDTH - 104, open ? ClassicUi.MUTED : ClassicUi.DISABLED);
         }
     }
 
@@ -464,6 +535,8 @@ public final class JournalScreen extends Screen {
         // Rows are drawn before the buttons on them.
         if (page == Page.FIGHTS) {
             drawFights(g);
+        } else if (page == Page.MIND) {
+            drawMind(g);
         }
     }
 
@@ -481,7 +554,7 @@ public final class JournalScreen extends Screen {
                 }
             }
             case MAP -> drawMap(g, mouseX, mouseY, partialTick);
-            case FIGHTS -> { }
+            case FIGHTS, MIND -> { }
         }
     }
 

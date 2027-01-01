@@ -4,6 +4,9 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.move.MoveBook;
 import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCooldown;
+import com.alex2k.dragonblocksuper.player.pole.PoleState;
+import com.alex2k.dragonblocksuper.story.encounter.ImageTraining;
+import com.alex2k.dragonblocksuper.story.encounter.ShadowLook;
 import com.alex2k.dragonblocksuper.player.ability.AbilityBook;
 import com.alex2k.dragonblocksuper.player.aura.AuraState;
 import com.alex2k.dragonblocksuper.player.flight.FlightMode;
@@ -134,6 +137,55 @@ public class ModAttachments {
                             .serialize(AbilityBook.CODEC)
                             .copyOnDeath()
                             .sync((holder, viewer) -> holder == viewer, AbilityBook.STREAM_CODEC)
+                            .build());
+
+    /** Levels of skills above the first, by skill. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, Integer>>> SKILL_LEVELS =
+            ATTACHMENT_TYPES.register("skill_levels",
+                    () -> AttachmentType.<Map<Identifier, Integer>>builder(() -> Map.of())
+                            .serialize(Codec.unboundedMap(Identifier.CODEC, Codec.intRange(1, 1000)).fieldOf("levels"))
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer,
+                                    ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT))
+                            .build());
+
+    /** Whether the player sits with their eyes closed, about to train in their head. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> MEDITATING =
+            ATTACHMENT_TYPES.register("meditating",
+                    () -> AttachmentType.builder(() -> false).sync(ByteBufCodecs.BOOL).build());
+
+    /** Where the body of someone training in their head is. Only there while they do. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ImageTraining.Body>> BODY =
+            ATTACHMENT_TYPES.register("image_training_body",
+                    () -> AttachmentType.<ImageTraining.Body>builder(() -> {
+                        throw new IllegalStateException("No body was left behind");
+                    }).serialize(ImageTraining.Body.CODEC).build());
+
+    /** How often a player has beaten each opponent in their head. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Map<Identifier, Integer>>> IMAGE_LEVELS =
+            ATTACHMENT_TYPES.register("image_training_levels",
+                    () -> AttachmentType.<Map<Identifier, Integer>>builder(() -> Map.of())
+                            .serialize(Codec.unboundedMap(Identifier.CODEC, Codec.INT).fieldOf("levels"))
+                            .copyOnDeath()
+                            .sync((holder, viewer) -> holder == viewer,
+                                    ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT))
+                            .build());
+
+    /** On the shadow someone fights in their head: whose it is. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ShadowLook>> SHADOW =
+            ATTACHMENT_TYPES.register("shadow",
+                    () -> AttachmentType.builder(() -> ShadowLook.DEFAULT).sync(ShadowLook.STREAM_CODEC).build());
+
+    /** What a player's Power Pole is doing. Everyone who sees the player sees it grow. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PoleState>> POLE =
+            ATTACHMENT_TYPES.register("power_pole",
+                    () -> AttachmentType.builder(() -> PoleState.NONE).sync(PoleState.STREAM_CODEC).build());
+
+    /** Whether the player is feeling for the Ki of others right now. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SENSING =
+            ATTACHMENT_TYPES.register("sensing",
+                    () -> AttachmentType.builder(() -> false)
+                            .sync((holder, viewer) -> holder == viewer, ByteBufCodecs.BOOL)
                             .build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<MoveBook>> MOVE_BOOK =

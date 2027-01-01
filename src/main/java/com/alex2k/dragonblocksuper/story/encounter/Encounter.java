@@ -6,16 +6,21 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * One fight or scene in progress. {@link Encounters} decides when it starts, resets and who gets credit. A subclass
  * only plays it out and calls {@link #succeed} at the end. Nothing here is saved: a restart begins the fight again.
  */
 public abstract class Encounter {
+    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
     protected final ServerLevel level;
     protected final Identifier site;
     protected final BlockPos middle;
 
+    /** How much harder than usual it is. Only {@link ImageTraining} changes it. */
+    protected float hardness = 1;
     boolean running;
     boolean succeeded;
     int count;
@@ -70,7 +75,23 @@ public abstract class Encounter {
         this.count = count;
     }
 
+    /** An arrow for the overlay that points from where a player looks to a place. */
+    protected static String arrowTo(ServerPlayer player, Vec3 place) {
+        Vec3 way = place.subtract(player.position());
+        double turns = Math.atan2(-way.x, way.z) / (2 * Math.PI) - player.getYRot() / 360.0;
+        return ARROWS[Math.floorMod(Math.round(turns * ARROWS.length), ARROWS.length)];
+    }
+
     protected final int count() {
         return count;
+    }
+
+    /** Makes sure the ground is there to look at, as a player may have only just arrived. */
+    final void loadAround(int blocks) {
+        for (int x = middle.getX() - blocks >> 4; x <= middle.getX() + blocks >> 4; x++) {
+            for (int z = middle.getZ() - blocks >> 4; z <= middle.getZ() + blocks >> 4; z++) {
+                level.getChunk(x, z);
+            }
+        }
     }
 }

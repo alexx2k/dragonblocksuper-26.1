@@ -8,6 +8,8 @@ import com.alex2k.dragonblocksuper.player.dodge.Dodge;
 import com.alex2k.dragonblocksuper.player.flight.Flight;
 import com.alex2k.dragonblocksuper.player.form.Transformations;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
+import com.alex2k.dragonblocksuper.player.pole.PowerPole;
+import com.alex2k.dragonblocksuper.player.sense.KiSense;
 import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +33,8 @@ public class PlayerTickHandler {
         Dodge.tick(player);
         Guard.tick(player);
         MoveCasting.tick(player);
+        KiSense.tick(player);
+        PowerPole.tick(player);
         if (!player.isAlive() || player.isSpectator()) {
             state.setCharging(false);
             AuraState.update(player, state);

@@ -39,8 +39,14 @@
         "bulma",
         "bulma",
         "bulma",
+        "goku",
         "goku"
-      ]
+      ],
+      "rewards": {
+        "items": [
+          "dragonblocksuper:power_pole"
+        ]
+      }
     }
   ],
   "rewards": {

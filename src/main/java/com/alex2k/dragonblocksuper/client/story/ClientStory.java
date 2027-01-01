@@ -122,6 +122,8 @@ public final class ClientStory {
         return Optional.ofNullable(quests.get(id));
     }
 
+    private static final double LESSON_RANGE = 32;
+
     public static Optional<Quest.Step> step() {
         var progress = progress();
         return progress.quest().flatMap(ClientStory::quest)
@@ -156,8 +158,10 @@ public final class ClientStory {
             var ball = nearestBall();
             return ball.isPresent() ? ball : Optional.ofNullable(sites.get(StorySites.HOUSE));
         }
-        return step().flatMap(Quest.Step::site)
-                .map(site -> sites.get(needsRadar() ? StorySites.CAMP : site));
+        var place = step().flatMap(Quest.Step::site).map(site -> sites.get(needsRadar() ? StorySites.CAMP : site));
+        // Roshi is to be felt, not followed.
+        boolean feeling = step().flatMap(Quest.Step::encounter).filter(StorySites.id("sense_lesson")::equals).isPresent();
+        return place.filter(at -> !feeling || !at.closerToCenterThan(Minecraft.getInstance().player.position(), LESSON_RANGE));
     }
 
     /** Where the current step takes place, whatever else the player is following. */

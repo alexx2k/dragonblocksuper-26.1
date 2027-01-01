@@ -12,7 +12,7 @@ public class ModPayloads {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
 
-        PayloadRegistrar registrar = event.registrar("25");
+        PayloadRegistrar registrar = event.registrar("26");
 
         registrar.playToClient(AbilityEditsPayload.TYPE, AbilityEditsPayload.STREAM_CODEC);
         registrar.playToClient(StorySyncPayload.TYPE, StorySyncPayload.STREAM_CODEC);
@@ -29,6 +29,10 @@ public class ModPayloads {
 
         registrar.playToServer(LearnAbilityPayload.TYPE, LearnAbilityPayload.STREAM_CODEC,
                 LearnAbilityPayload::handle);
+        registrar.playToServer(RaiseSkillPayload.TYPE, RaiseSkillPayload.STREAM_CODEC, RaiseSkillPayload::handle);
+
+        registrar.playToServer(SensePayload.TYPE, SensePayload.STREAM_CODEC, SensePayload::handle);
+        registrar.playToClient(SensedPayload.TYPE, SensedPayload.STREAM_CODEC);
 
         registrar.playToServer(DodgePayload.TYPE, DodgePayload.STREAM_CODEC, DodgePayload::handle);
         registrar.playToClient(DodgeStartPayload.TYPE, DodgeStartPayload.STREAM_CODEC);

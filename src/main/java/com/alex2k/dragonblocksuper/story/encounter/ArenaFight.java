@@ -184,13 +184,13 @@ abstract class ArenaFight extends Encounter {
         if (health <= 0) {
             return false;
         }
-        health = Math.max(0, health - Math.min(weak ? damage * 2 : damage, maxHealth * largestHit()));
+        health = Math.max(0, health - Math.min(weak ? damage * 2 : damage, maxHealth * largestHit()) / hardness);
         return true;
     }
 
     protected void attack(ServerPlayer player, float damage) {
         if (!player.isCreative() && boss.hasLineOfSight(player)) {
-            player.hurtServer(level, boss.damageSources().mobAttack(boss), damage);
+            player.hurtServer(level, boss.damageSources().mobAttack(boss), damage * hardness);
         }
     }
 

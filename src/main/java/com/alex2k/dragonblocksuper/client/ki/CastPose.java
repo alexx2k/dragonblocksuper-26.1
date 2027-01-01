@@ -28,6 +28,8 @@ public final class CastPose {
             HumanoidModel.ArmPose.class, true, true, (IArmPoseTransformer) CastPose::apply);
 
     private static final float SHOULDER = 5;
+    private static final float SIT_PITCH = -1.45F;
+    private static final float SIT_YAW = 0.34F;
     /** Vanilla swings the arms by this much after posing them when sneaking. */
     private static final float SNEAK_ARMS = 0.4F;
 
@@ -35,7 +37,7 @@ public final class CastPose {
     }
 
     /** The arms for a frame. The body turns by the frame's twist times its amount. */
-    static ArmReach reach(ArmFrame frame, boolean right, float pitch, float yaw) {
+    public static ArmReach reach(ArmFrame frame, boolean right, float pitch, float yaw) {
         var hands = frame.hands();
         float twist = hands.twist() * frame.amount();
         Vector3f shoulder = shoulder(right, twist);
@@ -44,13 +46,13 @@ public final class CastPose {
         return ArmReach.to(shoulder, hand, right ? hands.rightElbow() : hands.leftElbow());
     }
 
-    static Vector3f shoulder(boolean right, float twist) {
+    public static Vector3f shoulder(boolean right, float twist) {
         float side = right ? -1 : 1;
         return new Vector3f(side * Mth.cos(twist) * SHOULDER, 2, -side * Mth.sin(twist) * SHOULDER);
     }
 
     /** Turns a point about the chest to follow the view. */
-    static Vector3f aim(Vector3f point, ArmFrame frame, float pitch, float yaw) {
+    public static Vector3f aim(Vector3f point, ArmFrame frame, float pitch, float yaw) {
         float follow = frame.follow();
         if (follow > 0) {
             point.sub(0, 2, 0).rotateX(pitch * follow).rotateY(yaw * follow).add(0, 2, 0);
@@ -72,6 +74,13 @@ public final class CastPose {
             model.head.yRot *= 1 - amount;
             model.rightLeg.zRot += stance.spread() * amount;
             model.leftLeg.zRot -= stance.spread() * amount;
+            if (stance.sit() > 0) {
+                float sit = stance.sit() * amount;
+                model.rightLeg.xRot = Mth.lerp(sit, model.rightLeg.xRot, SIT_PITCH);
+                model.leftLeg.xRot = Mth.lerp(sit, model.leftLeg.xRot, SIT_PITCH);
+                model.rightLeg.yRot = Mth.lerp(sit, model.rightLeg.yRot, SIT_YAW);
+                model.leftLeg.yRot = Mth.lerp(sit, model.leftLeg.yRot, -SIT_YAW);
+            }
         }
         boolean player = model instanceof PlayerModel skin && !skin.rightSleeve.isEmpty();
         float rightBend = pose(model, state, frame, true, twist, amount);

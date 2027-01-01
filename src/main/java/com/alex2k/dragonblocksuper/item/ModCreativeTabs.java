@@ -18,6 +18,9 @@ public class ModCreativeTabs {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             ModItems.CHARACTER_EGGS.forEach(egg -> event.accept(egg.get()));
         }
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(ModItems.POWER_POLE.get());
+        }
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.CAPSULE_STORAGE_SMALL.get());
             event.accept(ModItems.CAPSULE_STORAGE_MEDIUM.get());

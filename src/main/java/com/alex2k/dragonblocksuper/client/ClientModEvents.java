@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.client;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.client.mind.Meditation;
 import com.alex2k.dragonblocksuper.client.aura.AuraRenderer;
 import com.alex2k.dragonblocksuper.client.combat.LockOn;
 import com.alex2k.dragonblocksuper.client.combat.ScouterHud;
@@ -16,7 +17,9 @@ import com.alex2k.dragonblocksuper.client.story.StoryTracker;
 import com.alex2k.dragonblocksuper.menu.ModMenus;
 import com.alex2k.dragonblocksuper.network.FlashPayload;
 import com.alex2k.dragonblocksuper.network.PlayerDataSyncPayload;
+import com.alex2k.dragonblocksuper.client.sense.SenseHud;
 import com.alex2k.dragonblocksuper.network.PowerReadingPayload;
+import com.alex2k.dragonblocksuper.network.SensedPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,6 +48,7 @@ public class ClientModEvents {
             RegisterClientPayloadHandlersEvent event
     ) {
         event.register(FlashPayload.TYPE, (payload, context) -> ScreenEffects.flash(payload));
+        event.register(SensedPayload.TYPE, (payload, context) -> SenseHud.receive(payload));
         event.register(PowerReadingPayload.TYPE, (payload, context) -> ScouterHud.read(payload));
         event.register(
                 PlayerDataSyncPayload.TYPE,
@@ -61,6 +65,15 @@ public class ClientModEvents {
         );
 
         // Under the crosshair and the rest of the HUD.
+        event.registerBelowAll(
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "closed_eyes"),
+                Meditation::render
+        );
+        event.registerBelow(
+                VanillaGuiLayers.CROSSHAIR,
+                Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "ki_sense"),
+                SenseHud::render
+        );
         event.registerBelow(
                 VanillaGuiLayers.CROSSHAIR,
                 Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "scouter"),

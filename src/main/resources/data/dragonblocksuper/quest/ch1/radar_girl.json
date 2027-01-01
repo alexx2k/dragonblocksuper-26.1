@@ -1,4 +1,5 @@
 {
+  "requires": ["ch1/first_lesson"],
   "reminder": "bulma",
   "steps": [
     { "type": "talk", "site": "camp", "npc": "bulma", "lines": ["bulma", "bulma", "bulma"] },

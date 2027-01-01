@@ -16,7 +16,7 @@
 
 </div>
 
-Make your own fighter, meet Goku and Bulma in the woods and go looking for the seven Dragon Balls. Everything you do in survival makes you stronger: fight to earn Training Points, spend them on the stats and attacks you want, and build a fighting style of your own.
+Make your own fighter, take a first lesson from Master Roshi, meet Goku and Bulma in the woods and go looking for the seven Dragon Balls. Everything you do in survival makes you stronger: fight to earn Training Points, spend them on the stats and attacks you want, and build a fighting style of your own.
 
 > **This is an alpha.** Chapter 1 can be played from start to finish, but numbers and balance will change. Back up worlds you care about.
 
@@ -26,9 +26,18 @@ Make your own fighter, meet Goku and Bulma in the woods and go looking for the s
 
 <img src=".github/images/goku_and_bulma.jpg" alt="Goku and Bulma at the camp by Goku's house" width="49%"> <img src=".github/images/great_ape.jpg" alt="A fighter hits a Great Ape with a Ki Wave at night" width="49%">
 
-Chapter 1, **The Seven Dragon Balls**, has eight quests with fights, scenes and rewards. Find Kame House, Yamcha's hideout, Fire Mountain, Pilaf's castle and more in your own world. A journal keeps the dialogue, the people you met and a map.
+Chapter 1, **The Seven Dragon Balls**, has nine quests with fights, scenes and rewards. Find Kame House, Yamcha's hideout, Fire Mountain, Pilaf's castle and more in your own world. A journal keeps the dialogue, the people you met and a map.
 
 After the story, hunt the Dragon Balls for a wish, spar with Goku, Yamcha and Roshi, and fight the bosses again for a better time.
+
+### Train like a student of the Turtle School
+
+<img src=".github/images/power_pole.jpg" alt="The Power Pole strikes three bandits in a row by Goku's house" width="49%"> <img src=".github/images/image_training.jpg" alt="A fighter faces their own dark shadow in their mind" width="49%">
+
+- **Ki Sense**: Roshi blindfolds you and teaches you to feel where others are. Train it to reach further, and to tell how strong and how hurt they are
+- **Roshi's chores**: carry milk through the village against the clock, or plough a field with your bare hands. They pay more with a turtle shell on your back
+- **Image training**: sit down, close your eyes and fight your own shadow, or someone you have beaten. Every win makes them harder, and losing costs nothing
+- **The Power Pole**: Goku's staff grows to 14 blocks. Strike from afar, or plant it in the ground and vault over the trees
 
 ### Your own attacks
 
@@ -84,7 +93,7 @@ Human or Saiyan, short or tall, slim or powerfully built, with 11 hair styles af
 - Lock on to an opponent
 - Training Points for the damage you deal, so tough enemies are worth more than easy ones
 - **Training weights**: wear Roshi's turtle shell to be slower and weaker, and learn 30% more from every fight
-- 24 advancements, a settings screen and hints the first time something matters
+- 27 advancements, a settings screen and hints the first time something matters
 
 ## Installing
 
@@ -102,16 +111,17 @@ To play together, the server and every player need the same version of the mod.
 ## First steps
 
 1. Make a **new survival world** and create your fighter.
-2. Follow the marker in the corner to Goku's house in the woods. On the way, collect three cooked meat or fish items. He is hungry.
-3. Press **V** for your profile. Spend Training Points there, learn attacks and read your quests.
-4. Talk to everybody by right-clicking them. Bulma's radar points to where you go next.
+2. Master Roshi is close to where you start. Talk to him, learn Ki Sense, and switch it on with **B** to find him.
+3. Follow the marker in the corner to Goku's house in the woods. On the way, collect three cooked meat or fish items. He is hungry.
+4. Press **V** for your profile. Spend Training Points there, learn attacks and read your quests.
+5. Talk to everybody by right-clicking them. Bulma's radar points to where you go next.
 
 <details>
 <summary><b>Tips for Chapter 1</b></summary>
 
 - Fights start by themselves as you come near. Eat and rest first.
 - Use the yellow cloud beside Roshi to earn the Nimbus, then use the item to call it back. Move to fly where you look, jump to rise and sneak to get off.
-- Lost something? Bulma replaces the radar, and Roshi the cloud.
+- Lost something? Bulma replaces the radar, Roshi the cloud, and Goku the Power Pole.
 - Hold sneak for a second to skip a scene.
 - Roshi shows you the Ki Wave in the story. Other attacks open as you level up.
 - Strong enemies show what they are about to do. Step aside or dodge.
@@ -122,7 +132,7 @@ To play together, the server and every player need the same version of the mod.
 <summary><b>After Chapter 1</b></summary>
 
 - The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Nobody can take a ball away from you, and a party finds them together. The balls sleep for a day after a wish.
-- Pick a sparring partner or a boss under **Fights** in the journal, then go there. The first three wins a day give Training Points, less each time.
+- Pick a sparring partner, a boss or a chore under **Fights** in the journal, then go there. The first three wins a day give Training Points, less each time.
 - Talk to Roshi for a map to Dinosaur Island.
 - Keep training. Hold **G** once you feel a new power.
 
@@ -136,6 +146,24 @@ To play together, the server and every player need the same version of the mod.
 **Your look.** The shirt button in the profile changes everything but your race. Every colour can come from a swatch, the sliders or a code such as `#EE7322`. The two arrow buttons under your character export and import a character code. `/dbslook export` and `/dbslook import` do the same from chat.
 
 **Scouters.** Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. Wear it on your head, or together with a helmet in the head slot of Curios, and it shows the name, power level, health and distance of whoever you look at. Sneak and use it to change eyes.
+
+**Ki Sense.** Press **B** to close your mind to everything else. Marks show who is near, also behind walls, and arrows point to those outside your view. Colours say how strong they are next to you. At first you only feel roughly where somebody is, within 24 blocks. Training Points raise it on the Skills tab:
+
+| Level | Reaches | You also feel |
+|---|---|---|
+| 1 | 24 blocks | Roughly where, and how strong next to you |
+| 2 | 50 | Exactly where |
+| 3 | 76 | Who it is, and about how strong in numbers |
+| 4 | 102 | How hurt they are |
+| 5 | 128 | Exact numbers, and fighters who hide their Ki |
+
+Machines have no Ki. A scouter reads them, and is exact from the start, but only for whoever you look at.
+
+**Image training.** Learn it on the Skills tab from level 10, then open **Mind** in the journal and pick an opponent. Stand on solid ground, away from enemies, and hold still while you sit down. Your health, food and Ki are the same as before when you wake up. To stop early, open **Mind** again. Three wins a day give Training Points, and harder opponents give more.
+
+**Power Pole.** Goku gives you his old one at the end of Chapter 1. Hold right click to let it grow and let go to strike everything in its way. Look down at the ground while you do, and it lifts you up instead.
+
+**Chores.** The milk round starts in Aru Village and has to be walked: no flying and no Nimbus. The field is by Goku's house, and only bare hands count. Both are under **Fights** in the journal after the Nimbus rings.
 
 **Training weights.** Roshi gives you a weighted turtle shell after the Nimbus. Right-click to put it on. You are 15% slower and do 15% less damage, and every fight gives 30% more Training Points. Take it off for hard fights. It goes over your chest, or on your back with Curios. Lost it? Ask Roshi for another.
 
@@ -198,6 +226,7 @@ You can change all of them under Options → Controls.
 | **Alt + C**, **Ctrl + C** | Raise or lower how much of your power you use |
 | **Ctrl + right click** | Use your move. Hold to charge it |
 | **Ctrl + 1** to **4** | Pick a move |
+| **B** | Ki Sense on or off |
 | **R** | Dodge, while moving. Follow someone you sent flying |
 | **F** (hold) | Block |
 | **Z** | Lock on, or let go |

@@ -1,0 +1,24 @@
+{
+  "parent": "dragonblocksuper:root",
+  "display": {
+    "icon": {
+      "id": "dragonblocksuper:power_pole"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.power_pole"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.power_pole.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

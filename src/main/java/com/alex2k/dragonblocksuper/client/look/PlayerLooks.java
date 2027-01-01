@@ -87,6 +87,8 @@ public final class PlayerLooks {
         }
     }
 
+    private static final int SHADOW_LIGHT = net.minecraft.util.LightCoordsUtil.pack(0, 0);
+
     private PlayerLooks() {
     }
 
@@ -105,6 +107,11 @@ public final class PlayerLooks {
                 state.showCape &= !shell;
                 ScouterLayer.extract(player, state);
                 state.setRenderData(BLOCK_ON_HEAD, player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BlockItem);
+            } else if (entity.getExistingData(ModAttachments.SHADOW).isPresent()) {
+                var shadow = entity.getData(ModAttachments.SHADOW);
+                show(state, new Shown(shadow.appearance(), shadow.form().flatMap(PlayerForms::find).orElse(null)));
+                // No light falls on it. What is left is the faint glow of its dimension.
+                state.lightCoords = SHADOW_LIGHT;
             }
         });
     }

@@ -6,7 +6,7 @@ The first alpha with all of Chapter 1.
 
 ### New
 
-- Chapter 1, The Seven Dragon Balls: eight survival quests with fights, scenes and rewards
+- Chapter 1, The Seven Dragon Balls: nine survival quests with fights, scenes and rewards
 - Places to visit: Goku's house, Kame House, Oolong's house, Yamcha's hideout, Fire Mountain, Pilaf's castle and Korin's village
 - The Flying Nimbus
 - Four kinds of attack in the style of the auras: a redesigned Ki Blast, the Ki Wave, the Ki Bomb and the Energy Burst
@@ -24,7 +24,7 @@ The first alpha with all of Chapter 1.
 - Dinosaur Island: a stony island far out at sea with tyrannosaurs, raptors, horned grazers and old bones. Roshi has a map
 - Desert bandits in dry lands and Pilaf's patrol robots around his castle
 - A journal with past dialogue, people, a map of places you found and fights
-- An ending for Chapter 1 with your results, and 23 advancements
+- An ending for Chapter 1 with your results, and 27 advancements
 - Hold sneak to skip a scene, hints the first time something matters, and a settings screen
 - Support for addons that add moves, skills, transformations, hair styles, clothes, quests, characters and fights, or change the mod's own quests, moves and skills. See [ADDONS.md](ADDONS.md)
 - Super Saiyan 3 with its own long hair, no eyebrows, and its own first-time scene
@@ -39,7 +39,12 @@ The first alpha with all of Chapter 1.
 - Max Power, a transformation for Humans after Chapter 1, from level 18. It starts at 1.45 times the damage and grows to 3.5 with long training
 - Training weights: Roshi gives you a weighted turtle shell to wear on your back. You are 15% slower and weaker, and fights give 30% more Training Points
 - Support for Curios API, if you install it: a head slot for scouters and a back slot for training weights, so both fit with armour
-- Server settings for all of these, and for the power of transformations
+- Master Roshi waits near the start of a new world. His lesson opens the story: he teaches you Ki Sense, then hides, and you find him blind
+- Ki Sense (`B`): feel where others are and how strong they are, through walls. Four upgrades make it reach further and tell you more
+- The Power Pole, a gift from Goku at the end of Chapter 1. It grows when you hold it back, hits everything in a line, and lifts you up when you plant it in the ground
+- Roshi's chores: a milk round against the clock and a field to plough by hand, for Training Points. More with a training weight on
+- Image training: meditate and fight your shadow, or a boss you have beaten, in your own mind. They get harder with every win
+- Server settings for parties, duels, struggles, broken ground, weights, and for the power of transformations
 
 ### Changed
 
@@ -69,6 +74,7 @@ The first alpha with all of Chapter 1.
 
 ### Good to know
 
+- Worlds that are already past the start skip Roshi's first lesson. He teaches you Ki Sense at Kame House instead
 - The server and every player need the same version of the mod
 - Costs, damage and rewards are not final
 - The server settings for Training Points per hit are replaced by one, `trainingPointsPerTenHealth`. If you changed the old ones, set the new one
@@ -81,6 +87,10 @@ The first alpha with all of Chapter 1.
 - `SkillSetting` lets edit files change the numbers of your own skills
 - New events: `SkillUseEvent` and `QuestStepEvent`. `MoveReleaseEvent` can now change an attack with `setRelease`
 - Quest steps have names, and quests an `order`. New step types: `advancement` and `trigger`. New rewards: `teaches` and `forms`
+- `SkillLevels.register` gives a skill upgrades to buy, and `Abilities.grant` gives a skill outright
+- Challenges can be chores, with `Challenges.Kind`, and pay more with a training weight on
+- The entity type tag `dragonblocksuper:no_ki` keeps machines out of Ki Sense
+- The story now starts with `ch1/first_lesson`, and `ch1/radar_girl` needs it
 - `/dbs learn forms` unlocks a form for testing
 - A complete [example addon](examples/addon), and a [prompt for AI coding tools](AI_ADDON_PROMPT.md)
 - `PlayerForm` can set an eye colour, a fresh multiplier, whether eyebrows show, its first-time scene with `FormScene`, and when it stops costing Ki. A short name can be added in the language file. The older constructor still works

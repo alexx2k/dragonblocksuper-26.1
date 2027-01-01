@@ -2,6 +2,7 @@ package com.example.exampleaddon;
 
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
+import com.alex2k.dragonblocksuper.player.ability.SkillLevels;
 import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
 import com.alex2k.dragonblocksuper.player.ability.SkillUseEvent;
 import net.minecraft.world.effect.MobEffects;
@@ -20,9 +21,11 @@ final class ExampleSkills {
     static void register() {
         Abilities.register(SECOND_WIND, player -> {
             if (player.tickCount % 100 == 0) {
-                player.heal(HEALING.value());
+                player.heal(HEALING.value() * SkillLevels.of(player, SECOND_WIND));
             }
         });
+        // Two upgrades on the Skills tab, for 100 and 200 Training Points.
+        SkillLevels.register(SECOND_WIND, 100, 200);
 
         // Changing a skill of the mod: nobody can dodge while slowed.
         NeoForge.EVENT_BUS.addListener((SkillUseEvent event) -> {

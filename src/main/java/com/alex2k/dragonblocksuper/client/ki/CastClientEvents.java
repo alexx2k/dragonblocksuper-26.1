@@ -7,6 +7,8 @@ import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.guard.ArmBends;
 import com.alex2k.dragonblocksuper.client.guard.BentArms;
 import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
+import com.alex2k.dragonblocksuper.client.mind.Meditation;
+import com.alex2k.dragonblocksuper.client.pole.PoleArms;
 import com.alex2k.dragonblocksuper.move.KiAttacks;
 import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
@@ -139,14 +141,23 @@ public final class CastClientEvents {
                         var awakening = AwakeningScene.frame(player, partialTick);
                         AwakeningScene.bareHead(player, state);
                         state.lightCoords = AwakeningScene.light(player, state.lightCoords);
-                        wear(state, awakening != null ? awakening
-                                : Guard.isUp(player) ? null : track.frame(player.tickCount + partialTick, false));
+                        var cast = Guard.isUp(player) ? null : track.frame(player.tickCount + partialTick, false);
+                        var pole = PoleArms.wear(player, state);
+                        if (awakening != null || cast != null || Guard.isUp(player)) {
+                            PoleArms.drop(state);
+                            pole = null;
+                        }
+                        var sitting = Meditation.frame(player, state);
+                        if (sitting != null) {
+                            PoleArms.drop(state);
+                        }
+                        wear(state, awakening != null ? awakening : sitting != null ? sitting : cast != null ? cast : pole);
                     }
                 });
     }
 
     /** Puts a render state into a pose, or out of any. */
-    static void wear(AvatarRenderState state, ArmFrame frame) {
+    public static void wear(AvatarRenderState state, ArmFrame frame) {
         state.setRenderData(CastPose.FRAME, frame);
         state.setRenderData(ArmBends.KEY, null);
         if (frame == null) {

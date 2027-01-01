@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 public interface ArmFrame {
     /** Hands and elbows in model pixels, for a fighter looking straight ahead. */
     record Hands(Vector3f right, Vector3f left, Vector3f rightElbow, Vector3f leftElbow, float twist) {
-        Hands mix(Hands to, float t) {
+        public Hands mix(Hands to, float t) {
             return new Hands(new Vector3f(right).lerp(to.right, t), new Vector3f(left).lerp(to.left, t),
                     new Vector3f(rightElbow).lerp(to.rightElbow, t), new Vector3f(leftElbow).lerp(to.leftElbow, t),
                     Mth.lerp(t, twist, to.twist));
@@ -28,8 +28,12 @@ public interface ArmFrame {
      *
      * @param headPitch where the head looks, whatever the player looks at. Positive is down
      * @param spread    how far each leg is set out to its side
+     * @param sit       how far the legs are stretched out in front to sit on the ground
      */
-    record Stance(float headPitch, float spread) {
+    record Stance(float headPitch, float spread, float sit) {
+        public Stance(float headPitch, float spread) {
+            this(headPitch, spread, 0);
+        }
     }
 
     Hands hands();

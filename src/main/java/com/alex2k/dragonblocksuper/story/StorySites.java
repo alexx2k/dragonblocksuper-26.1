@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * everyone. The characters living there are never saved: they appear when a player comes near.
  */
 public final class StorySites {
+    /** Close to where new players appear. */
+    public static final Identifier ARRIVAL = id("arrival");
     public static final Identifier CAMP = id("camp");
     public static final Identifier TURTLE_ROAD = id("turtle_road");
 
@@ -62,6 +65,8 @@ public final class StorySites {
     private static final Map<Identifier, Site> SITES = new LinkedHashMap<>();
 
     static {
+        register(new Site(ARRIVAL, Optional.empty(), 7, 16, false, List.of(
+                character(CharacterKind.MASTER_ROSHI, 0, 0))));
         register(new Site(CAMP, Optional.empty(), 150, 220, true, List.of(
                 new Resident(ModEntities.BULMA, 2, 1), new Resident(ModEntities.CHILD_GOKU, -3, 1))));
         register(new Site(TURTLE_ROAD, Optional.of(CAMP), 80, 120, false, List.of(
@@ -92,6 +97,7 @@ public final class StorySites {
     private static final Map<Identifier, StoryNpc[]> RESIDENTS = new HashMap<>();
     /** Residents who are elsewhere for now, because they are in a fight as someone else's entity. */
     private static final Set<EntityType<?>> AWAY = new HashSet<>();
+    private static final Set<Identifier> EMPTY = new HashSet<>();
 
     /**
      * @param near     the site it is measured from, or the world spawn
@@ -276,16 +282,23 @@ public final class StorySites {
             var present = RESIDENTS.computeIfAbsent(id, ignored -> new StoryNpc[site.residents().size()]);
             for (int i = 0; i < present.length; i++) {
                 Resident resident = site.residents().get(i);
-                if ((resident.type() == ModEntities.CAPSULE || resident.type() == ModEntities.RUBBLE)
+                boolean visiting = id.equals(ARRIVAL);
+                boolean prop = resident.type() == ModEntities.CAPSULE || resident.type() == ModEntities.RUBBLE;
+                if (EMPTY.contains(id) || (visiting || prop)
                         && level.players().stream().noneMatch(player -> player.distanceToSqr(middle.getCenter())
-                                <= RESIDENT_RANGE * RESIDENT_RANGE && Story.needsProp(player, id))) {
+                                <= RESIDENT_RANGE * RESIDENT_RANGE
+                                && (visiting ? Story.needsFirstLesson(player) : Story.needsProp(player, id)))) {
                     if (present[i] != null) {
+                        if (visiting && !present[i].isRemoved()) {
+                            level.sendParticles(ParticleTypes.POOF, present[i].getX(), present[i].getY(0.5),
+                                    present[i].getZ(), 16, 0.3, 0.6, 0.3, 0.02);
+                        }
                         present[i].discard();
                         present[i] = null;
                     }
                     continue;
                 }
-                if (AWAY.contains(resident.type().get())) {
+                if (!visiting && AWAY.contains(resident.type().get())) {
                     if (present[i] != null) {
                         present[i].discard();
                     }
@@ -312,6 +325,30 @@ public final class StorySites {
         } else {
             AWAY.remove(type);
         }
+    }
+
+    /** While empty, nobody who lives at a site is there. Call it again with false, or they never come back. */
+    public static void setEmpty(Identifier site, boolean empty) {
+        if (!empty) {
+            EMPTY.remove(site);
+        } else if (EMPTY.add(site)) {
+            for (var npc : RESIDENTS.getOrDefault(site, new StoryNpc[0])) {
+                if (npc != null) {
+                    npc.discard();
+                }
+            }
+        }
+    }
+
+    /** Where someone could stand under the open sky at a place, if it is dry and already loaded. */
+    public static Optional<BlockPos> dryGround(ServerLevel level, int x, int z) {
+        if (!level.hasChunkAt(new BlockPos(x, level.getSeaLevel(), z))) {
+            return Optional.empty();
+        }
+        BlockPos spot = surface(level, x, z);
+        return level.getFluidState(spot).isEmpty() && level.getFluidState(spot.below()).isEmpty() && hasHeadroom(level, spot)
+                && level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), Direction.UP)
+                ? Optional.of(spot) : Optional.empty();
     }
 
     private static StoryNpc spawn(ServerLevel level, Identifier site, BlockPos middle, Resident resident) {
@@ -380,5 +417,6 @@ public final class StorySites {
         TRIES.clear();
         RESIDENTS.clear();
         AWAY.clear();
+        EMPTY.clear();
     }
 }
