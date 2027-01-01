@@ -24,6 +24,7 @@ public class ModCreativeTabs {
             event.accept(ModItems.CAPSULE_STORAGE_LARGE.get());
             event.accept(ModItems.DRAGON_RADAR.get());
             ModItems.SCOUTERS.forEach(scouter -> event.accept(scouter.get()));
+            event.accept(ModItems.WEIGHTED_TURTLE_SHELL.get());
         }
     }
 }

@@ -17,6 +17,7 @@ import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import java.util.HashMap;
 import java.util.Map;
@@ -199,7 +200,8 @@ public final class MoveCasting {
             }
         }
         var release = new MoveRelease(player, move, active.own, charge,
-                stats.damage() * scale * Transformations.damageMultiplier(player), stats.size(), stats.reach(),
+                stats.damage() * scale * Transformations.damageMultiplier(player) * TrainingWeights.damage(player),
+                stats.size(), stats.reach(),
                 color(player, active.own), active.own.core());
         var event = NeoForge.EVENT_BUS.post(new MoveReleaseEvent(release));
         if (event.isCanceled()

@@ -42,8 +42,14 @@
       "lines": [
         "master_roshi",
         "bulma",
+        "master_roshi",
         "master_roshi"
-      ]
+      ],
+      "rewards": {
+        "items": [
+          "dragonblocksuper:weighted_turtle_shell"
+        ]
+      }
     }
   ],
   "rewards": {

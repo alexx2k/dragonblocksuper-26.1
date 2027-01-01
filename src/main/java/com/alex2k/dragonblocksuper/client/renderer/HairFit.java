@@ -14,26 +14,28 @@ import org.joml.Vector3f;
  * @param width half the room inside the headgear, or 0 without any
  * @param rim   down to here all hair is inside
  * @param free  from here on it hangs as it likes
+ * @param shell whether a turtle shell is on the back, for hair to fall over
  */
-record HairFit(float width, float rim, float free, boolean chestplate) {
+record HairFit(float width, float rim, float free, boolean chestplate, boolean shell) {
     private static final float PIXEL = 1 / 16.0F;
     private static final float TOP = -8.6F * PIXEL;
     private static final float PLATE = 1.1F * PIXEL;
 
     static HairFit of(AvatarRenderState state) {
+        boolean shell = TurtleShellLayer.isShown(state);
         boolean plate = HumanoidArmorLayer.shouldRender(state.chestEquipment, EquipmentSlot.CHEST);
         if (HumanoidArmorLayer.shouldRender(state.headEquipment, EquipmentSlot.HEAD)) {
-            return new HairFit(4.65F * PIXEL, -3 * PIXEL, PIXEL, plate);
+            return new HairFit(4.65F * PIXEL, -3 * PIXEL, PIXEL, plate, shell);
         } else if (state.wornHeadType != null || !state.headItem.isEmpty()
                 && Boolean.TRUE.equals(state.getRenderData(PlayerLooks.BLOCK_ON_HEAD))) {
-            return new HairFit(4.4F * PIXEL, -0.5F * PIXEL, 1.5F * PIXEL, plate);
+            return new HairFit(4.4F * PIXEL, -0.5F * PIXEL, 1.5F * PIXEL, plate, shell);
         }
-        return new HairFit(0, 0, 0, plate);
+        return new HairFit(0, 0, 0, plate, shell);
     }
 
     /** Model height grows downward, with the neck at zero. */
     Vector3f fit(Vector3f point) {
-        if (width == 0 && !chestplate) {
+        if (width == 0 && !chestplate && !shell) {
             return point;
         }
         Vector3f at = new Vector3f(point);
@@ -48,6 +50,9 @@ record HairFit(float width, float rim, float free, boolean chestplate) {
         }
         if (chestplate && at.y > 0) {
             at.z += Math.signum(at.z) * PLATE * Mth.clamp(at.y / (2 * PIXEL), 0, 1);
+        }
+        if (shell && at.y > 0 && at.z > 0) {
+            at.z += TurtleShellLayer.height(at.x, at.y);
         }
         return at;
     }

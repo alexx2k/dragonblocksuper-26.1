@@ -541,6 +541,24 @@ Abilities.onTick(Abilities.FLIGHT.id(), player -> player.resetFallDistance());
 
 It runs every server tick, after the skill's own code. To forbid a dodge or a block in some situation, use [`SkillUseEvent`](#events).
 
+## A training weight
+
+Any item that can be worn becomes a training weight with one component. It works in the four armour slots and in every slot of Curios. A tooltip says what it does.
+
+```java
+static final DeferredItem<Item> HEAVY_BOOTS = ITEMS.registerSimpleItem("heavy_boots", properties -> properties
+        .stacksTo(1)
+        .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.FEET).build())
+        // 20% more Training Points from fights, 20% slower, 5% less damage
+        .component(ModDataComponents.TRAINING_WEIGHT.get(), new TrainingWeight(0.2F, 0.2F, 0.05F)));
+```
+
+- The same as text, for commands and loot tables: `dragonblocksuper:training_weight={training_points:0.2f,speed:0.2f,damage:0.05f}`.
+- Several weights never add up. Only the one with the most Training Points counts.
+- `TrainingWeights.of(entity)` is what someone wears right now, on both sides.
+- For a Curios slot, put your item in its tag, such as `data/curios/tags/item/back.json`. This mod gives players the `head` and `back` slots. Curios is optional, so keep code that uses its classes away from the rest.
+- Roshi's weighted turtle shell is 0.3, 0.15 and 0.15. The model on the back belongs to that item alone.
+
 ## A transformation
 
 ```java

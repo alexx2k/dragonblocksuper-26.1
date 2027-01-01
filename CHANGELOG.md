@@ -37,6 +37,8 @@ The first alpha with all of Chapter 1.
 - Heavy Blow, a skill from level 8: a full punch at a sprint sends enemies flying, a wall hurts them again, and the dodge key takes you after them
 - Hard impacts break natural ground, which repairs itself. Nothing drops, and buildings stay whole
 - Max Power, a transformation for Humans after Chapter 1, from level 18. It starts at 1.45 times the damage and grows to 3.5 with long training
+- Training weights: Roshi gives you a weighted turtle shell to wear on your back. You are 15% slower and weaker, and fights give 30% more Training Points
+- Support for Curios API, if you install it: a head slot for scouters and a back slot for training weights, so both fit with armour
 - Server settings for all of these, and for the power of transformations
 
 ### Changed

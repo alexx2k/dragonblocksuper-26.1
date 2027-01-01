@@ -5,17 +5,22 @@ import com.alex2k.dragonblocksuper.block.ModBlocks;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleSize;
 import com.alex2k.dragonblocksuper.item.storage.CapsuleStorageItem;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeight;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -56,6 +61,14 @@ public class ModItems {
             .map(lens -> ITEMS.registerItem(lens.id() + "_scouter", properties -> new ScouterItem(properties, lens),
                     ScouterItem::equipment))
             .toList();
+
+    /** Roshi's. Worn on the back, or over the chest without Curios. No equipment asset: it has a model of its own. */
+    public static final DeferredItem<Item> WEIGHTED_TURTLE_SHELL = ITEMS.registerSimpleItem("weighted_turtle_shell",
+            properties -> properties.stacksTo(1)
+                    .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
+                            .setEquipSound(SoundEvents.ARMOR_EQUIP_TURTLE).setDamageOnHurt(false)
+                            .setAllowedEntities(EntityType.PLAYER).build())
+                    .component(ModDataComponents.TRAINING_WEIGHT.get(), new TrainingWeight(0.3F, 0.15F, 0.15F)));
 
     /** One for every character, in story order. */
     public static final List<DeferredItem<SpawnEggItem>> CHARACTER_EGGS = CharacterKind.all()

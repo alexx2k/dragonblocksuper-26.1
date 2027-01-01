@@ -2,6 +2,8 @@ package com.alex2k.dragonblocksuper.client.look;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
+import com.alex2k.dragonblocksuper.client.renderer.ScouterLayer;
+import com.alex2k.dragonblocksuper.client.renderer.TurtleShellLayer;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.Look;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
@@ -98,6 +100,10 @@ public final class PlayerLooks {
         event.<Avatar, AvatarRenderState>registerEntityModifier(rendererType(), (entity, state) -> {
             if (entity instanceof AbstractClientPlayer player) {
                 show(state, shown(player));
+                boolean shell = TurtleShellLayer.isWorn(player);
+                state.setRenderData(TurtleShellLayer.WORN, shell);
+                state.showCape &= !shell;
+                ScouterLayer.extract(player, state);
                 state.setRenderData(BLOCK_ON_HEAD, player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof BlockItem);
             }
         });

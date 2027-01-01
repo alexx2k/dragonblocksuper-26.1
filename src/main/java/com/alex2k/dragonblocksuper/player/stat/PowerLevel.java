@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +39,7 @@ public final class PowerLevel {
             damage = 1 + PlayerStatCalculator.getMeleeDamageBonus(stats.getStrength()) * release
                     + PlayerStatCalculator.getKiDamage(4, stats.getWillpower(), release);
             var form = PlayerForms.power(player);
-            damage *= form.damage() * form.toughness();
+            damage *= form.damage() * form.toughness() * TrainingWeights.damage(player);
         } else {
             var type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             var known = type.getNamespace().equals(DragonBlockSuper.MODID) ? CHARACTERS.get(type.getPath()) : null;

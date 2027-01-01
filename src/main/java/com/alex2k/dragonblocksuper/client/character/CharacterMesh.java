@@ -11,13 +11,13 @@ import org.joml.Vector3f;
  * One character's shape: parts that turn at their joints, each made of quads. Lengths are in blocks from the ground
  * between the feet, Y up, +Z forward and +X to the character's left. Written by {@code tools/chapter_1/install.py}.
  */
-final class CharacterMesh {
+public final class CharacterMesh {
     private static final int VERSION = 1;
     /** x, y, z, u, v for each of four corners. */
-    static final int FLOATS_PER_QUAD = 20;
+    public static final int FLOATS_PER_QUAD = 20;
 
     /** @param parent index of the part it hangs from, always lower than its own, or -1 */
-    record Part(String name, int parent, Vector3f pivot, float[] limits, float[] corners, float[] normals,
+    public record Part(String name, int parent, Vector3f pivot, float[] limits, float[] corners, float[] normals,
                 boolean[] glow, Vector3f size) {
         /** Keeps a turn within what the joint can do without tearing. Axis 0 is x. */
         float limit(int axis, float degrees) {
@@ -28,7 +28,7 @@ final class CharacterMesh {
     /** A point under a foot, used to keep the feet on the ground. */
     record Sole(int part, Vector3f at) {}
 
-    final Part[] parts;
+    public final Part[] parts;
     final Sole[] soles;
     /** How far the shape reaches from the middle, and its height. */
     final float reach;
@@ -57,7 +57,7 @@ final class CharacterMesh {
         return index.getOrDefault(part, -1);
     }
 
-    static CharacterMesh read(InputStream stream) throws IOException {
+    public static CharacterMesh read(InputStream stream) throws IOException {
         var input = new DataInputStream(stream);
         if (input.readInt() != VERSION) {
             throw new IOException("Unknown character mesh version");

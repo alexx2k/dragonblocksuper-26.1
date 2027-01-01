@@ -6,6 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ServerConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.IntValue TP_PER_TEN_HEALTH;
+    public static final ModConfigSpec.IntValue WEIGHT_TRAINING;
     public static final ModConfigSpec.IntValue FORM_POWER;
     public static final ModConfigSpec.BooleanValue BREAK_GROUND;
     public static final ModConfigSpec.IntValue REPAIR_SECONDS;
@@ -22,6 +23,9 @@ public final class ServerConfig {
         TP_PER_TEN_HEALTH = builder
                 .comment("Training Points for every 10 health (5 hearts) taken from hostile mobs, before the Control bonus. Set to 0 to disable.")
                 .defineInRange("trainingPointsPerTenHealth", 12, 0, 10_000);
+        WEIGHT_TRAINING = builder
+                .comment("How much of their extra Training Points training weights give, in percent. 0 makes them only heavy.")
+                .defineInRange("trainingWeights", 100, 0, 1000);
         builder.pop();
         builder.push("fights");
         FORM_POWER = builder

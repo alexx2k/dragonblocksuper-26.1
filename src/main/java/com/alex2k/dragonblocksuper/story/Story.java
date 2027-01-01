@@ -2,6 +2,7 @@ package com.alex2k.dragonblocksuper.story;
 
 import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.ServerConfig;
+import com.alex2k.dragonblocksuper.compat.Accessories;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.network.ChapterResultsPayload;
@@ -16,6 +17,7 @@ import com.alex2k.dragonblocksuper.player.form.PlayerForms;
 import com.alex2k.dragonblocksuper.player.progression.AttributeProgressionService;
 import com.alex2k.dragonblocksuper.player.progression.AttributeType;
 import com.alex2k.dragonblocksuper.player.progression.Feats;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
@@ -174,6 +176,12 @@ public final class Story {
                 say(player, ROSHI, "npc.dragonblocksuper.master_roshi." + (given ? "new_nimbus" : "no_room"));
                 return;
             }
+            if (!carriesShell(player)) {
+                boolean given = player.getInventory().add(new ItemStack(ModItems.WEIGHTED_TURTLE_SHELL.get()));
+                say(player, ROSHI, "npc.dragonblocksuper.master_roshi." + (given
+                        ? Feats.has(player, TrainingWeights.FEAT) ? "new_shell" : "turtle_shell" : "no_room_shell"));
+                return;
+            }
             if (progress.completed().contains(FINALE)) {
                 if (IslandMap.give(player)) {
                     say(player, ROSHI, "npc.dragonblocksuper.master_roshi.island_map");
@@ -184,6 +192,11 @@ public final class Story {
             }
         }
         remind(player, npc, progress);
+    }
+
+    private static boolean carriesShell(ServerPlayer player) {
+        return player.getInventory().contains(stack -> stack.is(ModItems.WEIGHTED_TURTLE_SHELL))
+                || Accessories.worn(player).stream().anyMatch(stack -> stack.is(ModItems.WEIGHTED_TURTLE_SHELL));
     }
 
     private static void open(ServerPlayer player, Kind kind, Identifier quest, int step, StoryNpc npc,

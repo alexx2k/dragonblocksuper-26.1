@@ -13,6 +13,7 @@ public final class ExampleAddon {
         ExampleMoves.register();
         ExampleSkills.register();
         ExampleLooks.register();
+        ExampleItems.register(modBus);
         ExampleStory.register(modBus);
     }
 

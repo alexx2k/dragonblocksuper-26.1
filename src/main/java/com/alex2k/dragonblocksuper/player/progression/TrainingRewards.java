@@ -8,6 +8,7 @@ import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.FormTraining;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -59,7 +60,7 @@ public final class TrainingRewards {
         FormTraining.dealt(player, health);
         int control = PlayerDataHelper.get(player).getAttributes().getControl();
         double reward = ServerConfig.TP_PER_TEN_HEALTH.get() / 10.0 * health
-                * (1 + PlayerStatCalculator.getTrainingBonusPercent(control) / 100.0);
+                * (1 + PlayerStatCalculator.getTrainingBonusPercent(control) / 100.0) * TrainingWeights.training(player);
         var state = PlayerStateHelper.get(player);
         int gained = AttributeProgressionService.awardTrainingPoints(player, state.collectTraining(reward));
         if (gained > 0) {

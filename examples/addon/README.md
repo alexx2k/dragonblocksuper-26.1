@@ -9,6 +9,7 @@ It has one of everything the [addon guide](../../ADDONS.md) explains:
 | `ExampleMoves.java` | A new attack, Triple Blast. Energy Burst also heals. Every attack hits harder at low health |
 | `ExampleSkills.java` | A new skill, Second Wind, with a number that edit files can change. Nobody can dodge while slowed |
 | `ExampleLooks.java` | A transformation with its own line in the first-time scene, a hair style and clothes |
+| `ExampleItems.java` | Heavy Boots, a training weight |
 | `ExampleStory.java`, `HuskAmbush.java` | A character, a place, a fight, something for a quest to count, and a reaction to a quest step |
 | `ExampleClient.java` | How the character is drawn. Client only |
 | `data/exampleaddon/quest/` | A new quest, A Favour for the Hermit |
@@ -41,6 +42,7 @@ In a world with cheats, create a character, then:
 - `/dbs story set exampleaddon:hermits_favour 1` starts the quest. The arrow in the corner leads to the camp
 - `/dbs learn moves exampleaddon:triple_blast` and `/dbs learn skills exampleaddon:second_wind` teach them. Learn them in the profile (**V**)
 - `/dbs learn forms exampleaddon:violet_dawn` unlocks the form. Hold **G** to transform
+- `/give @s exampleaddon:heavy_boots` gives the training weight
 - `/dbs add tp 1000` pays for it all
 - `/dbs story set dragonblocksuper:ch1/lost_turtle 3` goes to the step this addon puts into the mod's own quest
 

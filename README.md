@@ -75,13 +75,16 @@ Human or Saiyan, short or tall, slim or powerfully built, with 11 hair styles af
 
 ### Combat with room to get better
 
+<img src=".github/images/turtle_shell.jpg" alt="A fighter wears Roshi's weighted turtle shell at Kame House" width="99%">
+
 - Six attributes to train: Strength, Vitality, Spirit, Agility, Control and Willpower
 - Dodge through attacks, and block hits. A block at the right moment takes no damage at all
 - Send enemies flying with a **Heavy Blow**, slam them into walls, and vanish to meet them in the air
 - Hard impacts break the ground, and it **repairs itself**. Buildings are safe, and servers can turn it off
 - Lock on to an opponent
 - Training Points for the damage you deal, so tough enemies are worth more than easy ones
-- 23 advancements, a settings screen and hints the first time something matters
+- **Training weights**: wear Roshi's turtle shell to be slower and weaker, and learn 30% more from every fight
+- 24 advancements, a settings screen and hints the first time something matters
 
 ## Installing
 
@@ -93,6 +96,8 @@ You need **Minecraft 26.1**, **NeoForge 26.1.0.19-beta** and, for a server or fo
 4. Start the game with the NeoForge profile.
 
 To play together, the server and every player need the same version of the mod.
+
+**Recommended:** [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) 15 for Minecraft 26.1. It adds a slot for a scouter and one for a training weight, so you can wear them with a helmet and a chestplate. Everything works without it too.
 
 ## First steps
 
@@ -130,7 +135,9 @@ To play together, the server and every player need the same version of the mod.
 
 **Your look.** The shirt button in the profile changes everything but your race. Every colour can come from a swatch, the sliders or a code such as `#EE7322`. The two arrow buttons under your character export and import a character code. `/dbslook export` and `/dbslook import` do the same from chat.
 
-**Scouters.** Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. Wear it on your head, and it shows the name, power level, health and distance of whoever you look at. Sneak and use it to change eyes.
+**Scouters.** Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. Wear it on your head, or together with a helmet in the head slot of Curios, and it shows the name, power level, health and distance of whoever you look at. Sneak and use it to change eyes.
+
+**Training weights.** Roshi gives you a weighted turtle shell after the Nimbus. Right-click to put it on. You are 15% slower and do 15% less damage, and every fight gives 30% more Training Points. Take it off for hard fights. It goes over your chest, or on your back with Curios. Lost it? Ask Roshi for another.
 
 **Heavy Blow.** Learn it on the Skills tab from level 8. Run at an enemy with empty hands and land a full punch. Press the dodge key while they fly to appear in front of them, and hit again. Bosses stand firm.
 
@@ -166,6 +173,7 @@ They are in `config/dragonblocksuper-server.toml`. To give one world its own, pu
 | Setting | Normally | What it does |
 |---|---|---|
 | `trainingPointsPerTenHealth` | 12 | Training Points for every 10 health taken from enemies |
+| `trainingWeights` | 100 | How much of their extra Training Points weights give, in percent |
 | `transformationPower` | 100 | How much of their extra power forms give, in percent |
 | `breakGround` | true | Whether hard impacts break natural ground |
 | `repairSeconds` | 20 | How long until it repairs itself |

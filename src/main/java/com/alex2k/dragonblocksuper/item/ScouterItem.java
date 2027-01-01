@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.item;
 
 import com.alex2k.dragonblocksuper.ModSounds;
+import com.alex2k.dragonblocksuper.compat.Accessories;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -57,10 +58,14 @@ public class ScouterItem extends Item {
         return lens;
     }
 
-    /** The scouter someone is wearing, or an empty stack. */
+    /** The scouter someone is wearing on their head or in a slot of Curios, or an empty stack. */
     public static ItemStack worn(LivingEntity entity) {
         var head = entity.getItemBySlot(EquipmentSlot.HEAD);
-        return head.getItem() instanceof ScouterItem ? head : ItemStack.EMPTY;
+        if (head.getItem() instanceof ScouterItem) {
+            return head;
+        }
+        return Accessories.worn(entity).stream().filter(stack -> stack.getItem() instanceof ScouterItem).findFirst()
+                .orElse(ItemStack.EMPTY);
     }
 
     public static boolean overRightEye(ItemStack stack) {

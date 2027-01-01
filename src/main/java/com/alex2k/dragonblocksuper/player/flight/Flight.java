@@ -12,6 +12,7 @@ import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerState;
+import com.alex2k.dragonblocksuper.player.weight.TrainingWeights;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -117,7 +118,8 @@ public final class Flight {
     private static void updateSpeed(ServerPlayer player, PlayerState state, boolean survival, int agility) {
         var abilities = player.getAbilities();
         float speed = survival
-                ? PlayerStatCalculator.getFlightSpeed(agility) * (Guard.isUp(player) || MoveCasting.holdsBack(player) ? 0.5F : 1.0F) : VANILLA_FLYING_SPEED;
+                ? PlayerStatCalculator.getFlightSpeed(agility) * (Guard.isUp(player) || MoveCasting.holdsBack(player) ? 0.5F : 1.0F)
+                * TrainingWeights.speed(player) : VANILLA_FLYING_SPEED;
         if ((survival || state.hasFlightSpeed()) && abilities.getFlyingSpeed() != speed) {
             abilities.setFlyingSpeed(speed);
             player.onUpdateAbilities();
