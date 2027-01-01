@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public final class DialogueScreen extends Screen {
     private static final String KEY = "screen.dragonblocksuper.dialogue.";
     private static final int MAX_WIDTH = 312;
-    private static final int HEIGHT = 84;
+    static final int HEIGHT = 84;
     private static final int TEXT_Y = 24;
     private static final int BUTTON_Y = 61;
     private static final int MAX_LINES = 4;
@@ -56,6 +56,12 @@ public final class DialogueScreen extends Screen {
         }
         // Enter and Space turn the page from the start.
         setInitialFocus(next);
+        SpeakerFocus.on(dialogue.lines().get(line).speaker());
+    }
+
+    @Override
+    public void tick() {
+        SpeakerFocus.tick();
     }
 
     private void advance() {
@@ -116,6 +122,7 @@ public final class DialogueScreen extends Screen {
     /** However it closes, including being replaced by another screen. */
     @Override
     public void removed() {
+        SpeakerFocus.on(null);
         if (!closed) {
             closed = true;
             if (minecraft.getConnection() != null) {

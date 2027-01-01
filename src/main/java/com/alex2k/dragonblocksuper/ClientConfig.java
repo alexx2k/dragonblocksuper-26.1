@@ -15,6 +15,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.IntValue SCREEN_SHAKE;
     public static final ModConfigSpec.IntValue FLASH_STRENGTH;
     public static final ModConfigSpec.BooleanValue SHOW_HINTS;
+    public static final ModConfigSpec.BooleanValue FACE_SPEAKER;
     public static final ModConfigSpec.BooleanValue SKIP_SEEN;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SEEN_SCENES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SEEN_HINTS;
@@ -38,6 +39,8 @@ public final class ClientConfig {
                 .define("showHints", true);
         SEEN_HINTS = builder.comment("Hints that have been shown already. Empty the list to see them again.")
                 .defineListAllowEmpty("seenHints", List.of(), () -> "", value -> value instanceof String);
+        FACE_SPEAKER = builder.comment("Turn the view to whoever is speaking in a conversation.")
+                .define("faceSpeaker", true);
         SKIP_SEEN = builder.comment("Pass over scenes and conversations this player has already seen, in any world.")
                 .define("skipSeenScenes", false);
         SEEN_SCENES = builder.comment("Scenes and lines that have been seen already.")

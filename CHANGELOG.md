@@ -15,6 +15,8 @@ The first alpha with all of Chapter 1.
 - A new character creator: 11 hair styles after Dragon Ball characters, faces, clothes, and any colour for hair, eyes, skin, clothes and Ki. Change your look later from the profile
 - Character codes: export your character, then import it in another world or share it
 - Lock-on with `Z`
+- In conversations your view turns to whoever is speaking. Settings can switch this off
+- Characters make small talk of their own when the story has nothing for them, and no longer say lines that belong to somebody else
 - Scouters in five colours that show power levels, worn over either eye
 - 62 sounds for Ki, auras, fighting, Shenron, the radar, dinosaurs and robots. All are made from public domain recordings, see [CREDITS_SOUNDS.md](CREDITS_SOUNDS.md)
 - Three more attacks: the Ki Barrage, the Solar Flare and the cutting Ki Disc
@@ -29,7 +31,7 @@ The first alpha with all of Chapter 1.
 - Dinosaur Island: a stony island far out at sea with tyrannosaurs, raptors, horned grazers and old bones. Roshi has a map
 - Desert bandits in dry lands and Pilaf's patrol robots around his castle
 - A journal with past dialogue, people, a map of places you found and fights
-- An ending for Chapter 1 with your results, and 27 advancements
+- An ending for Chapter 1 with your results, and 27 advancements. Puar snips off the Great Ape's tail, and Goku turns back where the ape stood
 - Hold sneak to skip a scene, hints the first time something matters, and a settings screen
 - Support for addons that add moves, skills, transformations, hair styles, clothes, quests, characters and fights, or change the mod's own quests, moves and skills. See [ADDONS.md](ADDONS.md)
 - Super Saiyan 3 with its own long hair, no eyebrows, and its own first-time scene

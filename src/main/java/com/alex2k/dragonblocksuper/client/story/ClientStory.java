@@ -16,6 +16,7 @@ import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.Quest;
 import com.alex2k.dragonblocksuper.story.Story;
 import com.alex2k.dragonblocksuper.story.StoryProgress;
+import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import com.alex2k.dragonblocksuper.story.StorySites;
 import java.util.Comparator;
 import java.util.Map;
@@ -120,6 +121,18 @@ public final class ClientStory {
 
     public static Optional<Quest> quest(Identifier id) {
         return Optional.ofNullable(quests.get(id));
+    }
+
+    /** Whether this copy of Goku or Bulma at the castle is for players on the other side of the Great Ape's defeat. */
+    public static boolean isHidden(StoryNpc npc) {
+        if (!npc.isInCell() && !npc.isInYard()) {
+            return false;
+        }
+        var progress = progress();
+        var finale = quest(Story.FINALE);
+        boolean ape = npc.npcId().equals(StoryNpc.GOKU) && progress.quest().filter(Story.FINALE::equals).isPresent()
+                && finale.filter(quest -> progress.step() == quest.indexOf("step2")).isPresent();
+        return ape || Story.isPastApe(progress, finale) != npc.isInYard();
     }
 
     private static final double LESSON_RANGE = 32;

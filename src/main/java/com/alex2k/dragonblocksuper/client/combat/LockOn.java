@@ -5,7 +5,9 @@ import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.party.ClientParty;
+import com.alex2k.dragonblocksuper.client.story.ClientStory;
 import com.alex2k.dragonblocksuper.item.ScouterItem;
+import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import java.util.function.Predicate;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -117,6 +119,7 @@ public final class LockOn {
         return entity != player && entity.isAlive() && !entity.isRemoved() && entity.level() == player.level()
                 && !entity.isSpectator() && !entity.isInvisibleTo(player) && !(entity instanceof ArmorStand)
                 && entity.getVehicle() != player && player.getVehicle() != entity && entity.isPickable()
+                && !(entity instanceof StoryNpc npc && ClientStory.isHidden(npc))
                 && !player.isAlliedTo(entity) && !ClientParty.isFriend(entity)
                 && !(entity instanceof OwnableEntity pet && pet.getOwner() == player);
     }
@@ -165,16 +168,29 @@ public final class LockOn {
         }
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        Vec3 to = aim(target, partialTick).subtract(player.getEyePosition(partialTick));
+        turnTowards(player, aim(target, partialTick), partialTick, 0, 0, 1 - (float) Math.exp(-seconds * FOLLOW_SPEED),
+                MAX_DEGREES_PER_SECOND * seconds);
+        lastYaw = player.getYRot();
+    }
+
+    /**
+     * Turns the view part of the way to a point.
+     *
+     * @param aside degrees to end up to the right of it
+     * @param below degrees to end up below it
+     * @param share how much of the way to go now
+     * @param limit the most degrees to turn now
+     */
+    public static void turnTowards(LocalPlayer player, Vec3 point, float partialTick, float aside, float below, float share,
+                                   float limit) {
+        Vec3 to = point.subtract(player.getEyePosition(partialTick));
         double flat = to.horizontalDistance();
-        float pitch = (float) -Math.toDegrees(Mth.atan2(to.y, flat));
+        float pitch = Math.min(90, (float) -Math.toDegrees(Mth.atan2(to.y, flat)) + below);
         // Right above or below someone the direction flips about, so the view holds still.
-        float yaw = flat < 0.6 ? 0 : Mth.wrapDegrees((float) Math.toDegrees(Mth.atan2(-to.x, to.z)) - player.getYRot());
-        float share = 1 - (float) Math.exp(-seconds * FOLLOW_SPEED);
-        float limit = MAX_DEGREES_PER_SECOND * seconds;
+        float yaw = flat < 0.6 ? 0
+                : Mth.wrapDegrees((float) Math.toDegrees(Mth.atan2(-to.x, to.z)) + aside - player.getYRot());
         player.turn(Mth.clamp(yaw * share, -limit, limit) / TURN_SCALE,
                 Mth.clamp((pitch - player.getXRot()) * share, -limit, limit) / TURN_SCALE);
-        lastYaw = player.getYRot();
     }
 
     private static void next(LocalPlayer player, boolean right) {

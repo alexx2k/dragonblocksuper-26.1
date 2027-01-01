@@ -20,12 +20,12 @@ public final class SettingsScreen extends Screen {
     private static final String KEY = "screen.dragonblocksuper.settings.";
     private static final int PANEL_WIDTH = 288;
     private static final int PANEL_HEIGHT = 225;
-    private static final int ROW = 21;
+    private static final int ROW = 19;
     private static final int ROWS_Y = 25;
     private static final int CONTROL_X = 160;
     private static final int CONTROL_WIDTH = 120;
     private static final String[] LABELS = {"screen_shake", "flash", "ki_side", "tracker", "tracker_side", "tracker_size",
-            "hints", "skip_seen"};
+            "hints", "skip_seen", "face_speaker"};
 
     private final @Nullable Screen parent;
     private int left;
@@ -48,6 +48,7 @@ public final class SettingsScreen extends Screen {
         addPercent(5, ClientConfig.TRACKER_SIZE, 50, 150, () -> { });
         addSwitch(6, ClientConfig.SHOW_HINTS);
         addSwitch(7, ClientConfig.SKIP_SEEN);
+        addSwitch(8, ClientConfig.FACE_SPEAKER);
         int y = top + PANEL_HEIGHT - 24;
         var again = new ClassicButton(left + 8, y, 132, 18, Component.translatable(KEY + "hints_again"),
                 ClassicButton.Style.NORMAL, pressed -> {

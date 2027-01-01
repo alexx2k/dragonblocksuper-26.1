@@ -50,6 +50,8 @@ public final class StorySites {
     static final Identifier RUINS = id("fire_mountain_ruins");
     public static final Identifier CASTLE = id("castle");
     public static final Identifier CELL = id("castle_cell");
+    /** Where the Great Ape stood. Goku and Bulma are here instead of in the cell once it is beaten. */
+    public static final Identifier YARD = id("castle_yard");
 
     /** Characters only exist while a player is this close. */
     private static final double RESIDENT_RANGE = 64;
@@ -86,6 +88,8 @@ public final class StorySites {
         register(new Site(CASTLE, Optional.of(MOUNTAIN), 380, 620, false, List.of()));
         register(new Site(CELL, Optional.of(CASTLE), 0, 0, false, List.of(
                 new Resident(ModEntities.CHILD_GOKU, -2, 0), new Resident(ModEntities.BULMA, 2, 0))));
+        register(new Site(YARD, Optional.of(CASTLE), 0, 0, false, List.of(
+                new Resident(ModEntities.CHILD_GOKU, 0, 0), new Resident(ModEntities.BULMA, 2, 1))));
     }
 
     private static Resident character(CharacterKind kind, int x, int z) {
@@ -172,6 +176,9 @@ public final class StorySites {
         int tries = TRIES.merge(id, 1, Integer::sum);
         if (id.equals(CELL)) {
             return choose(level, saved, site, BlockPos.containing(standingSpot(level, from.offset(0, 0, 12))));
+        }
+        if (id.equals(YARD)) {
+            return choose(level, saved, site, from);
         }
         if (id.equals(VILLAGE) && tries == 1) {
             if (Landmarks.requestVillage(level, id, from)) {
@@ -283,11 +290,13 @@ public final class StorySites {
             for (int i = 0; i < present.length; i++) {
                 Resident resident = site.residents().get(i);
                 boolean visiting = id.equals(ARRIVAL);
+                boolean yard = id.equals(YARD);
                 boolean prop = resident.type() == ModEntities.CAPSULE || resident.type() == ModEntities.RUBBLE;
-                if (EMPTY.contains(id) || (visiting || prop)
+                if (EMPTY.contains(id) || (visiting || prop || yard)
                         && level.players().stream().noneMatch(player -> player.distanceToSqr(middle.getCenter())
                                 <= RESIDENT_RANGE * RESIDENT_RANGE
-                                && (visiting ? Story.needsFirstLesson(player) : Story.needsProp(player, id)))) {
+                                && (visiting ? Story.needsFirstLesson(player)
+                                        : yard ? Story.isPastApe(player) : Story.needsProp(player, id)))) {
                     if (present[i] != null) {
                         if (visiting && !present[i].isRemoved()) {
                             level.sendParticles(ParticleTypes.POOF, present[i].getX(), present[i].getY(0.5),
@@ -336,6 +345,21 @@ public final class StorySites {
                 if (npc != null) {
                     npc.discard();
                 }
+            }
+        }
+    }
+
+    /** Puts everyone who lives at a site there at once, without waiting for the next look around. */
+    public static void arrive(ServerLevel level, Identifier id) {
+        Site site = SITES.get(id);
+        BlockPos middle = saved(level.getServer()).positions.get(id);
+        if (middle == null) {
+            return;
+        }
+        var present = RESIDENTS.computeIfAbsent(id, ignored -> new StoryNpc[site.residents().size()]);
+        for (int i = 0; i < present.length; i++) {
+            if (present[i] == null || present[i].isRemoved()) {
+                present[i] = spawn(level, id, middle, site.residents().get(i));
             }
         }
     }

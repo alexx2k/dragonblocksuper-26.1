@@ -46,7 +46,7 @@ public record CharacterKind(String id, List<Form> forms) {
             Form.of("yamcha", 0.6F, 1.85F, 1.6F, PUNCH, 11, "wolf_fang", 46));
     public static final CharacterKind PUAR = kind("puar",
             Form.of("puar", 0.6F, 0.95F, 0.6F, "cheer", 36, "scared", 34, "look", 44),
-            Form.of("puar_scissors", 0.7F, 1.1F, 0.6F, "snip", 34));
+            Form.of("puar_scissors", 0.7F, 1.1F, 0.6F, "snip", 34, "cut", 42));
     public static final CharacterKind OX_KING = kind("ox_king",
             Form.of("ox_king", 1.5F, 3.0F, 2.5F, PUNCH, 11));
     public static final CharacterKind CHILD_CHI_CHI = kind("child_chi_chi",
@@ -58,7 +58,8 @@ public record CharacterKind(String id, List<Form> forms) {
     public static final CharacterKind PILAF_MACHINE = kind("pilaf_machine",
             Form.of("pilaf_machine", 2.0F, 3.9F, 3.4F, "stomp", 42, "rocket_fist", 64, "claws", 50));
     public static final CharacterKind GREAT_APE = kind("great_ape",
-            Form.of("great_ape", 3.4F, 6.8F, 5.8F, "roar", 66, "stomp", 52, "throw", 64, "off_balance", 72));
+            Form.of("great_ape", 3.4F, 6.8F, 5.8F, "roar", 66, "stomp", 52, "throw", 64, "off_balance", 72,
+                    "tail_cut", 80));
     public static final CharacterKind SHENRON = kind("shenron",
             Form.of("shenron", 5.0F, 12.0F, 9.5F, "speak", 74));
 

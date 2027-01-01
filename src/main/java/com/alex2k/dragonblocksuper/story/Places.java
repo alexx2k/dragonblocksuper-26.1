@@ -28,7 +28,8 @@ public final class Places {
         }
         var known = Journey.of(player).places();
         StorySites.positions(level.getServer()).forEach((site, at) -> {
-            if (!site.equals(StorySites.CELL) && !site.equals(StorySites.ARRIVAL) && !site.equals(StorySites.RUINS) && !known.containsKey(site)
+            if (!site.equals(StorySites.CELL) && !site.equals(StorySites.YARD)
+                    && !site.equals(StorySites.ARRIVAL) && !site.equals(StorySites.RUINS) && !known.containsKey(site)
                     && player.distanceToSqr(at.getCenter()) < RANGE * RANGE) {
                 found(player, site, at);
             }

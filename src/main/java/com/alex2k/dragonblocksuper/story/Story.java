@@ -144,6 +144,16 @@ public final class Story {
                 .filter(quest -> progress.isPast(quest, "step4")).isPresent();
     }
 
+    /** Whether the Great Ape is beaten for this player, so Goku and Bulma have left the cell. */
+    static boolean isPastApe(ServerPlayer player) {
+        return isPastApe(progress(player), Quests.find(FINALE));
+    }
+
+    public static boolean isPastApe(StoryProgress progress, Optional<Quest> finale) {
+        return progress.completed().contains(FINALE) || progress.quest().filter(FINALE::equals).isPresent()
+                && finale.filter(quest -> progress.isPast(quest, "step2")).isPresent();
+    }
+
     static boolean needsProp(ServerPlayer player, Identifier site) {
         var progress = progress(player);
         return current(progress).map(quest -> quest.steps().get(progress.step()))
@@ -157,6 +167,10 @@ public final class Story {
     public static void interact(ServerPlayer player, StoryNpc npc) {
         if (!canPlay(player) || npc.site() == null || npc.isRemoved() || npc.level() != player.level()
                 || player.distanceTo(npc) > TALK_RANGE) {
+            return;
+        }
+        // Players on both sides of the Great Ape's defeat see Goku and Bulma in different places.
+        if (npc.isInCell() && isPastApe(player) || npc.isInYard() && !isPastApe(player)) {
             return;
         }
         var progress = progress(player);
@@ -239,7 +253,7 @@ public final class Story {
             say(player, StoryNpc.GOKU, "npc.dragonblocksuper.goku." + (given ? "power_pole" : "no_room"));
             return;
         }
-        remind(player, npc, progress);
+        SmallTalk.next(player, npc, progress).ifPresent(key -> say(player, npc.npcId(), key));
     }
 
     private static boolean carriesShell(ServerPlayer player) {
@@ -295,21 +309,6 @@ public final class Story {
 
     static void forgetDialogue(Player player) {
         OPEN.remove(player.getUUID());
-    }
-
-    /** With nothing new to say, a character repeats its own reminder, or else the current quest's. */
-    private static void remind(ServerPlayer player, StoryNpc npc, StoryProgress progress) {
-        var recent = new ArrayList<Identifier>();
-        progress.quest().ifPresent(recent::add);
-        recent.addAll(progress.completed().reversed());
-        recent.removeIf(id -> Quests.find(id).isEmpty());
-        if (recent.isEmpty()) {
-            return;
-        }
-        Identifier chosen = recent.stream()
-                .filter(id -> Quests.find(id).orElseThrow().reminder().equals(npc.npcId()))
-                .findFirst().orElse(recent.getFirst());
-        say(player, Quests.find(chosen).orElseThrow().reminder(), Quest.reminderKey(chosen));
     }
 
     private static void deliver(ServerPlayer player, StoryNpc npc) {
@@ -446,6 +445,11 @@ public final class Story {
         Challenges.tick(player);
         var progress = progress(player);
         var quest = current(progress).orElse(null);
+        if (progress.completed().contains(FINALE)
+                && StorySites.position(player.level().getServer(), StorySites.YARD).isEmpty()) {
+            // Worlds that finished the chapter when Goku still went back to the cell.
+            missingSites.add(StorySites.YARD);
+        }
         if (quest == null) {
             return;
         }

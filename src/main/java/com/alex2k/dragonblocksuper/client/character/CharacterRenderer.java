@@ -93,15 +93,12 @@ public class CharacterRenderer<T extends Mob & AnimatedCharacter>
 
         state.model = models.get(motion.form());
         changeForm(state, in, motion, partialTick);
-        // Two people at the same cell can be on opposite sides of the transformation.
-        if (entity instanceof StoryNpc npc && npc.isCellGoku()) {
-            var progress = ClientStory.progress();
-            var finale = progress.quest().filter(Story.FINALE::equals).flatMap(ClientStory::quest);
-            if (finale.filter(quest -> progress.step() == quest.indexOf("step2")).isPresent()) {
+        // Two people at the castle can be on opposite sides of the transformation.
+        if (entity instanceof StoryNpc npc && (npc.isInCell() || npc.isInYard())) {
+            if (ClientStory.isHidden(npc)) {
                 state.isInvisible = true;
                 state.nameTag = null;
-            } else if (progress.completed().contains(Story.FINALE)
-                    || finale.filter(quest -> progress.isPast(quest, "step2")).isPresent()) {
+            } else if (npc.npcId().equals(StoryNpc.GOKU) && Story.isPastApe(ClientStory.progress(), ClientStory.quest(Story.FINALE))) {
                 state.model = models.get(CharacterKind.CHILD_GOKU.find("child_goku_no_tail"));
             }
         }

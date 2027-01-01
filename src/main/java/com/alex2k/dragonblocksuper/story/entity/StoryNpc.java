@@ -34,8 +34,11 @@ public class StoryNpc extends CharacterEntity {
     public static final Identifier GOKU = id("goku");
     public static final Identifier TURTLE = id("turtle");
 
-    private static final EntityDataAccessor<Boolean> CELL_GOKU =
-            SynchedEntityData.defineId(StoryNpc.class, EntityDataSerializers.BOOLEAN);
+    /** Which side of the Great Ape's defeat this copy belongs to. Each player only sees the one for them. */
+    private static final EntityDataAccessor<Integer> PLACE =
+            SynchedEntityData.defineId(StoryNpc.class, EntityDataSerializers.INT);
+    private static final int IN_CELL = 1;
+    private static final int IN_YARD = 2;
     private static final double WANDER_SQUARED = 1.5 * 1.5;
     private static final double LOST_SQUARED = 20 * 20;
     private static final int PATIENCE_SECONDS = 10;
@@ -91,15 +94,19 @@ public class StoryNpc extends CharacterEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(CELL_GOKU, false);
+        builder.define(PLACE, 0);
     }
 
-    public boolean isCellGoku() {
-        return entityData.get(CELL_GOKU);
+    public boolean isInCell() {
+        return entityData.get(PLACE) == IN_CELL;
+    }
+
+    public boolean isInYard() {
+        return entityData.get(PLACE) == IN_YARD;
     }
 
     public void settle(Identifier site, Vec3 home) {
-        entityData.set(CELL_GOKU, StorySites.CELL.equals(site) && GOKU.equals(npcId));
+        entityData.set(PLACE, StorySites.CELL.equals(site) ? IN_CELL : StorySites.YARD.equals(site) ? IN_YARD : 0);
         this.site = site;
         this.home = home;
     }

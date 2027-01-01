@@ -84,6 +84,7 @@ public final class StoryEvents {
         Demonstration.clear();
         DragonHunt.clear();
         StorySites.clear();
+        SmallTalk.clear();
     }
 
     /** A fight someone asked for is still theirs after they respawn, as a fight of the story would be. */

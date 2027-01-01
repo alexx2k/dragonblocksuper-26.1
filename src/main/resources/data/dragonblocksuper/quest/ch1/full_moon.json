@@ -24,7 +24,7 @@
     },
     {
       "type": "talk",
-      "site": "castle_cell",
+      "site": "castle_yard",
       "npc": "goku",
       "lines": [
         "goku",
@@ -33,7 +33,7 @@
     },
     {
       "type": "talk",
-      "site": "castle_cell",
+      "site": "castle_yard",
       "npc": "bulma",
       "lines": [
         "bulma",

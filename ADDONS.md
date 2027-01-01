@@ -373,7 +373,7 @@ Its texts:
 |---|---|
 | `requires` | Quests that must be finished first. Leave it out for a quest that is open from the start |
 | `order` | Of all quests a player could start next, the lowest number comes first. Without one it is 0. With the same number, the mod's own quests come before addons. Players do one quest at a time, so use a negative number to slip yours between two of the story |
-| `reminder` | Who says the reminder line when there is nothing else to say. Required |
+| `reminder` | Who says the reminder line when they have nothing else to say during this quest. Nobody else says it. Required |
 | `radar` | `true` shows the way only to players who carry the Dragon Radar |
 | `steps` | At least one. Required |
 | `rewards` | For the whole quest |
@@ -432,7 +432,7 @@ A hidden advancement for a quest step, `data/myaddon/advancement/story/hold_brea
 
 ### What the mod has for your quests
 
-- **Places**: `camp`, `turtle_road`, `kame_house`, `village`, `oolong_house`, `hideout`, `fire_mountain`, `fire_mountain_ruins`, `castle`, `castle_cell`
+- **Places**: `camp`, `turtle_road`, `kame_house`, `village`, `oolong_house`, `hideout`, `fire_mountain`, `fire_mountain_ruins`, `castle`, `castle_cell`, `castle_yard` (the courtyard, where Goku and Bulma are after the Great Ape)
 - **Speakers**: `bulma`, `goku`, `turtle`, `bear_thief`, `master_roshi`, `grandma`, `oolong`, `yamcha`, `puar`, `ox_king`, `child_chi_chi`, `mai`, `shu`, `pilaf`, `shenron`, and `you` for the player's own thoughts
 - **Fights and scenes**: see `encounter` in the mod's quest files
 
@@ -675,6 +675,10 @@ StorySites.register(new StorySites.Site(
 ```
 
 `StorySites.position(server, id)` is where it ended up, or empty while the game is still looking. Nothing is built there except the campfire. `StorySites.standingSpot(level, pos)` finds ground to stand on nearby.
+
+When the quest has nothing for a character, they make small talk. Call `SmallTalk.register(MyAddon.id("hermit"), 3)` while the game loads and add the texts `npc.myaddon.hermit.chat1` to `chat3`. They take turns. Without any, a character repeats their own last reminder, or stays silent.
+
+In conversations the player's view turns to the nearest visible character whose ID matches the speaker.
 
 ## Fights
 

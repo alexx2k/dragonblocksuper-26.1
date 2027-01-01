@@ -171,7 +171,7 @@ Machines have no Ki. A scouter reads them, and is exact from the start, but only
 
 **Beam struggles.** Waves that meet head on lock together. Tap the fire key quickly. Holding it helps a little, and a stronger wave helps more. You can't dodge or block until it is decided.
 
-**Lock-on.** It turns your view to the opponent nearest your crosshair, and your attacks still need to hit. Flick the mouse sideways to switch.
+**Lock-on.** It turns your view to the opponent nearest your crosshair, and your attacks still need to hit. Flick the mouse sideways to switch. In conversations your view turns to whoever is speaking, unless you switch off **Face the speaker** in Settings.
 
 </details>
 
