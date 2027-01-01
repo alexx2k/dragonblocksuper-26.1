@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.entity.ki.KiBurstEntity;
 import com.alex2k.dragonblocksuper.entity.ki.KiProjectileEntity;
 import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
 import com.alex2k.dragonblocksuper.network.FlashPayload;
+import com.alex2k.dragonblocksuper.party.Parties;
 import com.alex2k.dragonblocksuper.player.guard.Guard;
 import com.alex2k.dragonblocksuper.player.progression.TrainingRewards;
 import com.alex2k.dragonblocksuper.story.entity.StoryBoss;
@@ -61,7 +62,7 @@ public final class KiAttacks {
         MoveCasting.voice(release, ModSounds.KI_BLAST.get(), 0.8F);
     }
 
-    /** A slow, heavy ball from overhead that explodes. Blocks are never harmed. */
+    /** A slow, heavy ball from overhead that explodes. Natural ground breaks for a while. */
     public static void bomb(MoveRelease release) {
         ServerPlayer player = release.player();
         Vec3 from = clear(player, player.position().add(0, player.getBbHeight() + 0.45 + release.size(), 0));
@@ -210,7 +211,8 @@ public final class KiAttacks {
                 || target instanceof OwnableEntity pet && pet.getOwner() == owner) {
             return false;
         }
-        return !(owner instanceof Player player && target instanceof Player other) || player.canHarmPlayer(other);
+        return !(owner instanceof Player player && target instanceof Player other)
+                || player.canHarmPlayer(other) && !Parties.protects(player, other);
     }
 
     /** Hurts one target, and pushes it if that worked. Returns whether it was hurt. */

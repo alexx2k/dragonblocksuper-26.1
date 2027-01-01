@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.client.form.AwakeningScene;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
+import com.alex2k.dragonblocksuper.client.party.ClientParty;
 import com.alex2k.dragonblocksuper.item.ScouterItem;
 import java.util.function.Predicate;
 import net.minecraft.client.DeltaTracker;
@@ -116,7 +117,7 @@ public final class LockOn {
         return entity != player && entity.isAlive() && !entity.isRemoved() && entity.level() == player.level()
                 && !entity.isSpectator() && !entity.isInvisibleTo(player) && !(entity instanceof ArmorStand)
                 && entity.getVehicle() != player && player.getVehicle() != entity && entity.isPickable()
-                && !player.isAlliedTo(entity)
+                && !player.isAlliedTo(entity) && !ClientParty.isFriend(entity)
                 && !(entity instanceof OwnableEntity pet && pet.getOwner() == player);
     }
 

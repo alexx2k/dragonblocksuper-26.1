@@ -1,6 +1,8 @@
 package com.alex2k.dragonblocksuper.entity.ki;
 
+import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
+import com.alex2k.dragonblocksuper.move.BeamStruggle;
 import com.alex2k.dragonblocksuper.move.KiAttacks;
 import com.alex2k.dragonblocksuper.move.MoveCast;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
@@ -19,12 +21,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A beam. It leaves the hands of whoever fired it, turns slowly after their aim, and passes through living things but
@@ -56,11 +60,16 @@ public class KiWaveEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_TRIM =
             SynchedEntityData.defineId(KiWaveEntity.class, EntityDataSerializers.INT);
 
+    /** The wave this one is pushing against, or -1. */
+    private static final EntityDataAccessor<Integer> DATA_MET =
+            SynchedEntityData.defineId(KiWaveEntity.class, EntityDataSerializers.INT);
+
     private record Struck(int hits, int next) {
     }
 
     private final Map<UUID, Struck> struck = new HashMap<>();
     private ServerPlayer caster;
+    private BeamStruggle.Rival rival;
     private float damage;
     private float reach;
     private int duration;
@@ -111,6 +120,12 @@ public class KiWaveEntity extends Entity {
         return wave;
     }
 
+    /** One of a story fighter, which other waves can push against. */
+    public KiWaveEntity of(BeamStruggle.Rival fighter) {
+        rival = fighter;
+        return this;
+    }
+
     /** Where outstretched hands are for someone looking along a direction. */
     public static Vec3 hands(Vec3 eye, Vec3 look) {
         return eye.add(look.scale(0.85)).add(0, -0.3, 0);
@@ -125,6 +140,7 @@ public class KiWaveEntity extends Entity {
         builder.define(DATA_LENGTH, 0.0F);
         builder.define(DATA_FADING, false);
         builder.define(DATA_TRIM, 0);
+        builder.define(DATA_MET, -1);
     }
 
     @Override
@@ -144,6 +160,10 @@ public class KiWaveEntity extends Entity {
             if (tickCount - fadeStart > FADE_TICKS) {
                 discard();
             }
+            return;
+        }
+        if (isStruggling()) {
+            // The struggle moves it, and ends it.
             return;
         }
         MoveCast cast = caster == null ? null : MoveCasting.cast(caster);
@@ -171,6 +191,9 @@ public class KiWaveEntity extends Entity {
             length = (float) Math.max(0, wall.getLocation().subtract(position()).dot(look));
         }
         entityData.set(DATA_LENGTH, length);
+        if (ServerConfig.BEAM_STRUGGLES.get() && BeamStruggle.tryStart(level, this)) {
+            return;
+        }
         if (damage > 0) {
             strike(level, look, length);
         }
@@ -182,6 +205,55 @@ public class KiWaveEntity extends Entity {
         if (caster != null) {
             MoveCasting.beamEnded(caster);
         }
+    }
+
+    // For the struggle of two waves
+
+    public boolean isStruggling() {
+        return entityData.get(DATA_MET) >= 0;
+    }
+
+    /** The wave it pushes against, on either side, or null. */
+    public @Nullable KiWaveEntity met() {
+        int id = entityData.get(DATA_MET);
+        return id >= 0 && level().getEntity(id) instanceof KiWaveEntity wave ? wave : null;
+    }
+
+    public void meet(KiWaveEntity other) {
+        entityData.set(DATA_MET, other.getId());
+    }
+
+    public void aim(Vec3 from, Vec3 way) {
+        setPos(from);
+        setRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)),
+                (float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));
+    }
+
+    public void stretch(float length) {
+        entityData.set(DATA_LENGTH, length);
+    }
+
+    /** Fades out after a struggle, won or lost. */
+    public void finish() {
+        entityData.set(DATA_MET, -1);
+        fade();
+    }
+
+    /** Whoever fired it, on the server. Null for one that is only for show. */
+    public @Nullable LivingEntity fighter() {
+        return caster != null ? caster : rival != null ? rival.fighter() : null;
+    }
+
+    public @Nullable ServerPlayer caster() {
+        return caster;
+    }
+
+    public BeamStruggle.@Nullable Rival rival() {
+        return rival;
+    }
+
+    public float damage() {
+        return damage;
     }
 
     private void strike(ServerLevel level, Vec3 look, float length) {

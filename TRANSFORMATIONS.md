@@ -21,6 +21,8 @@ PlayerForms.register(new PlayerForm(
 
 Add the form's name to your language files. For small Ki bars you can add a short one under the same key with `.short` at the end, such as `"form.myaddon.my_form.short": "MF"`. It is used wherever the full name does not fit, and needs no code. For custom hair, pass the full resource ID in your namespace, such as `myaddon:models/entity/player/my_form.mesh`. The mesh format is a big-endian triangle count followed by three XYZ float triplets per triangle in player head coordinates. A null mesh uses the character's normal hair. To follow the player's own hair style, add a version for each style in a folder named after the mesh, such as `myaddon:models/entity/player/my_form/vegeta.mesh`. Styles without one use the general mesh. Wind triangles counter-clockwise seen from outside. The hair colour is one RGB value; shadows and highlights are derived from it, so meshes carry no colour.
 
+`withBulk(100)` makes the muscles swell, on top of the build the player chose. 100 takes an average fighter to the strongest build of the character creator, and 200 is the most. Max Power uses 160.
+
 To change the eyes of drawn faces while transformed, put their RGB between the hair colour and the eligibility check. Without it they keep their own colour. Eyebrows take the hair colour while a form has its own hair. `.withoutBrows()` removes them, as Super Saiyan 3 does.
 
 The multiplier is the form's power once it is mastered. A new form gives two thirds of what it adds, and the rest grows with the mastery seconds. Add `.withFreshMultiplier(1.1F)` for another start: the lower it is, the more there is to gain. Strong forms should start above the one before and take longer to master. The mod's own take 500, 900 and 1,300 seconds.

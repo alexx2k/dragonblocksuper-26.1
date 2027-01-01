@@ -15,6 +15,7 @@ import com.alex2k.dragonblocksuper.player.guard.Guard;
 import com.alex2k.dragonblocksuper.player.progression.Feats;
 import com.alex2k.dragonblocksuper.player.resource.KiRecovery;
 import com.alex2k.dragonblocksuper.player.resource.PlayerResourceManager;
+import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.state.PlayerStateHelper;
 import com.alex2k.dragonblocksuper.story.entity.Nimbus;
 import java.util.HashMap;
@@ -48,6 +49,9 @@ public final class MoveCasting {
     private static final float BREAKING_HIT = 0.15F;
     private static final double CHARGING_SLOW = -0.45;
     private static final double BEAM_SLOW = -0.75;
+    private static final int AFTER_STRUGGLE = 25;
+    private static final float EFFORT_KEPT = 0.92F;
+    private static final float HELD_EFFORT = 0.45F;
     private static final Identifier SLOW = Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "casting");
 
     /** The server's own record of a use in progress. */
@@ -58,6 +62,9 @@ public final class MoveCasting {
         private long since;
         private long nextUse;
         private int serial;
+        /** Whether the fire key is down, and how hard its taps push in a struggle, from 0 to 1. */
+        private boolean held;
+        private float effort;
     }
 
     private MoveCasting() {
@@ -78,8 +85,39 @@ public final class MoveCasting {
     /** A blast is quick enough to throw while running. The rest hold the fighter in place more or less. */
     public static boolean holdsBack(Player player) {
         MoveCast cast = cast(player);
-        return cast.phase() == MoveCast.Phase.CHARGING
+        return cast.phase() == MoveCast.Phase.CHARGING || cast.phase() == MoveCast.Phase.STRUGGLING
                 || cast.phase() == MoveCast.Phase.RELEASED && cast.style().keepsGoing();
+    }
+
+    public static boolean isStruggling(Player player) {
+        return cast(player).phase() == MoveCast.Phase.STRUGGLING;
+    }
+
+    /** The player's wave met another. The pose and the slowness stay until that is decided. */
+    static void struggle(ServerPlayer player) {
+        PlayerStateHelper.get(player).casting().effort = 0.3F;
+        show(player, cast(player).in(MoveCast.Phase.STRUGGLING));
+    }
+
+    static void struggleEnded(ServerPlayer player) {
+        var active = PlayerStateHelper.get(player).casting();
+        active.release = null;
+        // The last taps must not start another move.
+        active.nextUse = player.level().getGameTime() + AFTER_STRUGGLE;
+    }
+
+    /** Holding the key pushes as well, but never as hard as tapping it. */
+    static float effort(ServerPlayer player) {
+        var active = PlayerStateHelper.get(player).casting();
+        active.effort *= EFFORT_KEPT;
+        return Math.max(active.effort, active.held ? HELD_EFFORT : 0);
+    }
+
+    private static void push(ServerPlayer player) {
+        var active = PlayerStateHelper.get(player).casting();
+        int cost = Math.max(1, PlayerStatCalculator.getMaxKi(PlayerDataHelper.get(player).getAttributes()) / 120);
+        boolean strong = PlayerResourceManager.consumeKi(player, cost);
+        active.effort = Math.min(1, active.effort + (strong ? 0.25F : 0.08F));
     }
 
     private static boolean canCast(ServerPlayer player) {
@@ -93,6 +131,11 @@ public final class MoveCasting {
     public static void press(ServerPlayer player) {
         var active = PlayerStateHelper.get(player).casting();
         long now = player.level().getGameTime();
+        active.held = true;
+        if (isStruggling(player)) {
+            push(player);
+            return;
+        }
         if (!canCast(player) || active.move != null || now < active.nextUse || holdsBack(player)) {
             return;
         }
@@ -127,6 +170,7 @@ public final class MoveCasting {
     /** The fire key went up. */
     public static void release(ServerPlayer player) {
         var active = PlayerStateHelper.get(player).casting();
+        active.held = false;
         if (active.move == null) {
             return;
         }
@@ -206,6 +250,8 @@ public final class MoveCasting {
         long held = player.level().getGameTime() - active.since;
         if (!canCast(player)) {
             cancel(player);
+        } else if (cast.phase() == MoveCast.Phase.STRUGGLING) {
+            KiRecovery.interrupt(player);
         } else if (cast.phase() == MoveCast.Phase.RELEASED) {
             if (held >= cast.style().releaseTicks()) {
                 active.release = null;
@@ -266,7 +312,8 @@ public final class MoveCasting {
     /** Lets the beam end the pose early when it stops for another reason. */
     public static void beamEnded(ServerPlayer player) {
         MoveCast cast = cast(player);
-        if (cast.phase() == MoveCast.Phase.RELEASED && cast.style() == MoveStyle.WAVE) {
+        if (cast.phase() == MoveCast.Phase.STRUGGLING
+                || cast.phase() == MoveCast.Phase.RELEASED && cast.style() == MoveStyle.WAVE) {
             show(player, MoveCast.NONE);
         }
     }

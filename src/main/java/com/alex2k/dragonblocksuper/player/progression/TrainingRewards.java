@@ -1,7 +1,7 @@
 package com.alex2k.dragonblocksuper.player.progression;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
-import com.alex2k.dragonblocksuper.TrainingConfig;
+import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
@@ -58,7 +58,7 @@ public final class TrainingRewards {
         }
         FormTraining.dealt(player, health);
         int control = PlayerDataHelper.get(player).getAttributes().getControl();
-        double reward = TrainingConfig.TP_PER_TEN_HEALTH.get() / 10.0 * health
+        double reward = ServerConfig.TP_PER_TEN_HEALTH.get() / 10.0 * health
                 * (1 + PlayerStatCalculator.getTrainingBonusPercent(control) / 100.0);
         var state = PlayerStateHelper.get(player);
         int gained = AttributeProgressionService.awardTrainingPoints(player, state.collectTraining(reward));

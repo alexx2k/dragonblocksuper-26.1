@@ -13,6 +13,8 @@ import com.alex2k.dragonblocksuper.client.input.ModKeyMappings;
 import com.alex2k.dragonblocksuper.client.ki.KiPreview;
 import com.alex2k.dragonblocksuper.client.story.JournalScreen;
 import com.alex2k.dragonblocksuper.client.story.QuestsPage;
+import com.alex2k.dragonblocksuper.client.party.ClientParty;
+import com.alex2k.dragonblocksuper.client.party.PartyScreen;
 import com.alex2k.dragonblocksuper.move.Move;
 import com.alex2k.dragonblocksuper.move.MoveBook;
 import com.alex2k.dragonblocksuper.move.MoveCasting;
@@ -84,6 +86,7 @@ public class CharacterScreen extends Screen {
     private Tab tab = Tab.STATS;
     private ClassicButton lookButton;
     private ClassicButton settingsButton;
+    private ClassicButton partyButton;
     private final List<Card> cards = new ArrayList<>();
     private final List<MoveRow> moveRows = new ArrayList<>();
     private final List<FormRow> formRows = new ArrayList<>();
@@ -190,6 +193,14 @@ public class CharacterScreen extends Screen {
                 pressed -> minecraft.setScreen(new SettingsScreen(this)), ignored -> settings.copy());
         gear.setTooltip(Tooltip.create(settings));
         settingsButton = addRenderableWidget(gear);
+        partyButton = null;
+        if (ClientParty.isUseful()) {
+            var friends = Component.translatable("screen.dragonblocksuper.party.title");
+            var open = new ClassicButton(left + 8, top + 41, 14, 14, Component.empty(), ClassicButton.Style.NORMAL,
+                    pressed -> minecraft.setScreen(new PartyScreen(this)), ignored -> friends.copy());
+            open.setTooltip(Tooltip.create(friends));
+            partyButton = addRenderableWidget(open);
+        }
     }
 
     private void addTab(Tab page, int x, int width) {
@@ -298,6 +309,10 @@ public class CharacterScreen extends Screen {
             drawCards(g, mouseX, mouseY);
         }
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        if (partyButton != null) {
+            boolean asked = ClientParty.party().invitedBy().isPresent() || ClientParty.party().challenger().isPresent();
+            PixelIcon.PARTY.draw(g, partyButton.getX() + 4, partyButton.getY() + 3, asked ? ClassicUi.GOLD : ClassicUi.TEXT);
+        }
         PixelIcon.GEAR.draw(g, settingsButton.getX() + 4, settingsButton.getY() + 3, ClassicUi.TEXT);
         PixelIcon.SHIRT.draw(g, lookButton.getX() + 4, lookButton.getY() + 3, ClassicUi.TEXT);
     }

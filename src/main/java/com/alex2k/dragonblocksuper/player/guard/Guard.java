@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.player.guard;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.move.MoveCasting;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
 import com.alex2k.dragonblocksuper.player.ability.SkillUseEvent;
@@ -137,7 +138,7 @@ public final class Guard {
 
     private static boolean canGuard(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.isSleeping() && !player.isFallFlying()
-                && !Awakening.isRunning(player)
+                && !Awakening.isRunning(player) && !MoveCasting.isStruggling(player)
                 && !player.isUsingItem() && player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
                 && Abilities.has(player, Abilities.BLOCK)
                 && PlayerDataHelper.get(player).getResources().getCurrentKi() > 0;

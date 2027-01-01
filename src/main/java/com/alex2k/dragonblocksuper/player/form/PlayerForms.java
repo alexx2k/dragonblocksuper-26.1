@@ -1,6 +1,7 @@
 package com.alex2k.dragonblocksuper.player.form;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
+import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
@@ -38,6 +39,12 @@ public final class PlayerForms {
             90, 900, 0.16F, 0.045F, 0.012F, 2.0F, 2.9F, 4800));
     public static final PlayerForm SUPER_SAIYAN_3 = register(saiyan("super_saiyan_3", 0xFFE14D,
             120, 1300, 0.22F, 0.050F, 0.025F, 3.0F, 4.5F, 14400).withoutBrows().withScene(FormScene.SUPER_SAIYAN_3));
+
+    public static final int MAX_POWER_LEVEL = 18;
+    /** The one form of Humans. It starts below Super Saiyan, but training it keeps paying for much longer. */
+    public static final PlayerForm MAX_POWER = register(new PlayerForm(id("max_power"), "screen.dragonblocksuper.forms.max_power",
+            65, 2700, 0.10F, 0.025F, 0.010F, 3.5F, 0xEFF6FF, null, 0xFFFFFF, PlayerForms::isHuman)
+            .withFreshMultiplier(1.45F).withControl(9000).withBulk(160).withScene(FormScene.MAX_POWER));
 
     private PlayerForms() {}
 
@@ -103,7 +110,8 @@ public final class PlayerForms {
 
     /** What the player's current form gives them, as far as they have mastered it. */
     public static PlayerForm.Power power(Player player) {
-        return active(player).map(form -> form.power(mastery(player, form))).orElse(PlayerForm.Power.BASE);
+        return active(player).map(form -> form.power(mastery(player, form)).share(ServerConfig.FORM_POWER.get() / 100.0F))
+                .orElse(PlayerForm.Power.BASE);
     }
 
     public static boolean isUnlocked(Player player, Identifier id) {
@@ -180,10 +188,14 @@ public final class PlayerForms {
     }
 
     /**
-     * Super Saiyan waits for the end of Chapter 1, so the story is played without it. Later chapters will teach it. Forms
+     * Super Saiyan and Max Power wait for the end of Chapter 1, so the story is played without it. Later chapters will teach it. Forms
      * unlocked before this rule stay unlocked.
      */
     public static void checkProgressionUnlocks(ServerPlayer player) {
+        if (isHuman(player) && Story.progress(player).completed().contains(Story.FINALE)
+                && PlayerDataHelper.get(player).getLevel() >= MAX_POWER_LEVEL && unlock(player, MAX_POWER.id())) {
+            announceUnlock(player, MAX_POWER);
+        }
         if (!isSaiyan(player) || !Story.progress(player).completed().contains(Story.FINALE) || !player.hasData(ModAttachments.UNLOCKED_FORM_IDS)
                 || isUnlocked(player, SUPER_SAIYAN_3.id())) {
             return;
@@ -219,6 +231,10 @@ public final class PlayerForms {
 
     private static boolean isSaiyan(ServerPlayer player) {
         return PlayerDataHelper.get(player).getRace() == Race.SAIYAN;
+    }
+
+    private static boolean isHuman(ServerPlayer player) {
+        return PlayerDataHelper.get(player).getRace() == Race.HUMAN;
     }
 
     private static PlayerForm saiyan(String path, int color, int chargeTicks, int masterySeconds,

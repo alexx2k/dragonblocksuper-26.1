@@ -4,6 +4,7 @@ import com.alex2k.dragonblocksuper.ModSounds;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.entity.ki.KiWaveEntity;
+import com.alex2k.dragonblocksuper.move.BeamStruggle;
 import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.StorySites;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -62,6 +64,9 @@ final class SparFight extends ArenaFight {
     private int special = 120;
     private Vec3 direction = Vec3.ZERO;
     private int bow;
+    /** Roshi's wave while it is out, and whether a struggle with it was just decided. */
+    private KiWaveEntity beam;
+    private boolean decided;
 
     private SparFight(ServerLevel level, Identifier site, BlockPos middle, Partner partner) {
         super(level, site, middle, partner.kind, partner.encounter(), partner.quest, partner.health);
@@ -198,7 +203,21 @@ final class SparFight extends ArenaFight {
 
     /** Roshi's Kamehameha. It keeps to the line it was aimed along when he was half ready. */
     private void wave(List<ServerPlayer> players, ServerPlayer closest) {
+        if (decided) {
+            decided = false;
+            beam = null;
+            endSpecial();
+            return;
+        }
+        if (beam != null && beam.isStruggling()) {
+            // Everything else waits for that.
+            since = WAVE_WARNING + 5;
+            boss.getNavigation().stop();
+            face(beam.getLookAngle().multiply(1, 0, 1).normalize());
+            return;
+        }
         if (since == 1) {
+            beam = null;
             boss.getNavigation().stop();
             boss.play("kamehameha_charge");
             boss.playSound(ModSounds.KI_CHARGE_START.get(), 1, 0.9F);
@@ -222,8 +241,9 @@ final class SparFight extends ArenaFight {
         }
         if (since == WAVE_WARNING + 1) {
             boss.playSound(ModSounds.KI_WAVE_FIRE.get(), 1, 1);
-            level.addFreshEntity(KiWaveEntity.scene(level, hands, hands.add(direction.scale(16)), 0.55F, 0x42CFFF,
-                    0xFFFFFF, WAVE_LENGTH));
+            beam = KiWaveEntity.scene(level, hands, hands.add(direction.scale(16)), 0.55F, 0x42CFFF, 0xFFFFFF, WAVE_LENGTH)
+                    .of(new Master());
+            level.addFreshEntity(beam);
         }
         if (since == WAVE_WARNING + 4) {
             for (var player : players) {
@@ -237,6 +257,28 @@ final class SparFight extends ArenaFight {
         }
         if (since >= WAVE_WARNING + WAVE_LENGTH + 6) {
             endSpecial();
+        }
+    }
+
+    /** Roshi answers a wave with his own. He pushes in waves himself, so there are moments to gain ground. */
+    private final class Master implements BeamStruggle.Rival {
+        @Override
+        public LivingEntity fighter() {
+            return boss;
+        }
+
+        @Override
+        public float effort(int ticks) {
+            return 0.55F + 0.15F * (float) Math.sin(ticks * 0.12);
+        }
+
+        @Override
+        public void ended(boolean won, LivingEntity other) {
+            decided = true;
+            if (won && other instanceof ServerPlayer player) {
+                attack(player, partner.strength * 2.4F);
+                player.knockback(0.8, -direction.x, -direction.z);
+            }
         }
     }
 

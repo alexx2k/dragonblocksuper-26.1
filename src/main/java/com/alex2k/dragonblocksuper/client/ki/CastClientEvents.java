@@ -74,7 +74,10 @@ public final class CastClientEvents {
                     right = KiAttacks.castingArm(player) == HumanoidArm.RIGHT;
                 }
                 shown = cast;
-                since = now;
+                // The same pose goes on.
+                if (cast.phase() != MoveCast.Phase.STRUGGLING) {
+                    since = now;
+                }
             }
             // Out of a released pose a little early, so the arms are down when it ends.
             boolean leaving = !active || cast.phase() == MoveCast.Phase.RELEASED
@@ -84,7 +87,7 @@ public final class CastClientEvents {
         }
 
         private CastFrame frame(float now, boolean firstPerson) {
-            return amount <= 0 ? null : new CastFrame(shown.style(), shown.phase() == MoveCast.Phase.RELEASED,
+            return amount <= 0 ? null : new CastFrame(shown.style(), shown.phase() != MoveCast.Phase.CHARGING,
                     now - since, CastFrame.ease(amount), right, firstPerson);
         }
     }
@@ -203,8 +206,9 @@ public final class CastClientEvents {
                 // The model has x to the left, y down and z backward.
                 Vec3 forward = Vec3.directionFromRotation(0, bodyYaw);
                 Vec3 toLeft = Vec3.directionFromRotation(0, bodyYaw - 90);
-                at = position.add(toLeft.scale(local.x * MODEL_SCALE)).add(forward.scale(-local.z * MODEL_SCALE))
-                        .add(0, (24 - local.y) * MODEL_SCALE, 0);
+                float pixel = MODEL_SCALE * player.getScale();
+                at = position.add(toLeft.scale(local.x * pixel)).add(forward.scale(-local.z * pixel))
+                        .add(0, (24 - local.y) * pixel, 0);
                 if (player.isCrouching()) {
                     at = at.add(0, -0.25, 0);
                 }
@@ -354,6 +358,7 @@ public final class CastClientEvents {
         pose.scale(-1, -1, 1);
         pose.translate(shoulder.x / 16, shoulder.y / 16, shoulder.z / 16);
         pose.mulPose(new Quaternionf(reach.shoulder()));
+        PlayerLooks.shape(player).scaleArm(pose);
         var skin = PlayerLooks.skin(player);
         BentArms.draw(pose, event.getSubmitNodeCollector(),
                 RenderTypes.entityTranslucent(skin.body().texturePath()), event.getPackedLight(),

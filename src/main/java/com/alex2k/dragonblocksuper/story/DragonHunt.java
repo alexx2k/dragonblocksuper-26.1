@@ -2,10 +2,12 @@ package com.alex2k.dragonblocksuper.story;
 
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.ModSounds;
+import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.entity.DragonBallEntity;
 import com.alex2k.dragonblocksuper.entity.ModEntities;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.network.WishPayload;
+import com.alex2k.dragonblocksuper.party.Parties;
 import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.progression.Feats;
@@ -14,8 +16,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,8 +48,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * The search for the seven Dragon Balls after the first chapter, and the wish at its end.
  *
  * <p>Balls are not items. Each round has seven places in the world, the same for everyone in that round, and every player
- * remembers which they have found. So friends can search together, nobody can take another's ball, and none can be lost.
- * A wish moves only the one who made it to the next round.
+ * remembers which they have found. So nobody can take another's ball, and none can be lost. A wish moves only the one who
+ * made it to the next round.
+ *
+ * <p>A party searches as one. Everyone looks in the same places, and a ball that one member finds counts for all of them,
+ * wherever they are. Shenron then comes once and grants a wish to each.
  */
 public final class DragonHunt {
     /** Balls lie between these distances from the middle of the hunt. */
@@ -54,6 +63,8 @@ public final class DragonHunt {
     private static final double APPEAR_RANGE = 72;
     private static final int SLEEP_TICKS = 24000;
     private static final int LONGEST_WISH = 20 * 90;
+    /** Members of a party this close to whoever calls Shenron get their wish as well. */
+    private static final double PARTY_RANGE = 48;
     private static final int SPEECH = 50;
     private static final int FAREWELL = 70;
 
@@ -76,8 +87,10 @@ public final class DragonHunt {
         }
     }
 
-    /** Shenron, called by one player. */
+    /** Shenron, called by one player for everyone of their party who is there. */
     private static final class Calling {
+        /** Who still has a wish. */
+        final Set<UUID> waiting = new LinkedHashSet<>();
         final List<Entity> actors = new ArrayList<>();
         final ServerLevel level;
         final StoryNpc dragon;
@@ -94,7 +107,7 @@ public final class DragonHunt {
     }
 
     // Forgotten when the server stops.
-    private static final Map<UUID, Calling> CALLINGS = new HashMap<>();
+    private static final List<Calling> CALLINGS = new ArrayList<>();
     private static final Map<Place, DragonBallEntity> LYING = new HashMap<>();
 
     private DragonHunt() {
@@ -109,17 +122,33 @@ public final class DragonHunt {
         return server.overworld().getDataStorage().computeIfAbsent(Saved.TYPE);
     }
 
+    /** Members of the party who search as well. */
+    private static List<ServerPlayer> partners(ServerPlayer player) {
+        return !ServerConfig.SHARE_DRAGON_BALLS.get() ? List.of()
+                : Parties.mates(player).stream().filter(mate -> isOpen(mate) && !asleep(mate)).toList();
+    }
+
+    private static boolean asleep(ServerPlayer player) {
+        return player.level().getServer().overworld().getGameTime() < Journey.of(player).ballsReturn();
+    }
+
+    /** Which seven places a player looks in: those of whoever in the party made the most wishes. */
+    private static int round(ServerPlayer player) {
+        return partners(player).stream().mapToInt(mate -> Journey.of(mate).round())
+                .reduce(Journey.of(player).round(), Math::max);
+    }
+
     /** About once a second for each player. */
     static void tick(ServerPlayer player) {
         var journey = Journey.of(player);
         var level = player.level().getServer().overworld();
-        if (!isOpen(player) || level.getGameTime() < journey.ballsReturn()) {
+        if (!isOpen(player) || asleep(player)) {
             if (!player.getData(ModAttachments.BALL_PLACES).isEmpty()) {
                 player.setData(ModAttachments.BALL_PLACES, Map.of());
             }
             return;
         }
-        var places = places(level, journey.round());
+        var places = places(level, round(player));
         var known = new HashMap<Integer, BlockPos>();
         places.forEach(place -> known.put(place.stars(), place.at()));
         if (!known.equals(player.getData(ModAttachments.BALL_PLACES))) {
@@ -202,21 +231,32 @@ public final class DragonHunt {
     /** A player reached a ball. It counts if it belongs to their round and they still need it. */
     public static void touch(ServerPlayer player, DragonBallEntity ball) {
         var journey = Journey.of(player);
-        if (ball.isRemoved() || ball.round() != journey.round() || journey.hasBall(ball.stars()) || !isOpen(player)
+        if (ball.isRemoved() || ball.round() != round(player) || journey.hasBall(ball.stars()) || !isOpen(player)
                 || !player.isAlive() || player.isSpectator() || player.distanceTo(ball) > 6
-                || player.level().getGameTime() < journey.ballsReturn()) {
+                || asleep(player)) {
             return;
         }
-        journey = journey.withBalls(journey.balls() | 1 << ball.stars() - 1);
-        player.setData(ModAttachments.JOURNEY, journey);
         var level = player.level();
         level.playSound(null, ball.blockPosition(), ModSounds.DRAGON_BALL.get(), SoundSource.PLAYERS, 1, 1);
         level.sendParticles(ParticleTypes.END_ROD, ball.getX(), ball.getY() + 0.3, ball.getZ(), 16, 0.2, 0.2, 0.2, 0.06);
         ball.discard();
+        found(player, ball.stars(), player);
+        partners(player).stream().filter(mate -> !Journey.of(mate).hasBall(ball.stars())).forEach(mate -> {
+            found(mate, ball.stars(), player);
+            mate.level().playSound(null, mate.blockPosition(), ModSounds.DRAGON_BALL.get(), SoundSource.PLAYERS, 0.6F, 1);
+        });
+    }
+
+    private static void found(ServerPlayer player, int stars, ServerPlayer finder) {
+        var journey = Journey.of(player);
+        journey = journey.withBalls(journey.balls() | 1 << stars - 1);
+        player.setData(ModAttachments.JOURNEY, journey);
         Feats.grant(player, "dragon_ball");
         int count = Integer.bitCount(journey.balls());
-        player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.dragon_ball.found", ball.stars(),
-                count, Journey.BALLS));
+        player.sendOverlayMessage(player == finder
+                ? Component.translatable("message.dragonblocksuper.dragon_ball.found", stars, count, Journey.BALLS)
+                : Component.translatable("message.dragonblocksuper.dragon_ball.found_by", finder.getDisplayName(), stars,
+                        count, Journey.BALLS));
         if (journey.hasAllBalls()) {
             Feats.grant(player, "seven_balls");
             player.sendSystemMessage(Component.translatable("message.dragonblocksuper.dragon_ball.all"));
@@ -227,7 +267,7 @@ public final class DragonHunt {
 
     /** The player used the radar with all seven. Needs open sky and room. */
     public static boolean call(ServerPlayer player) {
-        if (!isOpen(player) || !Journey.of(player).hasAllBalls() || CALLINGS.containsKey(player.getUUID())) {
+        if (!isOpen(player) || !Journey.of(player).hasAllBalls() || calling(player).isPresent()) {
             return false;
         }
         var level = player.level();
@@ -237,6 +277,10 @@ public final class DragonHunt {
         if (level.dimension() != Level.OVERWORLD || !level.canSeeSky(player.blockPosition().above())
                 || !level.canSeeSky(BlockPos.containing(place).above(6))) {
             player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.dragon_ball.no_sky"));
+            return false;
+        }
+        if (CALLINGS.stream().anyMatch(other -> other.level == level && player.distanceTo(other.dragon) < 64)) {
+            player.sendOverlayMessage(Component.translatable("message.dragonblocksuper.dragon_ball.already_here"));
             return false;
         }
         var dragon = (StoryNpc) ModEntities.CHARACTERS.get(CharacterKind.SHENRON).get().create(level, EntitySpawnReason.EVENT);
@@ -255,8 +299,12 @@ public final class DragonHunt {
         var sky = new ServerBossEvent(Mth.createInsecureUUID(level.getRandom()), dragon.getDisplayName(),
                 BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
         sky.setDarkenScreen(true);
-        sky.addPlayer(player);
         var calling = new Calling(level, dragon, sky);
+        calling.waiting.add(player.getUUID());
+        // One Shenron for the whole party, with a wish for each.
+        partners(player).stream().filter(mate -> mate.level() == level && mate.distanceTo(player) < PARTY_RANGE && mate.isAlive()
+                && Journey.of(mate).hasAllBalls() && calling(mate).isEmpty()).forEach(mate -> calling.waiting.add(mate.getUUID()));
+        wishers(calling).forEach(sky::addPlayer);
         level.addFreshEntity(dragon);
         calling.actors.add(dragon);
         for (int stars = 1; stars <= Journey.BALLS; stars++) {
@@ -267,33 +315,39 @@ public final class DragonHunt {
             level.addFreshEntity(ball);
             calling.actors.add(ball);
         }
-        CALLINGS.put(player.getUUID(), calling);
+        CALLINGS.add(calling);
         level.playSound(null, player.blockPosition(), ModSounds.DRAGON_ARRIVE.get(), SoundSource.PLAYERS, 1, 1);
         return true;
     }
 
+    private static Optional<Calling> calling(Player player) {
+        return CALLINGS.stream().filter(calling -> calling.leaving < 0 && calling.waiting.contains(player.getUUID())).findFirst();
+    }
+
+    private static List<ServerPlayer> wishers(Calling calling) {
+        var players = calling.level.getServer().getPlayerList();
+        return calling.waiting.stream().map(players::getPlayer).filter(Objects::nonNull).toList();
+    }
+
     /** Every tick. */
     static void tick(MinecraftServer server) {
-        for (var entry : List.copyOf(CALLINGS.entrySet())) {
-            var calling = entry.getValue();
-            var player = server.getPlayerList().getPlayer(entry.getKey());
+        for (var calling : List.copyOf(CALLINGS)) {
             calling.ticks++;
-            boolean here = player != null && player.isAlive() && player.level() == calling.level
-                    && player.distanceTo(calling.dragon) < 64;
             if (calling.leaving < 0) {
-                if (!here || calling.ticks > LONGEST_WISH || calling.dragon.isRemoved()) {
+                var wishers = wishers(calling);
+                calling.waiting.removeIf(id -> wishers.stream().noneMatch(player -> player.getUUID().equals(id)
+                        && player.isAlive() && player.level() == calling.level && player.distanceTo(calling.dragon) < 64));
+                if (calling.waiting.isEmpty() || calling.ticks > LONGEST_WISH || calling.dragon.isRemoved()) {
                     // The balls stay with whoever found them, so they can call again.
-                    calling.leaving = here ? FAREWELL : 1;
-                    if (here) {
-                        PacketDistributor.sendToPlayer(player, WishPayload.CLOSE);
-                    }
+                    wishers(calling).forEach(player -> PacketDistributor.sendToPlayer(player, WishPayload.CLOSE));
+                    calling.leaving = calling.waiting.isEmpty() ? 1 : FAREWELL;
                 } else if (calling.ticks == SPEECH) {
                     calling.dragon.play("speak");
-                    PacketDistributor.sendToPlayer(player, WishPayload.OPEN);
+                    wishers.forEach(player -> PacketDistributor.sendToPlayer(player, WishPayload.OPEN));
                 }
             } else if (--calling.leaving <= 0) {
                 end(calling);
-                CALLINGS.remove(entry.getKey());
+                CALLINGS.remove(calling);
                 continue;
             }
             if (calling.ticks % 4 == 0) {
@@ -303,27 +357,35 @@ public final class DragonHunt {
         }
     }
 
-    /** The client chose. Only while Shenron is waiting for exactly this player. */
+    /** The client chose. Only while Shenron is waiting for this player. The others of a party still have their turn. */
     public static void choose(ServerPlayer player, int choice) {
-        var calling = CALLINGS.get(player.getUUID());
-        if (calling == null || calling.leaving >= 0 || calling.ticks < SPEECH || !player.isAlive()
+        var calling = calling(player).orElse(null);
+        if (calling == null || calling.ticks < SPEECH || !player.isAlive()
                 || !Journey.of(player).hasAllBalls()) {
             return;
         }
         if (choice < 0 || choice >= Wish.values().length) {
             // Sent away without a wish.
-            calling.leaving = FAREWELL / 2;
+            calling.waiting.remove(player.getUUID());
+            if (calling.waiting.isEmpty()) {
+                calling.leaving = FAREWELL / 2;
+            }
             return;
         }
         var wish = Wish.values()[choice];
         player.setData(ModAttachments.JOURNEY,
                 Journey.of(player).withWish(player.level().getServer().overworld().getGameTime() + SLEEP_TICKS));
         player.setData(ModAttachments.BALL_PLACES, Map.of());
-        calling.leaving = FAREWELL;
+        calling.waiting.remove(player.getUUID());
         calling.dragon.play("speak");
         player.level().playSound(null, player.blockPosition(), ModSounds.DRAGON_WISH.get(), SoundSource.PLAYERS, 1, 1);
         player.sendSystemMessage(Component.translatable("message.dragonblocksuper.dragon_ball.granted"));
         Feats.grant(player, "wish");
+        wish.grant(player);
+        if (!calling.waiting.isEmpty()) {
+            return;
+        }
+        calling.leaving = FAREWELL;
         for (var actor : calling.actors) {
             if (actor instanceof DragonBallEntity) {
                 calling.level.sendParticles(ParticleTypes.FIREWORK, actor.getX(), actor.getY() + 0.3, actor.getZ(),
@@ -331,7 +393,6 @@ public final class DragonHunt {
                 actor.discard();
             }
         }
-        wish.grant(player);
     }
 
     private static void end(Calling calling) {
@@ -349,7 +410,7 @@ public final class DragonHunt {
     }
 
     static void clear() {
-        CALLINGS.values().forEach(DragonHunt::end);
+        CALLINGS.forEach(DragonHunt::end);
         CALLINGS.clear();
         LYING.clear();
     }

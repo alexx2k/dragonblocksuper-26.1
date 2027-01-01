@@ -215,6 +215,11 @@ Everyone has the Basic Ki Blast from the start, so its TP and level do nothing.
 | | `perfect_ticks` | 4 | How long after raising it a block is perfect |
 | | `broken_ticks` | 100 | How long a broken guard stays down |
 | | `ki_cost` | 0.25 | Share of maximum Ki for a whole guard's worth of blocking |
+| `heavy_blow` | `power` | 1.5 | How fast the target flies off |
+| | `cooldown` | 100 | Ticks until the next one |
+| | `ki_cost` | 0.06 | Share of maximum Ki, for the blow and for each time the attacker follows |
+| | `follows` | 2 | How often one can follow in a row |
+| | `wall_damage` | 0.5 | Part of the blow's damage that a wall does on top |
 | `flight` | `ki_cost` | 0.015 | Share of maximum Ki per second |
 | | `sprint_ki_cost` | 0.04 | The same while sprinting |
 | | `speed` | 1 | 2 is twice as fast |
@@ -485,6 +490,8 @@ Moves.register(TRIPLE_BLAST);
 
 The action runs on the server only, and the Ki has already been paid.
 
+`BrokenGround.crater(level, middle, radius, player)` breaks natural ground for a while, up to 4 blocks around a point. It repairs itself, drops nothing, and respects the server's settings and mods that protect land. Which blocks break is the block tag `dragonblocksuper:breaks_in_fights`. Add yours to it with a data pack, but only what nobody builds with.
+
 ### Changing what a move does
 
 Numbers belong in a [`move_edit` file](#changing-a-move), where others can adjust them. For anything else use `Moves.edit`, in the mod constructor. This makes the Energy Burst heal a little as well:
@@ -672,6 +679,22 @@ Encounters.register(MyAddon.id("husk_ambush"), new Encounters.Type(3, HuskAmbush
 - `new Encounters.Type(goal, factory, true)` is a scene that players can skip by holding sneak.
 - [`HuskAmbush.java`](examples/addon/src/main/java/com/example/exampleaddon/HuskAmbush.java) is a whole one.
 
+**A wave of your own fighter** can lock with a player's in a beam struggle:
+
+```java
+level.addFreshEntity(KiWaveEntity.scene(level, hands, target, 0.5F, 0xC048FF, 0xFFFFFF, 20).of(new BeamStruggle.Rival() {
+    public LivingEntity fighter() { return boss; }
+
+    // From 0 to 1, every tick. Someone who taps quickly reaches about 0.8.
+    public float effort(int ticks) { return 0.5F; }
+
+    // The player's wave has hurt your fighter already if it lost. Hurting the player is up to you.
+    public void ended(boolean won, LivingEntity other) { }
+}));
+```
+
+Such a wave does no damage by itself, so check who it hits while `isStruggling()` is false. `other` is null after a draw.
+
 To let players fight it again from the journal, once they finished a quest:
 
 ```java
@@ -687,7 +710,7 @@ All are on `NeoForge.EVENT_BUS` and run on the server.
 | Event | When | What you can do |
 |---|---|---|
 | `MoveReleaseEvent` | Before any move goes off | Cancel it, and nothing is spent. Or `setRelease` a copy with other damage, range or colours |
-| `SkillUseEvent` | Before a player dodges or raises their guard | Cancel it |
+| `SkillUseEvent` | Before a player dodges, raises their guard or lands a Heavy Blow | Cancel it |
 | `QuestStepEvent` | After a step is done and paid | Look at `player()`, `quest()`, `step()` and `isQuestDone()` |
 
 ```java
@@ -706,6 +729,8 @@ NeoForge.EVENT_BUS.addListener((SkillUseEvent event) -> {
     }
 });
 ```
+
+`Parties.members(player)`, `Parties.mates(player)` and `Parties.together(one, other)` tell you who plays together, on the server. `KiAttacks.canHit` already knows that members of a party are safe from each other.
 
 ## Text
 

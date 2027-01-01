@@ -33,6 +33,8 @@ public final class Abilities {
     public static final Ability FLIGHT = register("flight", Ability.Kind.SKILL, 150);
     public static final Ability DODGE = register("dodge", Ability.Kind.SKILL, 0);
     public static final Ability BLOCK = register("block", Ability.Kind.SKILL, 0);
+    public static final Ability HEAVY_BLOW = register(new Ability(
+            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "heavy_blow"), Ability.Kind.SKILL, 120, 8));
 
     private Abilities() {
     }

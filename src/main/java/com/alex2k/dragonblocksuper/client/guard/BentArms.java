@@ -72,6 +72,7 @@ public final class BentArms extends RenderLayer<AvatarRenderState, PlayerModel> 
             pose.pushPose();
             pose.translate(arm.x / 16, arm.y / 16, arm.z / 16);
             pose.mulPose(new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot));
+            pose.scale(arm.xScale, 1, arm.zScale);
             draw(pose, collector, type, light, overlay, right, slim,
                     right ? state.showRightSleeve : state.showLeftSleeve, bend, raise != null ? raise : 0);
             pose.popPose();

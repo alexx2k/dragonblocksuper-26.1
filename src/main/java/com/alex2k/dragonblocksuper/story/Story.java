@@ -1,11 +1,13 @@
 package com.alex2k.dragonblocksuper.story;
 
 import com.alex2k.dragonblocksuper.ModSounds;
+import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.item.ModItems;
 import com.alex2k.dragonblocksuper.move.Moves;
 import com.alex2k.dragonblocksuper.network.ChapterResultsPayload;
 import com.alex2k.dragonblocksuper.network.DialoguePayload;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.party.Parties;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
@@ -53,6 +55,7 @@ public final class Story {
     private static final Identifier SAIYAN_ASIDE = StorySites.id("you");
     private static final Identifier ROSHI = StorySites.id("master_roshi");
     private static final double TALK_RANGE = 10;
+    private static final double SHARE_RANGE = 48;
 
     private enum Kind { TALK, DELIVER, PLAIN }
 
@@ -282,6 +285,7 @@ public final class Story {
         boolean last = index == quest.steps().size() - 1;
         save(player, last ? startNext(progress.complete(id)) : progress.at(id, index + 1));
         give(player, step.rewards());
+        shareStep(player, id, index, step);
         if (!last) {
             player.level().playSound(null, player.blockPosition(), ModSounds.STORY_QUEST_STEP.get(), SoundSource.PLAYERS,
                     0.5F, 1);
@@ -314,6 +318,31 @@ public final class Story {
         NeoForge.EVENT_BUS.post(new QuestStepEvent(player, id, step.name(), last));
         if (speak) {
             open(player, Kind.PLAIN, id, index, null, step.lines(), line -> Quest.lineKey(id, step, line));
+        }
+    }
+
+    /**
+     * Friends who stand together and are on the same step finish it together. Fights already count for everyone who is
+     * there. What is about one player alone, such as raising an attribute, stays theirs.
+     */
+    private static void shareStep(ServerPlayer player, Identifier id, int index, Quest.Step step) {
+        boolean shared = switch (step.type()) {
+            case REACH, TALK, DELIVER, TRIGGER -> true;
+            // Picking something up. Getting to know someone is for each alone.
+            case INTERACT -> step.npc().isEmpty();
+            default -> false;
+        };
+        if (!shared || !ServerConfig.SHARE_QUESTS.get()) {
+            return;
+        }
+        for (var mate : Parties.mates(player)) {
+            var reading = OPEN.get(mate.getUUID());
+            // Whoever is in the same conversation gets there by themselves.
+            boolean listening = reading != null && reading.step() == index && id.equals(reading.quest());
+            if (!listening && canPlay(mate) && mate.level() == player.level() && mate.distanceTo(player) < SHARE_RANGE
+                    && progress(mate).isOn(id, index)) {
+                finishStep(mate, id, index, true);
+            }
         }
     }
 

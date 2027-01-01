@@ -18,6 +18,7 @@ public final class PlayerStatModifiers {
     private static final Identifier VITALITY = id("vitality");
     private static final Identifier AGILITY = id("agility");
 
+    private static final Identifier HEIGHT = id("height");
     private static final Identifier FORM = id("form");
     private static final Identifier MARTIAL_ARTS = id("martial_arts");
     /** A fighter's bare fists start out near a stone sword, and Strength counts for both alike. */
@@ -30,6 +31,7 @@ public final class PlayerStatModifiers {
         var stats = PlayerDataHelper.get(player).getAttributes();
         var state = PlayerStateHelper.get(player);
         state.setReleasePercent(Math.min(state.releasePercent(), PlayerStatCalculator.getMaxReleasePercent(stats.getControl())));
+        applyHeight(player);
         applyStrength(player);
         applyForm(player);
         update(player, Attributes.MAX_HEALTH, VITALITY, PlayerStatCalculator.getMaxHealthBonus(stats.getVitality()),
@@ -41,6 +43,12 @@ public final class PlayerStatModifiers {
                 Operation.ADD_MULTIPLIED_BASE);
         update(player, Attributes.ARMOR, AGILITY, PlayerStatCalculator.getArmorBonus(stats.getAgility()),
                 Operation.ADD_VALUE);
+    }
+
+    /** From the character creator. */
+    public static void applyHeight(ServerPlayer player) {
+        update(player, Attributes.SCALE, HEIGHT,
+                player.getData(ModAttachments.CHARACTER_APPEARANCE).look().body().scale() - 1, Operation.ADD_MULTIPLIED_BASE);
     }
 
     public static void applyStrength(ServerPlayer player) {

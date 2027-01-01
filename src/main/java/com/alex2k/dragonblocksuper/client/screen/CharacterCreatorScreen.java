@@ -10,6 +10,7 @@ import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
 import com.alex2k.dragonblocksuper.client.look.LookTextures;
 import com.alex2k.dragonblocksuper.client.look.PlayerLooks;
 import com.alex2k.dragonblocksuper.network.CreateCharacterPayload;
+import com.alex2k.dragonblocksuper.player.data.Body;
 import com.alex2k.dragonblocksuper.player.data.CharacterAppearance;
 import com.alex2k.dragonblocksuper.player.data.CharacterCode;
 import com.alex2k.dragonblocksuper.player.data.CharacterParts;
@@ -25,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.function.DoubleToIntFunction;
+import java.util.function.DoubleFunction;
+import java.util.function.DoubleSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
@@ -37,6 +40,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -85,8 +89,8 @@ public final class CharacterCreatorScreen extends Screen {
     private static final int[] HAIR_COLORS = Arrays.stream(HairColor.values()).mapToInt(HairColor::rgb).toArray();
 
     private enum Page {
-        RACE(PixelIcon.FIGHTER), HAIR(PixelIcon.HAIR), FACE(PixelIcon.EYE), BODY(PixelIcon.BODY),
-        CLOTHES(PixelIcon.SHIRT), KI(PixelIcon.SPIRIT);
+        RACE(PixelIcon.RACE), HAIR(PixelIcon.HAIR), FACE(PixelIcon.FACE), BODY(PixelIcon.BODY),
+        CLOTHES(PixelIcon.CLOTHES), KI(PixelIcon.KI);
 
         private final PixelIcon icon;
 
@@ -199,8 +203,7 @@ public final class CharacterCreatorScreen extends Screen {
             case RACE -> buildRace();
             case HAIR -> buildHair();
             case FACE -> buildFace();
-            case BODY -> buildColor(68, "skin", SKIN_TONES, () -> choice.look().skin(),
-                    rgb -> choice = choice.withLook(choice.look().withSkin(rgb)));
+            case BODY -> buildBody();
             case CLOTHES -> buildClothes();
             case KI -> buildColor(68, "aura", AURA_COLORS, () -> choice.auraColor(), rgb -> choice = choice.withAura(rgb));
         }
@@ -246,7 +249,7 @@ public final class CharacterCreatorScreen extends Screen {
         overlays.add(g -> {
             g.pose().pushMatrix();
             g.pose().translate(button.getX() + button.getWidth() / 2 - 7, button.getY() + button.getHeight() / 2 - 7);
-            g.pose().scale(2, 2);
+            g.pose().scale(14.0F / icon.size());
             icon.draw(g, 0, 0, color.getAsInt());
             g.pose().popMatrix();
         });
@@ -413,6 +416,39 @@ public final class CharacterCreatorScreen extends Screen {
         var texture = PlayerLooks.texture(new PlayerLooks.Shown(shown, null), slim());
         g.blit(RenderPipelines.GUI_TEXTURED, texture, button.getX() + 3, button.getY() + 3, 18, 16 + row, 23, 13,
                 12, 7, LookTextures.SIZE, LookTextures.SIZE);
+    }
+
+    private void buildBody() {
+        buildColor(50, "skin", SKIN_TONES, () -> choice.look().skin(),
+                rgb -> choice = choice.withLook(choice.look().withSkin(rgb)));
+        addBodySlider(143, "height", share(body().height(), Body.SHORTEST, Body.TALLEST), value ->
+                body().withHeight((int) Math.round(Mth.lerp(value, Body.SHORTEST, Body.TALLEST))),
+                () -> share(body().height(), Body.SHORTEST, Body.TALLEST));
+        addBodySlider(177, "build", share(body().build(), Body.SLIMMEST, Body.STRONGEST), value -> {
+            int build = (int) Math.round(Mth.lerp(value, Body.SLIMMEST, Body.STRONGEST));
+            // Easy to get back to average.
+            return body().withBuild(Math.abs(build) < 6 ? 0 : build);
+        }, () -> share(body().build(), Body.SLIMMEST, Body.STRONGEST));
+    }
+
+    private Body body() {
+        return choice.look().body();
+    }
+
+    private static double share(int value, int from, int to) {
+        return (value - from) / (double) (to - from);
+    }
+
+    private void addBodySlider(int y, String name, double value, DoubleFunction<Body> read, DoubleSupplier shown) {
+        addRenderableWidget(new ClassicSlider(left + PAGE_X, top + y, PAGE_WIDTH, 12, Component.translatable(KEY + name),
+                value, at -> at <= shown.getAsDouble() ? 0x4E86D8 : 0x26324E,
+                moved -> choice = choice.withLook(choice.look().withBody(read.apply(moved)))));
+    }
+
+    private String buildName() {
+        int build = body().build();
+        return build < -60 ? "slim" : build < -5 ? "lean" : build <= 5 ? "average" : build < 40 ? "athletic"
+                : build < 80 ? "muscular" : "powerful";
     }
 
     private void buildClothes() {
@@ -653,7 +689,8 @@ public final class CharacterCreatorScreen extends Screen {
         // Mostly human skin tones. The last two are for fun.
         int skin = SKIN_TONES[random.nextInt(random.nextInt(5) == 0 ? SKIN_TONES.length : SKIN_TONES.length - 2)];
         var look = new Look(skin, pick(random, Look.EYES), pick(random, EYE_COLORS), pick(random, Look.MOUTHS),
-                pick(random, CharacterParts.outfits()), main, trim);
+                pick(random, CharacterParts.outfits()), main, trim)
+                .withBody(new Body(90 + random.nextInt(19), random.nextInt(161) - 60));
         choice = choice.withHair(pick(random, CharacterParts.hairStyles()), pick(random, HAIR_COLORS))
                 .withAura(pick(random, AURA_COLORS)).withLook(look);
     }
@@ -713,8 +750,12 @@ public final class CharacterCreatorScreen extends Screen {
                 heading(g, "mouth", choice.look().mouth(), 87, right);
             }
             case BODY -> {
-                g.text(font, page.label(), x, top + PAGE_Y, ClassicUi.MUTED);
-                paragraph(g, "body.note", 146);
+                g.text(font, Component.translatable(KEY + "height"), x, top + 131, ClassicUi.MUTED);
+                ClassicUi.right(g, font, Component.translatable(KEY + "height.value", body().centimetres()), right,
+                        top + 131, ClassicUi.TEXT);
+                g.text(font, Component.translatable(KEY + "build"), x, top + 165, ClassicUi.MUTED);
+                ClassicUi.right(g, font, Component.translatable(KEY + "build." + buildName()), right, top + 165,
+                        ClassicUi.TEXT);
             }
             case CLOTHES -> heading(g, "outfit", choice.look().outfit(), PAGE_Y, right);
             case KI -> {
@@ -772,7 +813,7 @@ public final class CharacterCreatorScreen extends Screen {
         state.bodyRot = 180.0F;
         state.yRot = 0.0F;
         state.xRot = -6.0F;
-        state.scale = 1.0F;
+        state.scale = body().scale();
         state.capeLean = 0;
         state.skin = minecraft.player.getSkin();
         PlayerLooks.show(state, new PlayerLooks.Shown(choice, form));

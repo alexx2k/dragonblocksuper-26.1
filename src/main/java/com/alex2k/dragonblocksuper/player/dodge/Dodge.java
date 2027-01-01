@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.network.DodgeStartPayload;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.SkillSetting;
 import com.alex2k.dragonblocksuper.player.ability.SkillUseEvent;
+import com.alex2k.dragonblocksuper.player.combat.HeavyBlow;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.form.Awakening;
@@ -54,7 +55,10 @@ public final class Dodge {
         if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping()
                 || player.isFallFlying() || Awakening.isRunning(player)
                 || !player.getData(ModAttachments.CHARACTER_APPEARANCE).created()
-                || !Abilities.has(player, Abilities.DODGE)) {
+                || MoveCasting.isStruggling(player) || !Abilities.has(player, Abilities.DODGE)) {
+            return;
+        }
+        if (HeavyBlow.follow(player)) {
             return;
         }
         var state = PlayerStateHelper.get(player).dodge();

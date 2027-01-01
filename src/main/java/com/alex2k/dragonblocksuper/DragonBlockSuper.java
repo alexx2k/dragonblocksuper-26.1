@@ -23,7 +23,7 @@ public class DragonBlockSuper {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public DragonBlockSuper(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.SERVER, TrainingConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 
         // Loads the class, so the mod's own moves come before those of any addon.

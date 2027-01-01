@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,6 +48,16 @@ public final class PlayerLooks {
     public record Shown(CharacterAppearance appearance, @Nullable PlayerForm form, @Nullable HairChange change) {
         public Shown(CharacterAppearance appearance, @Nullable PlayerForm form) {
             this(appearance, form, null);
+        }
+
+        /** How strong they look: 0 for a normal player, 1 for the strongest of the creator. See {@link BodyShape}. */
+        public float build() {
+            float swollen = change == null ? bulk(form) : Mth.lerp(change.shape(), bulk(change.from()), bulk(form));
+            return (appearance.look().body().build() + swollen) / 100.0F;
+        }
+
+        private static float bulk(@Nullable PlayerForm form) {
+            return form == null ? 0 : form.bulk();
         }
 
         private int browColor() {
@@ -116,6 +127,11 @@ public final class PlayerLooks {
         state.showLeftPants = state.showRightPants = true;
     }
 
+    /** For the player's own arms in first person. Milder, as whole shoulders would fill the view. */
+    public static BodyShape shape(AbstractClientPlayer player) {
+        return BodyShape.of(shown(player).build() * 0.5F);
+    }
+
     /** Use this instead of the player's own skin when drawing their arms. */
     public static PlayerSkin skin(AbstractClientPlayer player) {
         return dressed(player.getSkin(), shown(player));
@@ -150,6 +166,9 @@ public final class PlayerLooks {
         model.rightSleeve.visible = true;
         model.leftSleeve.visible = true;
         arm.zRot = right ? 0.1F : -0.1F;
+        var shape = shape(player);
+        arm.xScale = shape.arm();
+        arm.zScale = shape.arm();
         event.getSubmitNodeCollector().submitModelPart(arm, event.getPoseStack(),
                 RenderTypes.entityTranslucent(skin(player).body().texturePath()), event.getPackedLight(),
                 OverlayTexture.NO_OVERLAY, null);

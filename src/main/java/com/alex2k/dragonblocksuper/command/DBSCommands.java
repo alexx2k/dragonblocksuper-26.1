@@ -4,6 +4,8 @@ import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.network.PlayerDataSync;
+import com.alex2k.dragonblocksuper.party.Duels;
+import com.alex2k.dragonblocksuper.party.Parties;
 import com.alex2k.dragonblocksuper.player.ability.Abilities;
 import com.alex2k.dragonblocksuper.player.ability.Ability;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
@@ -16,6 +18,7 @@ import com.alex2k.dragonblocksuper.player.stat.PlayerStatCalculator;
 import com.alex2k.dragonblocksuper.player.stat.PlayerStatModifiers;
 import com.alex2k.dragonblocksuper.story.Quests;
 import com.alex2k.dragonblocksuper.story.Story;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -26,6 +29,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -49,9 +54,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /dbs learn|forget moves|skills &lt;name|all&gt; [players]
  * /dbs story get|reset [players]
  * /dbs story set &lt;quest&gt; &lt;step&gt; [players]
+ * /dbs party invite|remove &lt;player&gt;, accept, decline, leave
+ * /dbs duel challenge &lt;player&gt;, accept, decline, give_up
  * /dbs character play|form &lt;name&gt; &lt;characters&gt;
  * </pre>
- * Everything but get changes progression, so it is for operators only, like /xp. Without players it means yourself.
+ * Everything but get, party and duel changes progression, so it is for operators only, like /xp. Without players it means yourself.
  */
 @EventBusSubscriber(modid = DragonBlockSuper.MODID)
 public final class DBSCommands {
@@ -84,7 +91,41 @@ public final class DBSCommands {
                 .then(abilities("learn", true))
                 .then(abilities("forget", false))
                 .then(story())
-                .then(character()));
+                .then(character())
+                .then(party())
+                .then(duel()));
+    }
+
+    /** Open to everyone, as the buttons of the party screen are. */
+    private static LiteralArgumentBuilder<CommandSourceStack> party() {
+        return Commands.literal("party")
+                .then(Commands.literal("invite").then(withPlayer(Parties::invite)))
+                .then(Commands.literal("accept").executes(alone(player -> Parties.answer(player, true))))
+                .then(Commands.literal("decline").executes(alone(player -> Parties.answer(player, false))))
+                .then(Commands.literal("remove").then(withPlayer((player, other) -> Parties.dismiss(player, other.getUUID()))))
+                .then(Commands.literal("leave").executes(alone(Parties::leave)));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> duel() {
+        return Commands.literal("duel")
+                .then(Commands.literal("challenge").then(withPlayer(Duels::challenge)))
+                .then(Commands.literal("accept").executes(alone(player -> Duels.answer(player, true))))
+                .then(Commands.literal("decline").executes(alone(player -> Duels.answer(player, false))))
+                .then(Commands.literal("give_up").executes(alone(Duels::giveUp)));
+    }
+
+    private static ArgumentBuilder<CommandSourceStack, ?> withPlayer(BiConsumer<ServerPlayer, ServerPlayer> action) {
+        return Commands.argument("player", EntityArgument.player()).executes(context -> {
+            action.accept(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "player"));
+            return 1;
+        });
+    }
+
+    private static Command<CommandSourceStack> alone(Consumer<ServerPlayer> action) {
+        return context -> {
+            action.accept(context.getSource().getPlayerOrException());
+            return 1;
+        };
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> operator(String name) {

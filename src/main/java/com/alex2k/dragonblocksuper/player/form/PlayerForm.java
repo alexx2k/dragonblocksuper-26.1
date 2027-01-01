@@ -16,13 +16,14 @@ import org.jspecify.annotations.Nullable;
  * @param damageMultiplier the power of the form once mastered. It multiplies every blow and Ki attack. See {@link #power}
  * @param freshMultiplier its power the very first time. It grows from here with every second the form is held
  * @param hidesBrows whether the eyebrows disappear. Only seen on faces from the creator
+ * @param bulk how much the muscles swell, on top of the player's own build. 100 is as much as the creator goes either way
  * @param eyeColor RGB of the eyes while transformed, or {@link #OWN_EYES}. Only seen on faces from the creator
  * @param scene the film for the first time. {@link FormScene#DEFAULT} unless it says otherwise, or null for none
  */
 public record PlayerForm(Identifier id, String translationKey, int initialChargeTicks, int masterySeconds,
                          float activationKiFraction, float initialDrainFraction, float masteredDrainFraction,
                          int controlSeconds, float freshMultiplier, float damageMultiplier, int auraColor, Identifier hairMesh,
-                         int hairColor, int eyeColor, boolean hidesBrows, @Nullable FormScene scene, Predicate<ServerPlayer> canUse) {
+                         int hairColor, int eyeColor, boolean hidesBrows, int bulk, @Nullable FormScene scene, Predicate<ServerPlayer> canUse) {
     public static final int OWN_EYES = -1;
     /** The form always costs Ki, however long it is trained. */
     public static final int NO_CONTROL = 0;
@@ -43,14 +44,14 @@ public record PlayerForm(Identifier id, String translationKey, int initialCharge
                       Predicate<ServerPlayer> canUse) {
         this(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction, initialDrainFraction,
                 masteredDrainFraction, NO_CONTROL, 1 + (damageMultiplier - 1) * UNMASTERED, damageMultiplier, auraColor, hairMesh,
-                hairColor, eyeColor, false, FormScene.DEFAULT, canUse);
+                hairColor, eyeColor, false, 0, FormScene.DEFAULT, canUse);
     }
 
     /** The same form with another power for the first time. The further below the mastered one, the more there is to gain. */
     public PlayerForm withFreshMultiplier(float multiplier) {
         return new PlayerForm(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction,
                 initialDrainFraction, masteredDrainFraction, controlSeconds, multiplier, damageMultiplier, auraColor, hairMesh, hairColor,
-                eyeColor, hidesBrows, scene, canUse);
+                eyeColor, hidesBrows, bulk, scene, canUse);
     }
 
     /**
@@ -60,28 +61,35 @@ public record PlayerForm(Identifier id, String translationKey, int initialCharge
     public PlayerForm withControl(int seconds) {
         return new PlayerForm(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction,
                 initialDrainFraction, masteredDrainFraction, seconds, freshMultiplier, damageMultiplier, auraColor,
-                hairMesh, hairColor, eyeColor, hidesBrows, scene, canUse);
+                hairMesh, hairColor, eyeColor, hidesBrows, bulk, scene, canUse);
     }
 
     /** The same form without eyebrows. */
     public PlayerForm withoutBrows() {
         return new PlayerForm(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction,
                 initialDrainFraction, masteredDrainFraction, controlSeconds, freshMultiplier, damageMultiplier, auraColor, hairMesh,
-                hairColor, eyeColor, true, scene, canUse);
+                hairColor, eyeColor, true, bulk, scene, canUse);
+    }
+
+    /** The same form with muscles that swell. 100 takes a normal player to the strongest build of the creator. */
+    public PlayerForm withBulk(int value) {
+        return new PlayerForm(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction,
+                initialDrainFraction, masteredDrainFraction, controlSeconds, freshMultiplier, damageMultiplier, auraColor, hairMesh,
+                hairColor, eyeColor, hidesBrows, value, scene, canUse);
     }
 
     /** The same form with another scene for the first time, or null to change at once like every other time. */
     public PlayerForm withScene(@Nullable FormScene value) {
         return new PlayerForm(id, translationKey, initialChargeTicks, masterySeconds, activationKiFraction,
                 initialDrainFraction, masteredDrainFraction, controlSeconds, freshMultiplier, damageMultiplier, auraColor, hairMesh,
-                hairColor, eyeColor, hidesBrows, value, canUse);
+                hairColor, eyeColor, hidesBrows, bulk, value, canUse);
     }
 
     public PlayerForm {
         Objects.requireNonNull(id);
         Objects.requireNonNull(translationKey);
         Objects.requireNonNull(canUse);
-        if (initialChargeTicks < 0 || masterySeconds < 1 || !fraction(activationKiFraction)
+        if (bulk < 0 || bulk > 200 || initialChargeTicks < 0 || masterySeconds < 1 || !fraction(activationKiFraction)
                 || !fraction(initialDrainFraction) || !fraction(masteredDrainFraction)
                 || masteredDrainFraction > initialDrainFraction
                 || controlSeconds != NO_CONTROL && controlSeconds < masterySeconds
@@ -133,6 +141,11 @@ public record PlayerForm(Identifier id, String translationKey, int initialCharge
     public record Power(float damage) {
         public static final Power BASE = new Power(1);
         private static final float MOST_SPEED = 0.4F;
+
+        /** The same with only part of what it adds, or more of it, as a world's owner decides. */
+        public Power share(float part) {
+            return part == 1 ? this : new Power(Math.max(0.1F, 1 + (damage - 1) * part));
+        }
 
         /** What damage taken is divided by. Half of what is added to damage. */
         public float toughness() {

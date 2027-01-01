@@ -30,6 +30,15 @@ The first alpha with all of Chapter 1.
 - Super Saiyan 3 with its own long hair, no eyebrows, and its own first-time scene
 - Eyebrow colour in the character creator, or let it match your hair. Super Saiyan turns eyebrows blond
 
+- Height and build in the character creator, from short to tall and slim to powerful. Taller fighters look from higher up and are easier to hit. Character codes carry both, and old codes still work
+- Parties of up to four. Members can't hurt each other, share the Dragon Balls they find from then on, get a wish each from one Shenron, and finish quest steps together
+- Friendly duels: nobody dies, and both get their health back
+- Beam struggles: two waves that meet push against each other. Tap the fire key. Roshi's wave can be met too
+- Heavy Blow, a skill from level 8: a full punch at a sprint sends enemies flying, a wall hurts them again, and the dodge key takes you after them
+- Hard impacts break natural ground, which repairs itself. Nothing drops, and buildings stay whole
+- Max Power, a transformation for Humans after Chapter 1, from level 18. It starts at 1.45 times the damage and grows to 3.5 with long training
+- Server settings for all of these, and for the power of transformations
+
 ### Changed
 
 - Super Saiyan, Super Saiyan 2 and Super Saiyan 3 open after Chapter 1, with enough training. Forms you already unlocked stay
@@ -41,6 +50,7 @@ The first alpha with all of Chapter 1.
 - The Ki bar shows SSJ, SSJ2 or SSJ3 where the full name does not fit
 - You come back to a world in your base form. If you were flying, you still are
 - Going from one form straight into a stronger one, like Super Saiyan to Super Saiyan 2, gives back 30% of your health, once every five minutes for each form. Transforming from base form never heals
+- Clearer icons on the tabs of the character creator
 - Hair fits under helmets, mob heads and carved pumpkins, and long hair hangs out below
 - A new transformation wheel that shows your fighter in each form. Click the middle to return to your base form
 - A Forms tab in the profile, once you have a form: pin up to eight to the wheel, put them in order, and see their power and mastery

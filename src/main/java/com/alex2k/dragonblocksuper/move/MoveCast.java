@@ -14,10 +14,11 @@ import net.minecraft.network.codec.StreamCodec;
 public record MoveCast(Phase phase, int serial, MoveStyle style, int charge, float size, int color, int core,
                        MoveTrim trim) {
     public enum Phase {
-        NONE, CHARGING, RELEASED;
+        /** {@code STRUGGLING} is a wave that pushes against another. */
+        NONE, CHARGING, RELEASED, STRUGGLING;
 
         static final StreamCodec<ByteBuf, Phase> STREAM_CODEC =
-                ByteBufCodecs.idMapper(index -> values()[Math.clamp(index, 0, 2)], Phase::ordinal);
+                ByteBufCodecs.idMapper(index -> values()[Math.clamp(index, 0, 3)], Phase::ordinal);
     }
 
     public static final MoveCast NONE = new MoveCast(Phase.NONE, 0, MoveStyle.BLAST, 0, 0, 0, 0,

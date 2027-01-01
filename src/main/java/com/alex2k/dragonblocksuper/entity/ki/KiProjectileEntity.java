@@ -7,6 +7,7 @@ import com.alex2k.dragonblocksuper.move.MoveRelease;
 import com.alex2k.dragonblocksuper.move.MoveTrim;
 import com.alex2k.dragonblocksuper.technique.projectile.KiProjectileTechnique;
 import com.alex2k.dragonblocksuper.technique.projectile.impact.KiImpactType;
+import com.alex2k.dragonblocksuper.world.BrokenGround;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -237,6 +239,9 @@ public class KiProjectileEntity extends AbstractHurtingProjectile {
             level.addFreshEntity(KiBurstEntity.of(level, getOwner(), middle, blastRadius, damage, getColour(),
                     getCore(), false, trim()));
             sound(level, middle, ModSounds.KI_EXPLOSION.get(), 1);
+            if (getOwner() instanceof ServerPlayer player) {
+                BrokenGround.crater(level, middle, blastRadius * 0.65F, player);
+            }
         } else {
             level.addFreshEntity(KiBurstEntity.flare(level, middle, getSize() * 4, getColour(), getCore(),
                     trim()));

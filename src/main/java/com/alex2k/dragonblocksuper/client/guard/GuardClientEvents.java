@@ -152,6 +152,7 @@ public final class GuardClientEvents {
         pose.translate(side * -SHOULDER_X / 16, 0, 0);
         pose.mulPose(new Quaternionf().rotationZYX(0, -side * GuardPose.SHOULDER_INWARD,
                 GuardPose.SHOULDER_PITCH + (right ? 0 : GuardPose.LEAD_PITCH)));
+        PlayerLooks.shape(player).scaleArm(pose);
         var skin = PlayerLooks.skin(player);
         BentArms.draw(pose, event.getSubmitNodeCollector(),
                 RenderTypes.entityTranslucent(skin.body().texturePath()), event.getPackedLight(),

@@ -36,19 +36,25 @@ After the story, hunt the Dragon Balls for a wish, spar with Goku, Yamcha and Ro
 
 Learn blasts, waves, bombs, bursts, barrages, a cutting disc and a blinding flash. Then make them yours in the **move creator**: name them, pick colours, shapes, trails and sounds, and level up their power, size and focus. Share a move with a short code.
 
+When two waves meet, they lock in a **beam struggle**. Tap to push, and whoever gives way takes it all. Roshi will gladly show you his.
+
+<img src=".github/images/beam_struggle.jpg" alt="A fighter and Master Roshi push their waves against each other at Kame House" width="99%">
+
 ### Transformations
 
 <img src=".github/images/super_saiyan.gif" alt="A fighter pushes through to Super Saiyan for the first time" width="56%"> <img src=".github/images/super_saiyan_3.jpg" alt="Super Saiyan 3 from behind, with its long hair" width="42%">
 
 Saiyans who finish Chapter 1 and train on can reach **Super Saiyan**, and later Super Saiyan 2 and 3. The first time is a moment of its own. Forms multiply your power, and fighting in them masters them until they cost less Ki, and one day none.
 
+Humans have **Max Power**: every muscle swells, and it keeps growing with training for much longer.
+
 <img src=".github/images/forms.png" alt="The Forms tab with three pinned forms" width="49%"> <img src=".github/images/wheel.png" alt="The transformation wheel" width="41%">
 
 ### Your own fighter
 
-<img src=".github/images/character_creator.png" alt="The character creator with hair styles" width="49%"> <img src=".github/images/clothes.png" alt="The character creator with clothes" width="49%">
+<img src=".github/images/character_creator.png" alt="The character creator with hair styles" width="49%"> <img src=".github/images/body.png" alt="The character creator with height and build" width="49%">
 
-Human or Saiyan, with 11 hair styles after Dragon Ball characters, faces, clothes and any colour you like. Change your look at any time, and take it to another world with a character code.
+Human or Saiyan, short or tall, slim or powerfully built, with 11 hair styles after Dragon Ball characters, faces, clothes and any colour you like. Change your look at any time, and take it to another world with a character code.
 
 ### A world worth exploring
 
@@ -61,10 +67,18 @@ Human or Saiyan, with 11 hair styles after Dragon Ball characters, faces, clothe
 - Capsules that carry your storage in three sizes
 - Saibamen to plant
 
+### Better with friends
+
+- Form a **party** of up to four. Members can't hurt each other, and they finish quest steps together
+- **Dragon Balls are shared.** Split up and search: a ball that one of you finds counts for everyone in the party. Shenron comes once and grants each of you a wish
+- Challenge each other to **friendly duels**. Nobody dies, and nothing is lost
+
 ### Combat with room to get better
 
 - Six attributes to train: Strength, Vitality, Spirit, Agility, Control and Willpower
 - Dodge through attacks, and block hits. A block at the right moment takes no damage at all
+- Send enemies flying with a **Heavy Blow**, slam them into walls, and vanish to meet them in the air
+- Hard impacts break the ground, and it **repairs itself**. Buildings are safe, and servers can turn it off
 - Lock on to an opponent
 - Training Points for the damage you deal, so tough enemies are worth more than easy ones
 - 23 advancements, a settings screen and hints the first time something matters
@@ -102,10 +116,10 @@ To play together, the server and every player need the same version of the mod.
 <details>
 <summary><b>After Chapter 1</b></summary>
 
-- The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Everyone finds their own set, and the balls sleep for a day after a wish.
+- The radar shows the nearest Dragon Ball. Collect all seven, then use the radar under open sky to call Shenron and choose one of four wishes. Nobody can take a ball away from you, and a party finds them together. The balls sleep for a day after a wish.
 - Pick a sparring partner or a boss under **Fights** in the journal, then go there. The first three wins a day give Training Points, less each time.
 - Talk to Roshi for a map to Dinosaur Island.
-- Saiyans: keep training. Hold **G** once you feel a new power.
+- Keep training. Hold **G** once you feel a new power.
 
 </details>
 
@@ -118,7 +132,50 @@ To play together, the server and every player need the same version of the mod.
 
 **Scouters.** Craft one from a dye, two glass panes, two iron ingots, a compass and redstone. Lime, light blue, red, purple and yellow dye give the five colours, and another of these dyes recolours it. Wear it on your head, and it shows the name, power level, health and distance of whoever you look at. Sneak and use it to change eyes.
 
+**Heavy Blow.** Learn it on the Skills tab from level 8. Run at an enemy with empty hands and land a full punch. Press the dodge key while they fly to appear in front of them, and hit again. Bosses stand firm.
+
+**Beam struggles.** Waves that meet head on lock together. Tap the fire key quickly. Holding it helps a little, and a stronger wave helps more. You can't dodge or block until it is decided.
+
 **Lock-on.** It turns your view to the opponent nearest your crosshair, and your attacks still need to hit. Flick the mouse sideways to switch.
+
+</details>
+
+<details>
+<summary><b>Playing together</b></summary>
+
+Open your profile with **V** and press the button with two people, or use the chat:
+
+| Command | What it does |
+|---|---|
+| `/dbs party invite <player>` | Invite someone. `accept` and `decline` answer |
+| `/dbs party leave` | Leave. The leader can also `remove <player>` |
+| `/dbs duel challenge <player>` | Ask for a duel. `accept`, `decline` and `give_up` work too |
+
+- Dragon Balls you found before joining stay yours alone. From then on, every find counts for all members who finished Chapter 1, however far away they are.
+- To make your wishes together, stand near whoever calls Shenron and have all seven.
+- Quest steps are shared with members who are close by and on the same step. Fights count for everyone who takes part.
+- A duel ends when one fighter would fall, or gives up, or walks away. Both get their health back.
+
+</details>
+
+<details>
+<summary><b>Settings for servers</b></summary>
+
+They are in `config/dragonblocksuper-server.toml`. To give one world its own, put a copy in the `serverconfig` folder of that world.
+
+| Setting | Normally | What it does |
+|---|---|---|
+| `trainingPointsPerTenHealth` | 12 | Training Points for every 10 health taken from enemies |
+| `transformationPower` | 100 | How much of their extra power forms give, in percent |
+| `breakGround` | true | Whether hard impacts break natural ground |
+| `repairSeconds` | 20 | How long until it repairs itself |
+| `beamStruggles` | true | Whether waves that meet push against each other |
+| `partySize` | 4 | The most players in a party. 1 turns parties off |
+| `shareDragonBalls` | true | Whether a party shares the balls it finds |
+| `shareQuests` | true | Whether a party finishes quest steps together |
+| `duels` | true | Whether players can challenge each other. Duels also need the `pvp` game rule |
+
+Mods that protect land are asked before any ground breaks, and can refuse.
 
 </details>
 
@@ -133,7 +190,7 @@ You can change all of them under Options → Controls.
 | **Alt + C**, **Ctrl + C** | Raise or lower how much of your power you use |
 | **Ctrl + right click** | Use your move. Hold to charge it |
 | **Ctrl + 1** to **4** | Pick a move |
-| **R** | Dodge, while moving |
+| **R** | Dodge, while moving. Follow someone you sent flying |
 | **F** (hold) | Block |
 | **Z** | Lock on, or let go |
 | **G** (hold) | Transform |

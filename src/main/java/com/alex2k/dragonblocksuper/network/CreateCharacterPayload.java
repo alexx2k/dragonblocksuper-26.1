@@ -43,6 +43,7 @@ public record CreateCharacterPayload(int race, CharacterAppearance appearance) i
         if (current.created()) {
             if (!current.equals(appearance) && appearance.isValidAfter(current)) {
                 player.setData(ModAttachments.CHARACTER_APPEARANCE, appearance);
+                PlayerStatModifiers.applyHeight(player);
             }
             return;
         }

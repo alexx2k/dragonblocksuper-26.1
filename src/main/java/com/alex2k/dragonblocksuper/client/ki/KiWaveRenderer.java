@@ -16,6 +16,8 @@ import org.joml.Vector3f;
 
 /** A beam, turned about its own length so its flat side always faces the camera. */
 public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRenderer.State> {
+    private static final MoveTrim STAR = MoveTrim.CLASSIC.with(MoveTrim.Form.STAR);
+
     public static final class State extends EntityRenderState {
         private int color;
         private int core;
@@ -26,6 +28,8 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
         private MoveTrim trim = MoveTrim.CLASSIC;
         private Vec3 look = Vec3.ZERO;
         private Vec3 start = Vec3.ZERO;
+        /** Colour of the wave it pushes against, or -1. Only one of the two draws where they meet. */
+        private int met = -1;
     }
 
     public KiWaveRenderer(EntityRendererProvider.Context context) {
@@ -53,12 +57,31 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
         state.length = entity.getLength(partialTick);
         // Thins out as it ends, rather than only fading.
         state.width = entity.getWidth() * (0.35F + 0.65F * state.strength);
+        var met = entity.met();
+        state.met = met == null || met.getId() < entity.getId() ? -1 : met.getColour();
         state.look = Vec3.directionFromRotation(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()),
                 Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot()));
         // Stay in the hands as they are drawn this frame. The entity itself is always a moment behind.
         var shooter = entity.shooter();
         state.start = shooter == null ? new Vec3(state.x, state.y, state.z)
                 : KiWaveEntity.hands(shooter.getEyePosition(partialTick), state.look);
+    }
+
+    /** Both energies pressed into one trembling ball, with light bursting out of it. */
+    private static void clash(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
+                              Vector3f way, float time) {
+        float tremble = 1 + 0.12F * Mth.sin(time * 31) + 0.07F * Mth.sin(time * 53);
+        float radius = (0.55F + state.width * 1.5F) * tremble;
+        poseStack.pushPose();
+        poseStack.translate(way.x * state.length, way.y * state.length, way.z * state.length);
+        KiPlane.facing(poseStack, collector, camera.orientation, sink -> {
+            var flames = new KiFlames(sink);
+            flames.orb(0, 0, radius * 1.25F, state.met, state.core, 0.75F, time * 1.4F, state.seed + 31, 0, 0, 0);
+            flames.energy(STAR, 0, 0, radius * 0.95F, state.color, state.core, 0.8F, time * 1.7F, state.seed, 0, 0, 0, 0);
+            flames.glow(0, 0, radius * 0.95F, 0xFFFFFF, 1);
+        });
+        KiPlane.solidBall(poseStack, collector, camera.orientation, radius);
+        poseStack.popPose();
     }
 
     @Override
@@ -87,6 +110,9 @@ public final class KiWaveRenderer extends EntityRenderer<KiWaveEntity, KiWaveRen
             poseStack.translate(x.x * state.length, x.y * state.length, x.z * state.length);
             KiPlane.solidBall(poseStack, collector, camera.orientation, state.width * 1.6F * KiProjectileRenderer.solid(state.trim));
             poseStack.popPose();
+        }
+        if (state.met >= 0) {
+            clash(state, poseStack, collector, camera, x, time);
         }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);

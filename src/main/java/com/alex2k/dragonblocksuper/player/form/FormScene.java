@@ -29,6 +29,8 @@ public record FormScene(List<Integer> pulses, int burst, int end, Hair hair, boo
             LINE + "legend");
     static final FormScene SUPER_SAIYAN_3 = new FormScene(List.of(30, 48, 65), 128, 206, Hair.GROW, true, LINE + "mane");
 
+    static final FormScene MAX_POWER = new FormScene(List.of(24, 40, 54, 66), 92, 160, Hair.RISE, false, LINE + "limit");
+
     public enum Hair {
         /** Lifts a little more with every push, then breaks out after a held breath. */
         RISE(14, 6),
