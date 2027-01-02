@@ -70,6 +70,14 @@ public final class Challenges {
         register(new Challenge(StorySites.id("ploughing"), StorySites.CAMP, StorySites.id("ch1/turtle_hermit"), 40, Kind.CHORE));
     }
 
+    static {
+        // Chapter 2.
+        register(new Challenge(StorySites.id("nam"), StorySites.ARENA_RING, StorySites.id("ch2/final_eight"), 100, Kind.FIGHT));
+        register(new Challenge(StorySites.id("semi_goku"), StorySites.ARENA_RING, StorySites.id("ch2/semifinals"), 120, Kind.FIGHT));
+        register(new Challenge(StorySites.id("bees"), StorySites.ISLAND_TREE, StorySites.id("ch2/before_sunrise"), 50, Kind.CHORE));
+        register(new Challenge(StorySites.id("shark_swim"), StorySites.ISLAND_BEACH, StorySites.id("ch2/before_sunrise"), 55, Kind.CHORE));
+    }
+
     static final Identifier MILK_ROUND = StorySites.id("milk_round");
     static final Identifier PLOUGHING = StorySites.id("ploughing");
 

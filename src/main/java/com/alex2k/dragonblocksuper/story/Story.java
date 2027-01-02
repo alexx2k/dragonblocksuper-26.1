@@ -53,10 +53,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Story {
     private static final Identifier FIRST_LESSON = StorySites.id("ch1/first_lesson");
     private static final Identifier RADAR_GIRL = StorySites.id("ch1/radar_girl");
-    public static final Identifier FINALE = StorySites.id("ch1/full_moon");
+    /** The end of Chapter 1. For the newest chapter see {@link Chapter#last}. */
+    public static final Identifier FINALE = Chapter.of(1).finale();
     public static final Identifier WISH = StorySites.id("ch1/emperors_wish");
     private static final Identifier MOUNTAIN = StorySites.id("ch1/fire_mountain");
     private static final Identifier TURTLE_HERMIT = StorySites.id("ch1/turtle_hermit");
+    private static final Identifier MARKED_STONE = StorySites.id("ch2/marked_stone");
     private static final Identifier SAIYAN_ASIDE = StorySites.id("you");
     private static final Identifier ROSHI = StorySites.id("master_roshi");
     private static final double TALK_RANGE = 10;
@@ -137,7 +139,7 @@ public final class Story {
         return progress(player).quest().filter(FIRST_LESSON::equals).isPresent();
     }
 
-    /** Whether the player has watched Roshi put out the fire, where the Ki Wave is taught. */
+    /** Whether the player has watched Roshi put out the fire, and with it the Ki Wave. */
     public static boolean sawKiWave(Player player) {
         var progress = progress(player);
         return progress.completed().contains(MOUNTAIN) || progress.quest().filter(MOUNTAIN::equals).flatMap(Quests::find)
@@ -145,10 +147,6 @@ public final class Story {
     }
 
     /** Whether the Great Ape is beaten for this player, so Goku and Bulma have left the cell. */
-    static boolean isPastApe(ServerPlayer player) {
-        return isPastApe(progress(player), Quests.find(FINALE));
-    }
-
     public static boolean isPastApe(StoryProgress progress, Optional<Quest> finale) {
         return progress.completed().contains(FINALE) || progress.quest().filter(FINALE::equals).isPresent()
                 && finale.filter(quest -> progress.isPast(quest, "step2")).isPresent();
@@ -169,8 +167,8 @@ public final class Story {
                 || player.distanceTo(npc) > TALK_RANGE) {
             return;
         }
-        // Players on both sides of the Great Ape's defeat see Goku and Bulma in different places.
-        if (npc.isInCell() && isPastApe(player) || npc.isInYard() && !isPastApe(player)) {
+        // Players at different points of the story see some characters in different places.
+        if (!Cast.isHere(npc.site(), npc.npcId(), progress(player), Quests::find)) {
             return;
         }
         var progress = progress(player);
@@ -359,9 +357,13 @@ public final class Story {
         if (id.equals(MOUNTAIN) && step.name().equals("step3") && step.npc().filter(ROSHI::equals).isPresent()) {
             StorySites.bring(player, StorySites.MOUNTAIN);
         }
+        if (id.equals(MARKED_STONE) && step.name().equals("step1")) {
+            // Roshi's boat.
+            StorySites.bring(player, StorySites.TRAINING_ISLAND);
+        }
         if (id.equals(MOUNTAIN) && step.name().equals("step4")) {
-            // They have just watched how it is done.
-            Abilities.find(Moves.KI_WAVE.id()).ifPresent(wave -> Abilities.teach(player, wave));
+            // They have just watched how it is done. Learning it takes until the end of the next chapter.
+            Abilities.witness(player, Moves.KI_WAVE.id());
             // Under cover of the blast, to the place the mountain was.
             StorySites.bring(player, StorySites.RUINS);
             player.level().sendParticles(player, ParticleTypes.EXPLOSION_EMITTER, true, true,
@@ -372,8 +374,8 @@ public final class Story {
         if (last) {
             give(player, quest.rewards());
             Feats.catchUp(player);
-            if (id.equals(FINALE)) {
-                PacketDistributor.sendToPlayer(player, ChapterResultsPayload.of(player));
+            if (Chapter.isFinale(id)) {
+                PacketDistributor.sendToPlayer(player, ChapterResultsPayload.of(player, Chapter.of(id, progress)));
             }
             player.sendSystemMessage(Component.translatable("message.dragonblocksuper.story.complete",
                     Component.translatable(Quest.titleKey(id))));
@@ -425,6 +427,8 @@ public final class Story {
         rewards.teaches().forEach(id -> Abilities.find(id).ifPresentOrElse(ability -> Abilities.teach(player, ability),
                 () -> DragonBlockSuper.LOGGER.warn("A quest teaches {}, which does not exist", id)));
         rewards.forms().forEach(id -> PlayerForms.grant(player, id));
+        rewards.grants().forEach(id -> Abilities.find(id).ifPresentOrElse(ability -> Abilities.grant(player, ability),
+                () -> DragonBlockSuper.LOGGER.warn("A quest grants {}, which does not exist", id)));
     }
 
     private static void giveItem(ServerPlayer player, Item item) {
@@ -462,7 +466,9 @@ public final class Story {
         Quests.next(after).flatMap(Quests::find).ifPresent(next -> missingSites.addAll(sitesOf(next)));
         missingSites.removeAll(StorySites.positions(server).keySet());
 
-        for (int i = progress.step(); i < Math.min(progress.step() + 2, quest.steps().size()); i++) {
+        // The next one is set up early, so that players walk up to it. Not during another, or both casts are there at once.
+        int ahead = quest.steps().get(progress.step()).type() == Quest.Type.ENCOUNTER ? 1 : 2;
+        for (int i = progress.step(); i < Math.min(progress.step() + ahead, quest.steps().size()); i++) {
             var step = quest.steps().get(i);
             if (step.type() == Quest.Type.ENCOUNTER) {
                 Identifier site = step.site().orElseThrow();
@@ -544,6 +550,13 @@ public final class Story {
     }
 
     // Encounters
+
+    /** The step after the current one in the same quest. */
+    public static Optional<Quest.Step> nextStep(ServerPlayer player) {
+        var progress = progress(player);
+        return current(progress).filter(quest -> progress.step() + 1 < quest.steps().size())
+                .map(quest -> quest.steps().get(progress.step() + 1));
+    }
 
     /** Whether a player may take part: it is their step in the story, or a fight they asked for. */
     public static boolean isOnEncounter(ServerPlayer player, Identifier encounter) {

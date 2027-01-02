@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:semifinals",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.the_final"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.the_final.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

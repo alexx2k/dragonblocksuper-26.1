@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 
 /**
@@ -15,18 +16,26 @@ final class CharacterClip {
     /** Rotation in degrees, offset in blocks, then the weight. */
     private static final int CHANNELS = 7;
     private static final int WEIGHT = 6;
+    private static final Set<String> AIRBORNE = Set.of("jump_kick", "double_kick", "flung", "fly");
+    private static final Set<String> WHOLE_BODY = Set.of("down", "asleep", "spin", "cross_dive", "tail_swipe");
 
     final float length;
     /** Whoever holds a staff lets go of it for this. */
     final boolean needsBothHands;
+    /** Also moves the legs of someone who is travelling, as in a leap or a fall. */
+    final boolean wholeBody;
+    /** Off the ground: how high is up to the entity, so the feet are not set down. */
+    final boolean airborne;
     private final float[] ticks;
     private final Track[] tracks;
 
     /** Values and slopes at every key, {@link #CHANNELS} per key. Values are already multiplied by the weight. */
     private record Track(int part, float[] values, float[] slopes) {}
 
-    CharacterClip(CharacterMesh mesh, JsonArray keys, boolean needsBothHands) {
+    CharacterClip(CharacterMesh mesh, JsonArray keys, boolean needsBothHands, boolean wholeBody, boolean airborne) {
         this.needsBothHands = needsBothHands;
+        this.wholeBody = wholeBody;
+        this.airborne = airborne;
         ticks = new float[keys.size()];
         var names = new TreeSet<String>();
         for (int k = 0; k < ticks.length; k++) {
@@ -55,7 +64,8 @@ final class CharacterClip {
         for (var entry : json.entrySet()) {
             String name = entry.getKey();
             boolean needsBothHands = name.startsWith("kamehameha") || name.startsWith("show_") || name.equals("power_up");
-            clips.put(name, new CharacterClip(mesh, entry.getValue().getAsJsonArray(), needsBothHands));
+            clips.put(name, new CharacterClip(mesh, entry.getValue().getAsJsonArray(), needsBothHands,
+                    WHOLE_BODY.contains(name) || AIRBORNE.contains(name), AIRBORNE.contains(name)));
         }
         return Map.copyOf(clips);
     }

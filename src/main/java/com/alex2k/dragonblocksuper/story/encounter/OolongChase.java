@@ -11,17 +11,42 @@ import net.minecraft.world.phys.Vec3;
 
 /** Each new contact counts once, with a brief head start before the next catch. */
 final class OolongChase extends ArenaFight {
+    private Identifier home;
     private int caughtAt = -40;
     private boolean touching;
 
+    private final String hint;
+    private final String caught;
+
     OolongChase(ServerLevel level, Identifier site, BlockPos middle) {
-        super(level, site, middle, CharacterKind.OOLONG, "oolong_chase", "oolong", 0);
+        this(level, site, middle, CharacterKind.OOLONG, "oolong_chase", "oolong", "chase", "caught");
+    }
+
+    OolongChase(ServerLevel level, Identifier site, BlockPos middle, CharacterKind kind, String encounter, String quest,
+                String hint, String caught) {
+        super(level, site, middle, kind, encounter, quest, 0);
+        this.hint = hint;
+        this.caught = caught;
     }
 
     @Override
     protected void stage() {
         if (running) {
             super.stage();
+        }
+    }
+
+    /** Whoever runs away is not also standing about on the island. */
+    @Override
+    protected void enter() {
+        StorySites.setOnStage(this, StorySites.TRAINING_ISLAND, boss.npcId(), true);
+        home = boss.npcId();
+    }
+
+    @Override
+    protected void left() {
+        if (home != null) {
+            StorySites.setOnStage(this, StorySites.TRAINING_ISLAND, home, false);
         }
     }
 
@@ -34,7 +59,7 @@ final class OolongChase extends ArenaFight {
         setCount(count() + 1);
         boss.getNavigation().stop();
         if (count() == 3) {
-            boss.play("caught");
+            boss.play(caught);
         }
         return true;
     }
@@ -42,7 +67,7 @@ final class OolongChase extends ArenaFight {
     @Override
     protected void act(List<ServerPlayer> players, ServerPlayer closest) {
         if (ticks == 0) {
-            hint(players, "chase");
+            hint(players, hint);
             boss.setGlowingTag(true);
         }
         if (count() >= 3) {

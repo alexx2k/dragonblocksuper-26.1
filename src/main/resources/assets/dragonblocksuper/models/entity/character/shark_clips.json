@@ -1,0 +1,1 @@
+{"swim":[{"tick":0,"pose":{}},{"tick":5,"pose":{"tail":[0,18,0]}},{"tick":15,"pose":{"tail":[0,-18,0]}},{"tick":20,"pose":{}}],"bite":[{"tick":0,"pose":{}},{"tick":7,"pose":{"jaw":[13,0,0]}},{"tick":10,"pose":{"jaw":[-15,0,0]}},{"tick":14,"pose":{"jaw":[-13,0,0]}},{"tick":22,"pose":{}}]}

@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -53,16 +54,43 @@ public final class StorySites {
     /** Where the Great Ape stood. Goku and Bulma are here instead of in the cell once it is beaten. */
     public static final Identifier YARD = id("castle_yard");
 
+    /** The way to the mainland where Launch is being chased. */
+    public static final Identifier LAUNCH_ROAD = id("launch_road");
+    /** Roshi's big island. Everything on it is at a fixed place, from {@link #WITHIN}. */
+    public static final Identifier TRAINING_ISLAND = id("training_island");
+    public static final Identifier ISLAND_JUNGLE = id("island_jungle");
+    public static final Identifier ISLAND_FIELD = id("island_field");
+    public static final Identifier ISLAND_TREE = id("island_tree");
+    public static final Identifier ISLAND_BEACH = id("island_beach");
+    public static final Identifier ISLAND_BOULDER = id("island_boulder");
+    /** The square in front of the World Tournament's arena. */
+    public static final Identifier PAPAYA_ISLAND = id("papaya_island");
+    public static final Identifier ARENA_RING = id("arena_ring");
+    public static final Identifier ARENA_HALL = id("arena_hall");
+    public static final Identifier ARENA_DINNER = id("arena_dinner");
+
+    /** Places within a building or island, in blocks from the middle of it. The same numbers are in tools/structures. */
+    private static final Map<Identifier, BlockPos> WITHIN = Map.of(
+            CELL, new BlockPos(0, 0, 12), YARD, BlockPos.ZERO,
+            ISLAND_JUNGLE, new BlockPos(0, 0, -24), ISLAND_FIELD, new BlockPos(24, 0, 16),
+            ISLAND_TREE, new BlockPos(-24, 0, 4), ISLAND_BEACH, new BlockPos(0, 0, 34),
+            ISLAND_BOULDER, new BlockPos(24, 0, -8), ARENA_RING, new BlockPos(0, 2, -30),
+            ARENA_HALL, new BlockPos(0, 1, -58), ARENA_DINNER, new BlockPos(20, 0, 4));
+
     /** Characters only exist while a player is this close. */
     private static final double RESIDENT_RANGE = 64;
     private static final int TRIES_PER_RING = 40;
     private static final int RING_GROWTH = 32;
     private static final int STRICT_TRIES = 160;
-    private static final int MAX_TRIES = 320;
+    private static final int ROOMY_TRIES = 240;
+    /** From here on a small gap between trees will do. */
+    private static final int MAX_TRIES = 480;
     /** Places loaded for a landmark before settling for plain ground, and places looked at for each. */
     private static final int LANDMARK_TRIES = 60;
     private static final int LANDMARK_LOOKS = 12;
     private static final int LANDMARK_GROWTH = 8;
+    /** The sea can be far. */
+    private static final int ISLAND_GROWTH = 24;
 
     private static final Map<Identifier, Site> SITES = new LinkedHashMap<>();
 
@@ -75,7 +103,9 @@ public final class StorySites {
                 new Resident(ModEntities.TURTLE, 0, 0), new Resident(ModEntities.CHILD_GOKU, -2, -1))));
         register(new Site(HOUSE, Optional.of(TURTLE_ROAD), 300, 520, false, List.of(
                 character(CharacterKind.MASTER_ROSHI, 0, 0), character(CharacterKind.FLYING_NIMBUS, 3, 0),
-                new Resident(ModEntities.TURTLE, -3, 1), character(CharacterKind.CHILD_CHI_CHI, -3, -2))));
+                new Resident(ModEntities.TURTLE, -3, 1), character(CharacterKind.CHILD_CHI_CHI, -3, -2),
+                new Resident(ModEntities.CHILD_GOKU, 2, 3), character(CharacterKind.KID_KRILLIN, 0, 4),
+                character(CharacterKind.LAUNCH, 4, 3))));
         register(new Site(VILLAGE, Optional.of(HOUSE), 340, 600, false, List.of(
                 new Resident(ModEntities.GRANDMA, -4, 2))));
         register(new Site(OOLONG_HOUSE, Optional.of(VILLAGE), 45, 90, false, List.of()));
@@ -90,6 +120,32 @@ public final class StorySites {
                 new Resident(ModEntities.CHILD_GOKU, -2, 0), new Resident(ModEntities.BULMA, 2, 0))));
         register(new Site(YARD, Optional.of(CASTLE), 0, 0, false, List.of(
                 new Resident(ModEntities.CHILD_GOKU, 0, 0), new Resident(ModEntities.BULMA, 2, 1))));
+        register(new Site(LAUNCH_ROAD, Optional.of(HOUSE), 160, 420, false, List.of()));
+        register(new Site(TRAINING_ISLAND, Optional.of(HOUSE), 220, 520, false, List.of(
+                character(CharacterKind.MASTER_ROSHI, 0, 0), new Resident(ModEntities.CHILD_GOKU, 3, 2),
+                character(CharacterKind.KID_KRILLIN, -3, 2), character(CharacterKind.LAUNCH, -5, -2))));
+        register(within(ISLAND_JUNGLE, TRAINING_ISLAND));
+        register(within(ISLAND_FIELD, TRAINING_ISLAND));
+        register(within(ISLAND_TREE, TRAINING_ISLAND));
+        register(within(ISLAND_BEACH, TRAINING_ISLAND, character(CharacterKind.MASTER_ROSHI, 0, 0),
+                new Resident(ModEntities.CHILD_GOKU, 3, 1), character(CharacterKind.KID_KRILLIN, -3, 1)));
+        register(within(ISLAND_BOULDER, TRAINING_ISLAND, character(CharacterKind.MASTER_ROSHI, 0, 3),
+                new Resident(ModEntities.CHILD_GOKU, 3, 4), character(CharacterKind.KID_KRILLIN, -3, 4)));
+        register(new Site(PAPAYA_ISLAND, Optional.of(TRAINING_ISLAND), 360, 700, false, List.of(
+                character(CharacterKind.ANNOUNCER, 0, -3), new Resident(ModEntities.CHILD_GOKU, 4, 0),
+                character(CharacterKind.KID_KRILLIN, 6, 2), character(CharacterKind.YAMCHA, -5, 4),
+                new Resident(ModEntities.BULMA, -7, 2), character(CharacterKind.PUAR, -4, 6),
+                character(CharacterKind.OOLONG, -8, 5), character(CharacterKind.JACKIE_CHUN, 7, -3),
+                character(CharacterKind.NAM, -6, -3), character(CharacterKind.MASTER_ROSHI, 2, 6))));
+        register(within(ARENA_RING, PAPAYA_ISLAND));
+        register(within(ARENA_HALL, PAPAYA_ISLAND, character(CharacterKind.KID_KRILLIN, 0, 8),
+                character(CharacterKind.JADE, -9, 5), character(CharacterKind.WINE, 9, 5),
+                character(CharacterKind.IVORY, 9, 1)));
+        register(within(ARENA_DINNER, PAPAYA_ISLAND));
+    }
+
+    private static Site within(Identifier id, Identifier whole, Resident... residents) {
+        return new Site(id, Optional.of(whole), 0, 0, false, List.of(residents));
     }
 
     private static Resident character(CharacterKind kind, int x, int z) {
@@ -98,10 +154,13 @@ public final class StorySites {
 
     // Forgotten when the server stops.
     private static final Map<Identifier, Integer> TRIES = new HashMap<>();
+    private static final Set<Identifier> MOVING = new HashSet<>();
     private static final Map<Identifier, StoryNpc[]> RESIDENTS = new HashMap<>();
     /** Residents who are elsewhere for now, because they are in a fight as someone else's entity. */
     private static final Set<EntityType<?>> AWAY = new HashSet<>();
     private static final Set<Identifier> EMPTY = new HashSet<>();
+    /** Characters of one site who are busy in a scene, with every scene that has them. */
+    private static final Map<Person, Set<Object>> ON_STAGE = new HashMap<>();
 
     /**
      * @param near     the site it is measured from, or the world spawn
@@ -113,6 +172,12 @@ public final class StorySites {
 
     /** A character and where it stands, in blocks from the middle of its site. */
     public record Resident(Supplier<? extends EntityType<? extends CharacterEntity>> type, int x, int z) {
+        Identifier npcId() {
+            return type == ModEntities.CHILD_GOKU ? StoryNpc.GOKU : BuiltInRegistries.ENTITY_TYPE.getKey(type.get());
+        }
+    }
+
+    private record Person(Identifier site, Identifier npc) {
     }
 
     private static final class Saved extends SavedData {
@@ -145,12 +210,42 @@ public final class StorySites {
     }
 
     /** Where every site chosen so far is. */
+    /** Whether a site is only a part of another, like the ring of the arena. */
+    static boolean isPart(Identifier site) {
+        return WITHIN.containsKey(site);
+    }
+
     public static Map<Identifier, BlockPos> positions(MinecraftServer server) {
         return Map.copyOf(saved(server).positions);
     }
 
     public static Optional<BlockPos> position(MinecraftServer server, Identifier id) {
         return Optional.ofNullable(saved(server).positions.get(id));
+    }
+
+    /**
+     * Older versions put a place on top of its neighbour where the woods were too thick, with two of the same
+     * character side by side. Those are looked for again.
+     */
+    static void separate(MinecraftServer server) {
+        var saved = saved(server);
+        for (Identifier id : List.of(TURTLE_ROAD, LAUNCH_ROAD)) {
+            Site site = SITES.get(id);
+            BlockPos at = saved.positions.get(id);
+            BlockPos neighbour = site.near().map(saved.positions::get).orElse(null);
+            if (at != null && neighbour != null && Mth.lengthSquared(at.getX() - neighbour.getX(), at.getZ() - neighbour.getZ())
+                    < Mth.square(site.minDistance() / 2)) {
+                saved.positions.remove(id);
+                saved.setDirty();
+                MOVING.add(id);
+                DragonBlockSuper.LOGGER.info("Story site {} was too close to another, and moves", id);
+            }
+        }
+    }
+
+    /** Places that are being looked for again, whether or not a quest needs them now. */
+    static Set<Identifier> moving() {
+        return MOVING;
     }
 
     /** Tries one spot, so that a search never holds the server up for long. Returns true once the site is chosen. */
@@ -174,11 +269,10 @@ public final class StorySites {
             return spot != null && choose(level, saved, site, spot);
         }
         int tries = TRIES.merge(id, 1, Integer::sum);
-        if (id.equals(CELL)) {
-            return choose(level, saved, site, BlockPos.containing(standingSpot(level, from.offset(0, 0, 12))));
-        }
-        if (id.equals(YARD)) {
-            return choose(level, saved, site, from);
+        if (WITHIN.containsKey(id)) {
+            BlockPos there = from.offset(WITHIN.get(id));
+            level.getChunk(there);
+            return choose(level, saved, site, id.equals(YARD) ? from : BlockPos.containing(standingSpot(level, there)));
         }
         if (id.equals(VILLAGE) && tries == 1) {
             if (Landmarks.requestVillage(level, id, from)) {
@@ -188,7 +282,7 @@ public final class StorySites {
         if (Landmarks.builtSite(id) && tries <= LANDMARK_TRIES) {
             for (int look = 0; look < LANDMARK_LOOKS; look++) {
                 BlockPos place = somewhere(level, from, site.minDistance(),
-                        site.maxDistance() + tries * LANDMARK_GROWTH);
+                        site.maxDistance() + tries * (Landmarks.isIsland(id) ? ISLAND_GROWTH : LANDMARK_GROWTH));
                 if (Landmarks.request(level, site, place.getX(), place.getZ(), tries, saved.positions)) {
                     break;
                 }
@@ -199,7 +293,8 @@ public final class StorySites {
                 site.maxDistance() + tries / TRIES_PER_RING * RING_GROWTH);
         boolean allowed = !Landmarks.builtSite(id) || Landmarks.isApart(level, site, place, saved.positions);
         BlockPos spot = allowed ? surface(level, place.getX(), place.getZ()) : place;
-        if (!allowed || !isClear(level, spot, tries <= STRICT_TRIES ? 1 : 3)) {
+        boolean roomy = tries <= ROOMY_TRIES || Landmarks.builtSite(id);
+        if (!allowed || !isClear(level, spot, tries <= STRICT_TRIES ? 1 : 3, roomy ? 4 : 1)) {
             if (tries < MAX_TRIES) {
                 return false;
             }
@@ -221,6 +316,7 @@ public final class StorySites {
         saved.positions.put(id, spot);
         saved.setDirty();
         TRIES.remove(id);
+        MOVING.remove(id);
         if (site.campfire()) {
             lightCampfire(level, spot);
         }
@@ -235,11 +331,16 @@ public final class StorySites {
 
     /** Dry, solid and about level for four blocks around. */
     static boolean isClear(ServerLevel level, BlockPos middle, int unevenness) {
+        return isClear(level, middle, unevenness, 4);
+    }
+
+    private static boolean isClear(ServerLevel level, BlockPos middle, int unevenness, int around) {
         if (!level.getWorldBorder().isWithinBounds(middle)) {
             return false;
         }
-        for (int x = -4; x <= 4; x += 2) {
-            for (int z = -4; z <= 4; z += 2) {
+        int step = Math.max(1, around / 2);
+        for (int x = -around; x <= around; x += step) {
+            for (int z = -around; z <= around; z += step) {
                 BlockPos spot = surface(level, middle.getX() + x, middle.getZ() + z);
                 BlockPos ground = spot.below();
                 if (Math.abs(spot.getY() - middle.getY()) > unevenness || ground.getY() < level.getMinY()
@@ -280,6 +381,7 @@ public final class StorySites {
     /** Keeps the characters of every site near a player present and at home. Runs about once a second. */
     static void tickResidents(MinecraftServer server) {
         ServerLevel level = server.overworld();
+        Crowd.tick(server);
         saved(server).positions.forEach((id, middle) -> {
             Site site = SITES.get(id);
             if (site == null || !level.isPositionEntityTicking(middle)
@@ -290,13 +392,15 @@ public final class StorySites {
             for (int i = 0; i < present.length; i++) {
                 Resident resident = site.residents().get(i);
                 boolean visiting = id.equals(ARRIVAL);
-                boolean yard = id.equals(YARD);
+                Identifier npc = resident.npcId();
+                boolean personal = Cast.isPersonal(id, npc);
                 boolean prop = resident.type() == ModEntities.CAPSULE || resident.type() == ModEntities.RUBBLE;
-                if (EMPTY.contains(id) || (visiting || prop || yard)
+                if (EMPTY.contains(id) || ON_STAGE.containsKey(new Person(id, npc)) || (visiting || prop || personal)
                         && level.players().stream().noneMatch(player -> player.distanceToSqr(middle.getCenter())
                                 <= RESIDENT_RANGE * RESIDENT_RANGE
                                 && (visiting ? Story.needsFirstLesson(player)
-                                        : yard ? Story.isPastApe(player) : Story.needsProp(player, id)))) {
+                                        : personal ? Cast.isHere(id, npc, Story.progress(player), Quests::find)
+                                        : Story.needsProp(player, id)))) {
                     if (present[i] != null) {
                         if (visiting && !present[i].isRemoved()) {
                             level.sendParticles(ParticleTypes.POOF, present[i].getX(), present[i].getY(0.5),
@@ -333,6 +437,23 @@ public final class StorySites {
             });
         } else {
             AWAY.remove(type);
+        }
+    }
+
+    /**
+     * While on stage, a character is not also standing at its place. Call it again with false, or it never comes back.
+     *
+     * @param scene who asks. The character returns once no scene has it any more
+     */
+    public static void setOnStage(Object scene, Identifier site, Identifier npc, boolean onStage) {
+        var person = new Person(site, npc);
+        if (!onStage) {
+            ON_STAGE.computeIfPresent(person, (who, scenes) -> {
+                scenes.remove(scene);
+                return scenes.isEmpty() ? null : scenes;
+            });
+        } else if (ON_STAGE.computeIfAbsent(person, who -> new HashSet<>()).add(scene)) {
+            resident(site, npc).ifPresent(StoryNpc::discard);
         }
     }
 
@@ -386,7 +507,7 @@ public final class StorySites {
         npc.snapTo(home.x, home.y, home.z, yaw, 0);
         npc.setYBodyRot(yaw);
         npc.setYHeadRot(yaw);
-        npc.settle(site, home);
+        npc.moveIn(site, home);
         return level.addFreshEntity(npc) ? npc : null;
     }
 
@@ -439,8 +560,10 @@ public final class StorySites {
     static void clear() {
         Landmarks.clear();
         TRIES.clear();
+        MOVING.clear();
         RESIDENTS.clear();
         AWAY.clear();
         EMPTY.clear();
+        ON_STAGE.clear();
     }
 }

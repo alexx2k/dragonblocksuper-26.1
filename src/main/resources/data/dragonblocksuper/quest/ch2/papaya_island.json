@@ -1,0 +1,67 @@
+{
+  "requires": [
+    "ch2/eight_months"
+  ],
+  "reminder": "kid_krillin",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "announcer",
+      "site": "papaya_island",
+      "lines": [
+        "announcer",
+        "announcer",
+        "goku"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "kid_krillin",
+      "site": "arena_hall",
+      "lines": [
+        "kid_krillin",
+        "kid_krillin",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "prelim_jade",
+      "site": "arena_hall",
+      "lines": [
+        "jade"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "prelim_wine",
+      "site": "arena_hall",
+      "lines": [
+        "wine"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "prelim_ivory",
+      "site": "arena_hall",
+      "lines": [
+        "ivory"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "announcer",
+      "site": "papaya_island",
+      "lines": [
+        "announcer",
+        "kid_krillin",
+        "yamcha",
+        "bulma"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 90
+  }
+}

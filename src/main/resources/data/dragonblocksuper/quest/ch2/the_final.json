@@ -1,0 +1,53 @@
+{
+  "requires": [
+    "ch2/semifinals"
+  ],
+  "reminder": "goku",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "nam",
+      "site": "papaya_island",
+      "lines": [
+        "nam",
+        "jackie_chun",
+        "nam",
+        "jackie_chun"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "final_first",
+      "site": "arena_ring",
+      "lines": [
+        "kid_krillin",
+        "yamcha",
+        "you"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "protect_crowd",
+      "site": "arena_ring",
+      "lines": [
+        "puar",
+        "jackie_chun"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "final_moon",
+      "site": "arena_ring",
+      "lines": [
+        "announcer",
+        "goku",
+        "kid_krillin",
+        "jackie_chun"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 140
+  }
+}

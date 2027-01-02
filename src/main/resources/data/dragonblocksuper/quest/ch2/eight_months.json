@@ -1,0 +1,78 @@
+{
+  "requires": [
+    "ch2/before_sunrise"
+  ],
+  "reminder": "goku",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "lines": [
+        "goku",
+        "master_roshi",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "training_months",
+      "site": "training_island"
+    },
+    {
+      "type": "encounter",
+      "encounter": "boulder",
+      "site": "island_boulder",
+      "lines": [
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "island_boulder",
+      "rewards": {
+        "grants": [
+          "heavy_blow"
+        ]
+      },
+      "lines": [
+        "master_roshi",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "rewards": {
+        "grants": [
+          "high_jump"
+        ]
+      },
+      "lines": [
+        "master_roshi",
+        "kid_krillin",
+        "master_roshi",
+        "goku"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "high_jump",
+      "site": "training_island",
+      "lines": [
+        "kid_krillin",
+        "master_roshi",
+        "master_roshi",
+        "goku",
+        "master_roshi"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 120
+  }
+}

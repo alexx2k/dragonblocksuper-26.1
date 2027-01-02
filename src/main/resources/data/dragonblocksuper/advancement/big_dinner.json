@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:the_final",
+  "display": {
+    "icon": {
+      "id": "minecraft:cooked_beef"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.big_dinner"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.big_dinner.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

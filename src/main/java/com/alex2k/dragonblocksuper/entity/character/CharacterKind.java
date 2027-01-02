@@ -29,14 +29,25 @@ public record CharacterKind(String id, List<Form> forms) {
     public static final CharacterKind BULMA = kind("bulma", Form.of("bulma", 0, 0, 0, PUNCH, 11));
     public static final CharacterKind CHILD_GOKU = kind("child_goku",
             Form.of("child_goku", 0, 0, 0, PUNCH, 11, "eat", 54, "hop_back", 17),
-            Form.of("child_goku_no_tail", 0, 0, 0, PUNCH, 11, "eat", 54, "hop_back", 17));
+            Form.of("child_goku_no_tail", 0, 0, 0, PUNCH, 11, "eat", 54, "hop_back", 17),
+            Form.of("child_goku_training", 0, 0, 0,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "eat", 54, "hop_back", 17,
+                    "spin", 46, "kamehameha_charge", 66, "kamehameha", 98, "double_kick", 28),
+            Form.of("child_goku_training_tail", 0, 0, 0,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "eat", 54, "hop_back", 17,
+                    "spin", 46, "kamehameha_charge", 66, "kamehameha", 98, "double_kick", 28));
     public static final CharacterKind BEAR_THIEF = kind("bear_thief",
             Form.of("bear_thief", 0, 0, 0, PUNCH, 12, "chop", 74));
     public static final CharacterKind MASTER_ROSHI = kind("master_roshi",
             Form.of("roshi", 0.6F, 1.7F, 1.45F, PUNCH, 11, "kamehameha_charge", 66,
                     "show_blast", 34, "show_wave", 96, "show_bomb", 72, "show_burst", 62, "show_barrage", 66,
                     "show_flash", 56, "show_disc", 58, "show_heavy_blow", 46, "show_focus", 90),
-            Form.of("roshi_bulk", 0.9F, 2.2F, 1.95F, PUNCH, 11, "kamehameha", 98));
+            Form.of("roshi_bulk", 0.9F, 2.2F, 1.95F, PUNCH, 11, "kamehameha", 98),
+            Form.of("teacher", 0.6F, 1.7F, 1.45F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "throw_left", 27, "teach", 42));
     public static final CharacterKind FLYING_NIMBUS = kind("flying_nimbus",
             Form.of("flying_nimbus", 1.9F, 0.65F, 0.4F));
     public static final CharacterKind OOLONG = kind("oolong",
@@ -74,6 +85,72 @@ public record CharacterKind(String id, List<Form> forms) {
             Form.of("bandit", 0.6F, 1.9F, 1.6F, PUNCH, 12, "smash", 46));
     public static final CharacterKind PATROL_ROBOT = kind("patrol_robot",
             Form.of("patrol_robot", 0.8F, 1.45F, 1.2F, PUNCH, 11, "blast", 42, "scan", 48));
+
+    // Chapter 2. tools/chapter_2/install.py prints the actions.
+    public static final CharacterKind KID_KRILLIN = kind("kid_krillin",
+            Form.of("kid_krillin_gi", 0.6F, 1.2F, 0.95F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "hold_nose", 44, "surprised", 26),
+            Form.of("kid_krillin_monk", 0.6F, 1.2F, 0.95F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "hold_nose", 44, "surprised", 26));
+    public static final CharacterKind LAUNCH = kind("launch",
+            Form.of("launch_blue", 0.6F, 1.75F, 1.5F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "sneeze", 40, "serve", 36),
+            Form.of("launch_blonde", 0.6F, 1.75F, 1.5F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "sneeze", 40, "shoot", 52));
+    public static final CharacterKind JACKIE_CHUN = kind("jackie_chun",
+            Form.of("jackie_chun", 0.6F, 1.75F, 1.5F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "kamehameha_charge", 66,
+                    "kamehameha", 98, "double_kick", 28, "gust", 40, "dance", 60, "explain", 42,
+                    "step_aside", 20));
+    public static final CharacterKind NAM = kind("nam",
+            Form.of("nam", 0.6F, 1.8F, 1.55F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "cross_dive", 60, "pray", 42,
+                    "step_aside", 20));
+    public static final CharacterKind BACTERIAN = kind("bacterian",
+            Form.of("bacterian", 1.3F, 2.2F, 1.8F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "breath", 58, "slam", 46));
+    public static final CharacterKind GIRAN = kind("giran",
+            Form.of("giran", 1.4F, 2.3F, 1.85F,
+                    PUNCH, 15, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "flung", 26,
+                    "down", 72, "asleep", 158, "spit_gum", 44, "tail_swipe", 44, "fly", 60));
+    public static final CharacterKind ANNOUNCER = kind("announcer",
+            Form.of("official", 0.6F, 1.8F, 1.6F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32, "talk", 30, "count", 28,
+                    "declare", 46));
+    public static final CharacterKind OFFICER = kind("officer",
+            Form.of("officer", 0.6F, 1.8F, 1.6F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32));
+    public static final CharacterKind JADE = kind("jade",
+            Form.of("jade", 0.6F, 1.8F, 1.6F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32));
+    public static final CharacterKind WINE = kind("wine",
+            Form.of("wine", 0.6F, 1.8F, 1.6F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32));
+    public static final CharacterKind IVORY = kind("ivory",
+            Form.of("ivory", 0.6F, 1.75F, 1.55F,
+                    PUNCH, 11, "combo", 42, "cheer", 38, "give_up", 42, "bow", 30, "push", 44, "sick", 70,
+                    "flung", 26, "down", 72, "asleep", 158, "jump_kick", 32));
+    public static final CharacterKind SHARK = kind("shark",
+            Form.of("shark", 1.4F, 0.9F, 0.6F,
+                    "swim", 20, "bite", 22));
+    public static final CharacterKind BOULDER = kind("boulder",
+            Form.of("boulder", 2.3F, 2.3F, 1.2F,
+                    "roll", 40));
+    public static final CharacterKind GUM = kind("gum",
+            Form.of("gum", 0.6F, 0.6F, 0.3F));
+    public static final CharacterKind MARKED_STONE = kind("marked_stone",
+            Form.of("marked_stone", 0.3F, 0.2F, 0.1F));
 
     private static CharacterKind kind(String id, Form... forms) {
         var kind = new CharacterKind(id, List.of(forms));

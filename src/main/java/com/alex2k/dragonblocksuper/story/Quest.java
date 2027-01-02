@@ -150,10 +150,11 @@ public record Quest(List<Identifier> requires, Identifier reminder, boolean rada
      * @param dragonBalls story balls that light up in the profile, by number of stars. They are never items
      * @param teaches     moves and skills that can be learned from now on
      * @param forms       transformations that are unlocked
+     * @param grants      moves and skills that are given outright, at no cost
      */
     public record Rewards(int trainingPoints, List<Item> items, List<Integer> dragonBalls, List<Identifier> teaches,
-                          List<Identifier> forms) {
-        public static final Rewards NONE = new Rewards(0, List.of(), List.of(), List.of(), List.of());
+                          List<Identifier> forms, List<Identifier> grants) {
+        public static final Rewards NONE = new Rewards(0, List.of(), List.of(), List.of(), List.of(), List.of());
 
         static final Codec<Rewards> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("training_points", 0).forGetter(Rewards::trainingPoints),
@@ -162,7 +163,8 @@ public record Quest(List<Identifier> requires, Identifier reminder, boolean rada
                 Codec.intRange(1, 7).listOf().optionalFieldOf("dragon_balls", List.of())
                         .forGetter(Rewards::dragonBalls),
                 NAME.listOf().optionalFieldOf("teaches", List.of()).forGetter(Rewards::teaches),
-                NAME.listOf().optionalFieldOf("forms", List.of()).forGetter(Rewards::forms)
+                NAME.listOf().optionalFieldOf("forms", List.of()).forGetter(Rewards::forms),
+                NAME.listOf().optionalFieldOf("grants", List.of()).forGetter(Rewards::grants)
         ).apply(instance, Rewards::new));
     }
 

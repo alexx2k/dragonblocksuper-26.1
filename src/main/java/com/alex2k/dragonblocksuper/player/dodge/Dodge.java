@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A short burst with a brief window where attacks miss. The server decides whether it happens, what it costs and when
@@ -105,8 +107,9 @@ public final class Dodge {
         return attacker != null && attacker != player && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
-    private static void showEvade(ServerPlayer player) {
+    private static void showEvade(ServerPlayer player, @Nullable Entity attacker) {
         if (PlayerStateHelper.get(player).dodge().claimEvadeCue()) {
+            Afterimage.evaded(player, attacker);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.DODGE_EVADE.get(), SoundSource.PLAYERS, 1, 1);
             player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.5), player.getZ(),
@@ -119,7 +122,7 @@ public final class Dodge {
         if (event.getEntity() instanceof ServerPlayer player && isSafe(player)
                 && canEvade(player, event.getSource())) {
             event.setCanceled(true);
-            showEvade(player);
+            showEvade(player, event.getSource().getEntity());
         }
     }
 
@@ -129,7 +132,7 @@ public final class Dodge {
         if (event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof ServerPlayer player
                 && event.getProjectile().getOwner() != player && isSafe(player)) {
             event.setCanceled(true);
-            showEvade(player);
+            showEvade(player, event.getProjectile().getOwner());
         }
     }
 

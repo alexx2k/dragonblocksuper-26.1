@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:marked_stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:milk_bucket"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.before_sunrise"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.before_sunrise.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -116,9 +116,8 @@ public final class Demonstration {
     }
 
     private static List<Ability> waiting(Player player) {
-        // The story has its own moment for the wave.
-        return Abilities.unseen(player).stream()
-                .filter(ability -> !ability.id().equals(Moves.KI_WAVE.id()) || Story.sawKiWave(player)).toList();
+        // What the story teaches has no level, so it never comes up here.
+        return Abilities.unseen(player);
     }
 
     /** Says that there is something to see, without naming it. */

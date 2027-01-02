@@ -19,7 +19,7 @@ public record RadarNeedle() implements RangeSelectItemModelProperty {
     @Override
     public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
         ItemOwner holder = owner == null ? Minecraft.getInstance().player : owner;
-        var destination = ClientStory.destination();
+        var destination = ClientStory.radarTarget();
         if (holder == null || destination.isEmpty()) {
             return level == null ? 0 : (level.getGameTime() % 80) / 80.0F;
         }

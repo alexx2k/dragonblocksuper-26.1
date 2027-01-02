@@ -99,6 +99,15 @@ public final class Flight {
         }
     }
 
+    /** Lets the player down, where flying is against the rules. */
+    public static void stop(ServerPlayer player) {
+        if (player.getAbilities().flying && !player.isCreative() && !player.isSpectator()) {
+            player.getAbilities().flying = false;
+            player.onUpdateAbilities();
+            player.resetFallDistance();
+        }
+    }
+
     /** Whether the player is in the air on Ki, which stops passive recovery. */
     public static boolean isSpendingKi(ServerPlayer player) {
         var attribute = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);

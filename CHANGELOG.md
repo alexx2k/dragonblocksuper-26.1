@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- Chapter 2, The Strongest Under the Heavens: nine quests from Krillin's arrival to the World Tournament. It starts by itself after Chapter 1, also in worlds that had finished it
+- Two new places at sea: Roshi's training island and Papaya Island with the tournament's ring, stands, temple hall and a crowd
+- Krillin, Launch, Jackie Chun, Nam, Bacterian, Giran, the announcer and more, each with their own animations
+- When others fight in the ring, you watch from the stand with everybody who is not fighting
+- Matches in the ring: leave it and you lose, nobody dies, and a lost match can be tried again at once
+- High Jump: hold sneak, then jump, to go over the tree tops and land softly
+- Afterimage: a dodge at the last moment leaves an image behind and puts you behind your attacker
+- Nam, Goku in the ring, the bees and the shark can be repeated under Fights in the journal
+- Results and a look ahead at the end of Chapter 2, and nine advancements
+- For addons: the quest reward `grants`, and the new places and speakers in [ADDONS.md](ADDONS.md)
+
+### Changed
+
+- The Ki Wave you learn is now called the Kamehameha. Chapter 1 only shows it, and Roshi teaches it at the end of Chapter 2. Old saves keep it
+- Chapter 2 teaches Heavy Blow as well
+- Super Saiyan and Max Power open after Chapter 2 instead of Chapter 1. Forms you already unlocked stay
+- Islands of the story are only placed in open sea, no longer half on a coast
+- The hint for skipping a scene moved to the corner
+- Fixed the turtle and a second Goku standing in the camp when it lies in thick jungle. Worlds where this happened repair themselves
+
+### Good to know
+
+- The server and every player need the same version of the mod
+
 ## 0.2.0-alpha.1
 
 The first alpha with all of Chapter 1.

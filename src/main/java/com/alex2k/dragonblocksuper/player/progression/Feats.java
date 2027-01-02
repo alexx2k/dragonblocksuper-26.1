@@ -14,6 +14,8 @@ public final class Feats {
     private static final String CRITERION = "done";
     private static final List<String> QUESTS = List.of("radar_girl", "lost_turtle", "turtle_hermit", "oolong",
             "desert_bandit", "fire_mountain", "emperors_wish", "full_moon");
+    private static final List<String> SECOND = List.of("new_student", "marked_stone", "before_sunrise", "eight_months",
+            "papaya_island", "final_eight", "semifinals", "the_final", "big_dinner");
 
     private Feats() {
     }
@@ -39,8 +41,13 @@ public final class Feats {
             grant(player, "root");
         }
         var completed = Story.progress(player).completed();
-        for (String quest : QUESTS) {
-            if (completed.contains(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "ch1/" + quest))) {
+        catchUp(player, completed, "ch1/", QUESTS);
+        catchUp(player, completed, "ch2/", SECOND);
+    }
+
+    private static void catchUp(ServerPlayer player, List<Identifier> completed, String chapter, List<String> quests) {
+        for (String quest : quests) {
+            if (completed.contains(Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, chapter + quest))) {
                 grant(player, quest);
             }
         }

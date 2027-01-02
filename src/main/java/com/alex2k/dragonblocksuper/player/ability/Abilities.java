@@ -42,7 +42,10 @@ public final class Abilities {
     public static final Ability DODGE = register("dodge", Ability.Kind.SKILL, 0);
     public static final Ability BLOCK = register("block", Ability.Kind.SKILL, 0);
     public static final Ability HEAVY_BLOW = register(new Ability(
-            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "heavy_blow"), Ability.Kind.SKILL, 120, 8));
+            Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "heavy_blow"), Ability.Kind.SKILL, 120, 0));
+    public static final Ability HIGH_JUMP = register("high_jump", Ability.Kind.SKILL, 100);
+    /** Makes {@link #DODGE} leave an image behind. */
+    public static final Ability AFTERIMAGE = register("afterimage", Ability.Kind.SKILL, 150);
     public static final Ability KI_SENSE = register(new Ability(
             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, "ki_sense"), Ability.Kind.SKILL, 80, 0));
     public static final Ability IMAGE_TRAINING = register(new Ability(
@@ -182,8 +185,8 @@ public final class Abilities {
      */
     private static AbilityBook fromBeforeSeeing(ServerPlayer player, AbilityBook book) {
         var taught = book.taught().stream().filter(id -> book.learned().contains(id)
-                || find(id).filter(ability -> ability.unlockLevel() > 0).isEmpty()
-                || id.equals(Moves.KI_WAVE.id()) && Story.sawKiWave(player)).toList();
+                || (id.equals(Moves.KI_WAVE.id()) ? Story.sawKiWave(player)
+                : !id.equals(HEAVY_BLOW.id()) && find(id).filter(ability -> ability.unlockLevel() > 0).isEmpty())).toList();
         var seen = new ArrayList<>(taught);
         book.learned().stream().filter(id -> !seen.contains(id)).forEach(seen::add);
         return new AbilityBook(taught, book.learned(), Optional.of(List.copyOf(seen)));

@@ -53,7 +53,7 @@ abstract class ArenaFight extends Encounter {
         super(level, site, middle);
         this.kind = kind;
         this.encounter = ChapterFights.id(encounter);
-        this.quest = ChapterFights.id("ch1/" + quest);
+        this.quest = ChapterFights.id(quest.contains("/") ? quest : "ch1/" + quest);
         this.maxHealth = health;
         this.health = health;
         bar = new ServerBossEvent(Mth.createInsecureUUID(level.getRandom()), type(kind).getDescription(),
@@ -61,7 +61,7 @@ abstract class ArenaFight extends Encounter {
                 BossEvent.BossBarOverlay.PROGRESS);
     }
 
-    private static EntityType<? extends CharacterEntity> type(CharacterKind role) {
+    static EntityType<? extends CharacterEntity> type(CharacterKind role) {
         return role == CharacterKind.BULMA ? ModEntities.BULMA.get()
                 : role == CharacterKind.CHILD_GOKU ? ModEntities.CHILD_GOKU.get() : ModEntities.CHARACTERS.get(role).get();
     }
@@ -166,6 +166,7 @@ abstract class ArenaFight extends Encounter {
         if (!acceptHit(damage, weak)) {
             return false;
         }
+        landed(player);
         FormTraining.dealt(player, before > health ? before - health : hitWorth());
         if (!rapid) {
             nextHit = ticks + 10;
@@ -173,6 +174,10 @@ abstract class ArenaFight extends Encounter {
         boss.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 0.7F, 0.9F);
         level.sendParticles(ParticleTypes.CRIT, boss.getX(), boss.getY(0.5), boss.getZ(), 8, 0.3, 0.3, 0.3, 0.12);
         return true;
+    }
+
+    /** A hit by this player counted. */
+    protected void landed(ServerPlayer player) {
     }
 
     /** Bosses without health of their own: how much health a hit on them counts for when it trains a transformation. */

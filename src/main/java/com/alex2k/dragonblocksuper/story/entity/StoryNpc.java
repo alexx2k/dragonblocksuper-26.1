@@ -34,11 +34,12 @@ public class StoryNpc extends CharacterEntity {
     public static final Identifier GOKU = id("goku");
     public static final Identifier TURTLE = id("turtle");
 
-    /** Which side of the Great Ape's defeat this copy belongs to. Each player only sees the one for them. */
-    private static final EntityDataAccessor<Integer> PLACE =
-            SynchedEntityData.defineId(StoryNpc.class, EntityDataSerializers.INT);
-    private static final int IN_CELL = 1;
-    private static final int IN_YARD = 2;
+    /** The site this copy lives at, or nothing for an actor. Each player only sees those meant for them. */
+    private static final EntityDataAccessor<String> PLACE =
+            SynchedEntityData.defineId(StoryNpc.class, EntityDataSerializers.STRING);
+    /** Whether an actor wears the turtle shell of its model. */
+    private static final EntityDataAccessor<Boolean> SHELL =
+            SynchedEntityData.defineId(StoryNpc.class, EntityDataSerializers.BOOLEAN);
     private static final double WANDER_SQUARED = 1.5 * 1.5;
     private static final double LOST_SQUARED = 20 * 20;
     private static final int PATIENCE_SECONDS = 10;
@@ -94,19 +95,31 @@ public class StoryNpc extends CharacterEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(PLACE, 0);
+        builder.define(PLACE, "");
+        builder.define(SHELL, false);
     }
 
-    public boolean isInCell() {
-        return entityData.get(PLACE) == IN_CELL;
+    /** The site it lives at. Known to clients, and null for the actors of a scene or fight. */
+    public Identifier livesAt() {
+        String place = entityData.get(PLACE);
+        return place.isEmpty() ? null : Identifier.tryParse(place);
     }
 
-    public boolean isInYard() {
-        return entityData.get(PLACE) == IN_YARD;
+    public boolean wearsShell() {
+        return entityData.get(SHELL);
+    }
+
+    public void setShell(boolean shell) {
+        entityData.set(SHELL, shell);
+    }
+
+    /** As {@link #settle}, for someone who lives there and is not just part of a scene. */
+    public void moveIn(Identifier site, Vec3 home) {
+        settle(site, home);
+        entityData.set(PLACE, site.toString());
     }
 
     public void settle(Identifier site, Vec3 home) {
-        entityData.set(PLACE, StorySites.CELL.equals(site) ? IN_CELL : StorySites.YARD.equals(site) ? IN_YARD : 0);
         this.site = site;
         this.home = home;
     }
@@ -158,6 +171,12 @@ public class StoryNpc extends CharacterEntity {
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
         return false;
+    }
+
+    /** People walk through each other, but not through a boulder. */
+    @Override
+    public boolean canBeCollidedWith(Entity other) {
+        return kind() == CharacterKind.BOULDER;
     }
 
     @Override

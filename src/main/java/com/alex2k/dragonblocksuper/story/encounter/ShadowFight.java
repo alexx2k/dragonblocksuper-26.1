@@ -100,7 +100,7 @@ final class ShadowFight extends Encounter {
         }
         shadow.setData(ModAttachments.SHADOW, new ShadowLook(
                 self.getExistingData(ModAttachments.CHARACTER_APPEARANCE).orElse(CharacterAppearance.DEFAULT),
-                PlayerForms.active(self).map(form -> form.id())));
+                PlayerForms.active(self).map(form -> form.id()), true));
         shadow.snapTo(middle.getBottomCenter(), 180, 0);
         level.addFreshEntity(shadow);
         cloud();

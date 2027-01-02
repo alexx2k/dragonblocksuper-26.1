@@ -220,6 +220,10 @@ Everyone has the Basic Ki Blast from the start, so its TP and level do nothing.
 | | `ki_cost` | 0.06 | Share of maximum Ki, for the blow and for each time the attacker follows |
 | | `follows` | 2 | How often one can follow in a row |
 | | `wall_damage` | 0.5 | Part of the blow's damage that a wall does on top |
+| `high_jump` | `power` | 0.85 | How fast the jump starts. Higher goes higher |
+| | `soft_blocks` | 16 | How many blocks of a fall do no harm after such a jump |
+| `afterimage` | `image_ticks` | 16 | How long the image stays |
+| | `range` | 6 | How far away the attacker may be, in blocks |
 | `ki_sense` | `range` | 24 | How far level 1 reaches, in blocks |
 | | `range_per_level` | 26 | How much further each level reaches |
 | | `upgrade_price` | 1 | Multiplies the Training Points of all its upgrades |
@@ -308,6 +312,24 @@ The files are in [`data/dragonblocksuper/quest/ch1`](src/main/resources/data/dra
 | `ch1/fire_mountain` | `desert_bandit` | reach, talk, talk, encounter, interact |
 | `ch1/emperors_wish` | `fire_mountain` | encounter, reach, encounter, reach, encounter |
 | `ch1/full_moon` | `emperors_wish` | talk, encounter, talk, talk |
+
+### The quests of Chapter 2
+
+The files are in [`data/dragonblocksuper/quest/ch2`](src/main/resources/data/dragonblocksuper/quest/ch2).
+
+| Quest | Needs | Steps |
+|---|---|---|
+| `ch2/new_student` | `ch1/full_moon` | encounter, talk, reach, encounter, talk, encounter |
+| `ch2/marked_stone` | `new_student` | talk, talk, encounter, encounter, talk, encounter |
+| `ch2/before_sunrise` | `marked_stone` | talk, encounter, encounter, encounter, encounter, talk |
+| `ch2/eight_months` | `before_sunrise` | talk, encounter, encounter, talk, talk, encounter |
+| `ch2/papaya_island` | `eight_months` | talk, talk, encounter, encounter, encounter, talk |
+| `ch2/final_eight` | `papaya_island` | talk, encounter, encounter, encounter, encounter |
+| `ch2/semifinals` | `final_eight` | talk, encounter, talk, encounter, talk |
+| `ch2/the_final` | `semifinals` | talk, encounter, encounter, encounter |
+| `ch2/big_dinner` | `the_final` | talk, encounter, talk, encounter, talk |
+
+Who stands where in Chapter 2 depends on the quest and step the player is at, so added steps work best at the end of a quest.
 
 Change numbers, texts and rewards freely, and add steps wherever you like. Take more care when you remove a step. Some scenes expect the one before them, so play the quest to its end afterwards.
 
@@ -427,13 +449,14 @@ A hidden advancement for a quest step, `data/myaddon/advancement/story/hold_brea
 | `training_points` | Training Points |
 | `items` | One of each item in the list. Repeat an item to give more |
 | `teaches` | Moves and skills the player can learn from now on |
+| `grants` | Moves and skills the player has learned at once, without Training Points |
 | `forms` | Transformations, if the player's race can use them |
 | `dragon_balls` | Lights up story balls in the profile, by number of stars. They are not items |
 
 ### What the mod has for your quests
 
-- **Places**: `camp`, `turtle_road`, `kame_house`, `village`, `oolong_house`, `hideout`, `fire_mountain`, `fire_mountain_ruins`, `castle`, `castle_cell`, `castle_yard` (the courtyard, where Goku and Bulma are after the Great Ape)
-- **Speakers**: `bulma`, `goku`, `turtle`, `bear_thief`, `master_roshi`, `grandma`, `oolong`, `yamcha`, `puar`, `ox_king`, `child_chi_chi`, `mai`, `shu`, `pilaf`, `shenron`, and `you` for the player's own thoughts
+- **Places**: `camp`, `turtle_road`, `kame_house`, `village`, `oolong_house`, `hideout`, `fire_mountain`, `fire_mountain_ruins`, `castle`, `castle_cell`, `castle_yard` (the courtyard, where Goku and Bulma are after the Great Ape). From Chapter 2: `launch_road`, `training_island`, `island_jungle`, `island_field`, `island_tree`, `island_beach`, `island_boulder`, `papaya_island`, `arena_ring`, `arena_hall`, `arena_dinner`
+- **Speakers**: `bulma`, `goku`, `turtle`, `bear_thief`, `master_roshi`, `grandma`, `oolong`, `yamcha`, `puar`, `ox_king`, `child_chi_chi`, `mai`, `shu`, `pilaf`, `shenron`, `kid_krillin`, `launch`, `jackie_chun`, `nam`, `bacterian`, `giran`, `announcer`, `officer`, `jade`, `wine`, `ivory`, and `you` for the player's own thoughts
 - **Fights and scenes**: see `encounter` in the mod's quest files
 
 Anyone can speak in `lines`, wherever they are. But `npc` has to stand at the `site`, and some characters only stand there during part of the story. Try it with a player who is that far.

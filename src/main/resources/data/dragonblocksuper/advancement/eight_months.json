@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:before_sunrise",
+  "display": {
+    "icon": {
+      "id": "minecraft:andesite"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.eight_months"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.eight_months.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

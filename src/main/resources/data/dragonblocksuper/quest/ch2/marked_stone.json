@@ -1,0 +1,74 @@
+{
+  "requires": [
+    "ch2/new_student"
+  ],
+  "reminder": "master_roshi",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "kame_house",
+      "lines": [
+        "master_roshi",
+        "master_roshi",
+        "goku",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "lines": [
+        "master_roshi",
+        "master_roshi",
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "stone_search",
+      "site": "island_jungle",
+      "lines": [
+        "kid_krillin",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "stone_chase",
+      "site": "island_jungle",
+      "lines": [
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "lines": [
+        "master_roshi",
+        "master_roshi",
+        "goku",
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "pufferfish",
+      "site": "training_island",
+      "lines": [
+        "launch",
+        "master_roshi",
+        "kid_krillin",
+        "goku"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 80
+  }
+}

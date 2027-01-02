@@ -5,6 +5,7 @@ import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
 import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.story.Places;
+import com.alex2k.dragonblocksuper.story.Chapter;
 import com.alex2k.dragonblocksuper.story.Quest;
 import com.alex2k.dragonblocksuper.story.encounter.Encounters;
 import com.alex2k.dragonblocksuper.story.encounter.ImageTraining;
@@ -86,7 +87,7 @@ public final class StoryTracker {
             return ClientStory.step().isEmpty() ? null
                     : Component.translatable(Quest.titleKey(progress.quest().get()));
         }
-        return progress.completed().isEmpty() ? null : Component.translatable(KEY + "chapter");
+        return progress.completed().isEmpty() ? null : Component.translatable(Chapter.of(progress).nameKey());
     }
 
     /** What the arrow leads to: a place from the map or a chosen fight before the story. */

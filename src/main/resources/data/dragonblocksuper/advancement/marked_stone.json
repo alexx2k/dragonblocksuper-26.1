@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:new_student",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobblestone"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.marked_stone"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.marked_stone.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

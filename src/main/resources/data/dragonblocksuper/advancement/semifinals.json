@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:final_eight",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.semifinals"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.semifinals.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

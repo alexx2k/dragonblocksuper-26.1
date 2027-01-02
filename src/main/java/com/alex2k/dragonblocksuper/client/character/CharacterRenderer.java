@@ -1,11 +1,12 @@
 package com.alex2k.dragonblocksuper.client.character;
 
 import com.alex2k.dragonblocksuper.client.story.ClientStory;
+import com.alex2k.dragonblocksuper.client.story.StandView;
 import com.alex2k.dragonblocksuper.entity.character.AnimatedCharacter;
 import com.alex2k.dragonblocksuper.entity.character.CharacterEntity;
 import com.alex2k.dragonblocksuper.entity.character.CharacterKind;
 import com.alex2k.dragonblocksuper.entity.character.CharacterMotion;
-import com.alex2k.dragonblocksuper.story.Story;
+import com.alex2k.dragonblocksuper.story.Cast;
 import com.alex2k.dragonblocksuper.story.entity.StoryNpc;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -92,14 +93,22 @@ public class CharacterRenderer<T extends Mob & AnimatedCharacter>
         in.hurt = entity.hurtTime > 0 ? Math.max(0, (entity.hurtTime - partialTick) / entity.hurtDuration) : 0;
 
         state.model = models.get(motion.form());
+        if (StandView.hidesName(entity)) {
+            state.nameTag = null;
+        }
         changeForm(state, in, motion, partialTick);
-        // Two people at the castle can be on opposite sides of the transformation.
-        if (entity instanceof StoryNpc npc && (npc.isInCell() || npc.isInYard())) {
+        // Two people at one place can be at different points of the story.
+        if (entity instanceof StoryNpc npc) {
             if (ClientStory.isHidden(npc)) {
                 state.isInvisible = true;
                 state.nameTag = null;
-            } else if (npc.npcId().equals(StoryNpc.GOKU) && Story.isPastApe(ClientStory.progress(), ClientStory.quest(Story.FINALE))) {
-                state.model = models.get(CharacterKind.CHILD_GOKU.find("child_goku_no_tail"));
+            } else if (npc.livesAt() != null) {
+                Cast.look(npc.livesAt(), npc.npcId(), ClientStory.progress(), ClientStory::quest)
+                        .ifPresent(look -> state.model = models.get(npc.kind().find(look)));
+            }
+            if (!(npc.livesAt() == null ? npc.wearsShell() : Cast.wearsShell(ClientStory.progress(), ClientStory::quest))
+                    && (npc.kind() == CharacterKind.CHILD_GOKU || npc.kind() == CharacterKind.KID_KRILLIN)) {
+                state.hiddenPart = "shell";
             }
         }
         if (state.model == null) {

@@ -1,0 +1,58 @@
+{
+  "requires": [
+    "ch2/papaya_island"
+  ],
+  "reminder": "announcer",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "announcer",
+      "site": "papaya_island",
+      "lines": [
+        "announcer",
+        "announcer",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "match_bacterian",
+      "site": "arena_ring",
+      "lines": [
+        "goku"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "match_yamcha",
+      "site": "arena_ring",
+      "lines": [
+        "yamcha",
+        "bulma"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "nam",
+      "site": "arena_ring",
+      "lines": [
+        "nam",
+        "nam"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "match_giran",
+      "site": "arena_ring",
+      "lines": [
+        "goku",
+        "bulma",
+        "puar"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 120
+  }
+}

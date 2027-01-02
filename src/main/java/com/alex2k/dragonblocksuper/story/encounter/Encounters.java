@@ -42,6 +42,9 @@ public final class Encounters {
         register("milk_round", MilkRound.STOPS, MilkRound::new);
         register("ploughing", Ploughing.TILES, Ploughing::new);
         SparFight.register();
+        ChapterTwoScenes.register();
+        ChapterTwoTasks.register();
+        RingFight.register();
         scene("first_kamehameha", ChapterScene::mountain);
         scene("theft", ChapterScene::theft);
         scene("shenron", ChapterScene::wish);
@@ -81,9 +84,9 @@ public final class Encounters {
     /** The player asked to skip what they are watching. */
     public static void skip(ServerPlayer player) {
         ACTIVE.forEach((id, encounter) -> {
-            if (encounter instanceof ChapterScene scene && encounter.running && isWithin(player, encounter.middle, INSIDE_RANGE)
+            if (encounter.running && isWithin(player, encounter.middle, INSIDE_RANGE)
                     && Story.isOnEncounter(player, id)) {
-                scene.skip(player);
+                encounter.skip(player);
             }
         });
     }
@@ -180,6 +183,12 @@ public final class Encounters {
     static boolean takesPart(ServerPlayer player, Encounter encounter) {
         return ACTIVE.entrySet().stream().anyMatch(entry -> entry.getValue() == encounter
                 && Story.isOnEncounter(player, entry.getKey())) && isWithin(player, encounter.middle, INSIDE_RANGE);
+    }
+
+    /** The running encounter of this kind that a player takes part in, if any. */
+    static <T extends Encounter> java.util.Optional<T> of(ServerPlayer player, Class<T> kind) {
+        return ACTIVE.values().stream().filter(kind::isInstance).map(kind::cast)
+                .filter(encounter -> encounter.running && takesPart(player, encounter)).findFirst();
     }
 
     private static boolean isWithin(ServerPlayer player, BlockPos middle, double range) {

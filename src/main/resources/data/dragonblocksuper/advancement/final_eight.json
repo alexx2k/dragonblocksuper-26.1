@@ -1,0 +1,25 @@
+{
+  "parent": "dragonblocksuper:papaya_island",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "translate": "advancement.dragonblocksuper.final_eight"
+    },
+    "description": {
+      "translate": "advancement.dragonblocksuper.final_eight.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

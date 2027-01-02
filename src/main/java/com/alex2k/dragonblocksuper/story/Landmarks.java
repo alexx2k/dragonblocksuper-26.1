@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -60,20 +62,32 @@ final class Landmarks {
     private record Search(BlockPos middle, long started, Set<ChunkPos> chunks) {
     }
 
-    private static final Map<Identifier, Plan> PLANS = Map.of(
-            StorySites.CAMP, new Plan(-12, -20, 13, 9, List.of(Piece.of("gohan_house", -11, -2, -19))),
-            StorySites.HOUSE, new Plan(-15, -15, 15, 15, List.of(Piece.of("kame_house", -15, -4, -15))),
+    private static final Map<Identifier, Plan> PLANS = Map.ofEntries(
+            Map.entry(StorySites.CAMP, new Plan(-12, -20, 13, 9, List.of(Piece.of("gohan_house", -11, -2, -19)))),
+            Map.entry(StorySites.HOUSE, new Plan(-15, -15, 15, 15, List.of(Piece.of("kame_house", -15, -4, -15)))),
             // Only when there is no village within reach. The houses are the game's own.
-            StorySites.VILLAGE, new Plan(-16, -16, 16, 16, List.of(
+            Map.entry(StorySites.VILLAGE, new Plan(-16, -16, 16, 16, List.of(
                     vanilla("town_centers/plains_fountain_01", -4, 7), vanilla("houses/plains_small_house_1", -13, -13),
                     vanilla("houses/plains_small_house_3", 6, -13), vanilla("houses/plains_small_house_4", -15, 2),
-                    vanilla("houses/plains_small_farm_1", 7, 3))),
-            StorySites.OOLONG_HOUSE, new Plan(-8, -15, 8, 6, List.of(Piece.of("oolong_house", -8, -2, -15))),
-            StorySites.HIDEOUT, new Plan(-15, -24, 15, 10, List.of(Piece.of("yamcha_hideout", -16, -3, -26))),
-            StorySites.MOUNTAIN, new Plan(-20, -44, 20, 9, List.of(Piece.of("fire_mountain", -21, -3, -45))),
-            StorySites.RUINS, new Plan(-18, -42, 18, 9, List.of(Piece.of("fire_mountain_ruins", -19, -3, -43))),
-            StorySites.CASTLE, new Plan(-22, -35, 22, 27, List.of(
-                    Piece.of("pilaf_castle", -23, -3, -20), Piece.of("capsule_house", 7, -2, -34))));
+                    vanilla("houses/plains_small_farm_1", 7, 3)))),
+            Map.entry(StorySites.OOLONG_HOUSE, new Plan(-8, -15, 8, 6, List.of(Piece.of("oolong_house", -8, -2, -15)))),
+            Map.entry(StorySites.HIDEOUT, new Plan(-15, -24, 15, 10, List.of(Piece.of("yamcha_hideout", -16, -3, -26)))),
+            Map.entry(StorySites.MOUNTAIN, new Plan(-20, -44, 20, 9, List.of(Piece.of("fire_mountain", -21, -3, -45)))),
+            Map.entry(StorySites.RUINS, new Plan(-18, -42, 18, 9, List.of(Piece.of("fire_mountain_ruins", -19, -3, -43)))),
+            Map.entry(StorySites.CASTLE, new Plan(-22, -35, 22, 27, List.of(
+                    Piece.of("pilaf_castle", -23, -3, -20), Piece.of("capsule_house", 7, -2, -34)))),
+            Map.entry(StorySites.TRAINING_ISLAND, new Plan(-40, -42, 40, 42, List.of(
+                    Piece.of("training_island", -40, -4, -41)))),
+            Map.entry(StorySites.PAPAYA_ISLAND, new Plan(-34, -74, 34, 24, List.of(
+                    Piece.of("papaya_island", -33, -4, -73)))));
+
+    /** These stand in the sea, on sandstone that reaches down to its floor. */
+    /** Searches for an island's place that insist on open sea, before the shore or a lake will do. */
+    private static final int OPEN_SEA_TRIES = 48;
+    /** How far islands stay away from ocean monuments. */
+    private static final int MONUMENT_CHUNKS = 8;
+    private static final Set<Identifier> ISLANDS = Set.of(StorySites.HOUSE, StorySites.TRAINING_ISLAND,
+            StorySites.PAPAYA_ISLAND);
 
     // Forgotten when the server stops.
     private static final Map<Identifier, Search> SEARCHES = new HashMap<>();
@@ -148,6 +162,10 @@ final class Landmarks {
                 });
     }
 
+    static boolean isIsland(Identifier id) {
+        return ISLANDS.contains(id);
+    }
+
     /** Starts loading one place if it looks suitable. Rejecting a place loads nothing, so several can be asked for. */
     static boolean request(ServerLevel level, StorySites.Site site, int x, int z, int tries,
                            Map<Identifier, BlockPos> others) {
@@ -161,11 +179,11 @@ final class Landmarks {
         var generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
         var biome = generator.getBiomeSource().getNoiseBiome(x >> 2, at.getY() >> 2, z >> 2, random.sampler());
-        boolean house = id.equals(StorySites.HOUSE);
-        if (tries <= 30 && !house && (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER))) {
+        boolean island = ISLANDS.contains(id);
+        if (tries <= 30 && !island && (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER))) {
             return false;
         }
-        if (tries <= 24 && (house && !biome.is(BiomeTags.IS_OCEAN)
+        if (tries <= (island ? OPEN_SEA_TRIES : 24) && (island && !biome.is(BiomeTags.IS_OCEAN)
                 || id.equals(StorySites.HIDEOUT) && !biome.is(Biomes.DESERT)
                 && !biome.is(BiomeTags.IS_BADLANDS) && !biome.is(BiomeTags.IS_SAVANNA)
                 || id.equals(StorySites.MOUNTAIN) && !biome.is(BiomeTags.IS_MOUNTAIN) && !biome.is(Biomes.DESERT)
@@ -176,7 +194,22 @@ final class Landmarks {
             return false;
         }
         var plan = PLANS.get(id);
-        if (!house && tries <= 30) {
+        if (island && tries <= OPEN_SEA_TRIES) {
+            // Guardians would hunt swimmers. This covers every spot a monument could be at, without loading anything.
+            var monuments = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.OCEAN_MONUMENTS);
+            if (level.getChunkSource().getGeneratorState().hasStructureChunkInRange(monuments, x >> 4, z >> 4, MONUMENT_CHUNKS)) {
+                return false;
+            }
+            // Open sea under all of it, not just its middle.
+            for (int i = 0; i < 9; i++) {
+                if (!generator.getBiomeSource().getNoiseBiome(x + Mth.lerpInt(i % 3 / 2F, plan.minX(), plan.maxX()) >> 2,
+                        at.getY() >> 2, z + Mth.lerpInt(i / 3 / 2F, plan.minZ(), plan.maxZ()) >> 2, random.sampler())
+                        .is(BiomeTags.IS_OCEAN)) {
+                    return false;
+                }
+            }
+        }
+        if (!island && tries <= 30) {
             // Nine points across it, to pass over water and steep hills.
             int high = Integer.MIN_VALUE, low = Integer.MAX_VALUE;
             for (int i = 0; i < 9; i++) {
@@ -242,7 +275,7 @@ final class Landmarks {
             BlockPos spot = StorySites.surface(level, x, z);
             return tries > 40 && StorySites.isClear(level, spot, 1) ? spot : null;
         }
-        return id.equals(StorySites.HOUSE) ? buildIsland(level, x, z) : build(level, PLANS.get(id), x, z, tries);
+        return ISLANDS.contains(id) ? buildIsland(level, PLANS.get(id), x, z, tries) : build(level, PLANS.get(id), x, z, tries);
     }
 
     /** Whether no player has ever been near, and no village or other building of the game stands in the way. */
@@ -377,9 +410,8 @@ final class Landmarks {
         }
     }
 
-    /** Kame House stands in the sea: no levelling, but its sandstone is carried down to the sea floor. */
-    private static BlockPos buildIsland(ServerLevel level, int x, int z) {
-        var plan = PLANS.get(StorySites.HOUSE);
+    /** An island stands in the sea: no levelling, but its sandstone is carried down to the sea floor. */
+    private static BlockPos buildIsland(ServerLevel level, Plan plan, int x, int z, int tries) {
         int high = level.getMinY(), low = level.getMaxY();
         for (int dx = plan.minX(); dx <= plan.maxX(); dx++) {
             for (int dz = plan.minZ(); dz <= plan.maxZ(); dz++) {
@@ -388,7 +420,8 @@ final class Landmarks {
                 low = Math.min(low, height);
             }
         }
-        if (high > level.getMaxY() - 32 || low <= level.getMinY() || high - low > 8) {
+        if (high > level.getMaxY() - 32 || low <= level.getMinY() || high - low > 8
+                || tries <= OPEN_SEA_TRIES && high > level.getSeaLevel() + 1) {
             return null;
         }
         var middle = new BlockPos(x, high + 1, z);

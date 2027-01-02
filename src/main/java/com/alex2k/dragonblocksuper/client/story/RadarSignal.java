@@ -40,7 +40,7 @@ public record RadarSignal() implements ConditionalItemModelProperty {
     /** In blocks, or -1 with nowhere to go. */
     private static double distance() {
         var player = Minecraft.getInstance().player;
-        return player == null ? -1 : ClientStory.destination().map(at -> Math.sqrt(player.distanceToSqr(at.getX() + 0.5,
+        return player == null ? -1 : ClientStory.radarTarget().map(at -> Math.sqrt(player.distanceToSqr(at.getX() + 0.5,
                 player.getY(), at.getZ() + 0.5))).orElse(-1.0);
     }
 

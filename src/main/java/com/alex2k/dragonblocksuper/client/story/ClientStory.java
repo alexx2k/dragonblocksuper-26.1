@@ -12,6 +12,7 @@ import com.alex2k.dragonblocksuper.network.StorySyncPayload;
 import com.alex2k.dragonblocksuper.network.WishPayload;
 import com.alex2k.dragonblocksuper.player.data.Journey;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
+import com.alex2k.dragonblocksuper.story.Cast;
 import com.alex2k.dragonblocksuper.story.Challenges;
 import com.alex2k.dragonblocksuper.story.Quest;
 import com.alex2k.dragonblocksuper.story.Story;
@@ -123,16 +124,17 @@ public final class ClientStory {
         return Optional.ofNullable(quests.get(id));
     }
 
-    /** Whether this copy of Goku or Bulma at the castle is for players on the other side of the Great Ape's defeat. */
+    /** Whether this copy of a character is for players at another point of the story. */
     public static boolean isHidden(StoryNpc npc) {
-        if (!npc.isInCell() && !npc.isInYard()) {
+        var site = npc.livesAt();
+        if (site == null) {
             return false;
         }
         var progress = progress();
         var finale = quest(Story.FINALE);
-        boolean ape = npc.npcId().equals(StoryNpc.GOKU) && progress.quest().filter(Story.FINALE::equals).isPresent()
+        boolean ape = StorySites.CELL.equals(site) && npc.npcId().equals(StoryNpc.GOKU) && progress.quest().filter(Story.FINALE::equals).isPresent()
                 && finale.filter(quest -> progress.step() == quest.indexOf("step2")).isPresent();
-        return ape || Story.isPastApe(progress, finale) != npc.isInYard();
+        return ape || !Cast.isHere(site, npc.npcId(), progress, ClientStory::quest);
     }
 
     private static final double LESSON_RANGE = 32;
@@ -167,7 +169,7 @@ public final class ClientStory {
         if (challenge.isPresent()) {
             return challenge.map(found -> sites.get(found.site()));
         }
-        if (progress().quest().isEmpty() && progress().completed().contains(Story.FINALE)) {
+        if (hunting()) {
             var ball = nearestBall();
             return ball.isPresent() ? ball : Optional.ofNullable(sites.get(StorySites.HOUSE));
         }
@@ -202,7 +204,24 @@ public final class ClientStory {
 
     /** Whether the search for the balls after the story is on. */
     static boolean hunting() {
-        return progress().quest().isEmpty() && progress().completed().contains(Story.FINALE);
+        return progress().quest().isEmpty() && searching();
+    }
+
+    /** The same, also while a later chapter goes on. The tracker is the chapter's then, the radar still finds balls. */
+    private static boolean searching() {
+        return progress().completed().contains(Story.FINALE);
+    }
+
+    /** What the radar points to. */
+    static Optional<BlockPos> radarTarget() {
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.dimension() == Level.OVERWORLD && tracked == null && challenge().isEmpty() && searching()) {
+            var ball = nearestBall();
+            if (ball.isPresent()) {
+                return ball;
+            }
+        }
+        return destination();
     }
 
     /** The closest ball the player still needs, while they can be found. */
@@ -218,7 +237,7 @@ public final class ClientStory {
     public static TreeSet<Integer> dragonBalls() {
         var balls = new TreeSet<Integer>();
         var player = Minecraft.getInstance().player;
-        if (player != null && hunting()) {
+        if (player != null && searching()) {
             for (int stars = 1; stars <= Journey.BALLS; stars++) {
                 if (Journey.of(player).hasBall(stars)) {
                     balls.add(stars);

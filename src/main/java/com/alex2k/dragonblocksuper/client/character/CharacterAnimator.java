@@ -61,6 +61,10 @@ final class CharacterAnimator {
             animator.cloud();
         } else if (mesh.find("pin") >= 0) {
             animator.scissors();
+        } else if (mesh.parts.length == 1) {
+            animator.thing();
+        } else if (mesh.find("jaw") >= 0 && mesh.find("tail") >= 0) {
+            animator.fish();
         } else if (mesh.find("mane") >= 0 && mesh.find("body_01") >= 0) {
             animator.dragon();
         } else {
@@ -73,8 +77,9 @@ final class CharacterAnimator {
         boolean heavy = mesh.find("left_foot") >= 0;
         int hips = mesh.find("hips");
         float hipHeight = mesh.parts[hips].pivot().y;
-        float walk = in.sitting ? 0 : smooth(in.walkSpeed / 0.35F);
-        float run = heavy || in.sitting ? 0 : smooth((in.walkSpeed - 0.55F) / 0.4F);
+        float whole = Math.max(whole(in.playing, false), whole(in.fading, false));
+        float walk = in.sitting ? 0 : smooth(in.walkSpeed / 0.35F) * (1 - whole);
+        float run = heavy || in.sitting ? 0 : smooth((in.walkSpeed - 0.55F) / 0.4F) * (1 - whole);
 
         // The longest stride the joint allows sets how fast the legs turn over, so the feet do not slide.
         float reach = mesh.parts[mesh.find("left_thigh")].limits()[0];
@@ -105,7 +110,8 @@ final class CharacterAnimator {
         trailing(phase, walk, run);
         look();
         growTowards();
-        pose.limit();
+        // A leap reaches farther than a stride, and a stride is what the thighs' limits are for.
+        pose.limit(whole > 0.05F);
         int staff = mesh.find("staff");
         if (staff >= 0) {
             boolean needsHands = in.playing != null && in.playing.clip.needsBothHands
@@ -117,8 +123,31 @@ final class CharacterAnimator {
             // Between steps a runner leaves the ground for a moment.
             float hop = run * hipHeight * 0.1F * stride * stride;
             // A clip's own lift is measured along with the feet, so it is added back.
-            pose.move(hips, 0, hop - pose.lowestSole() + pose.lift(hips), 0);
+            float down = 1 - Math.max(whole(in.playing, true), whole(in.fading, true));
+            pose.move(hips, 0, hop + (pose.lift(hips) - pose.lowestSole()) * down, 0);
         }
+    }
+
+    private static float whole(Playing playing, boolean airborne) {
+        return playing == null || !(airborne ? playing.clip.airborne : playing.clip.wholeBody) ? 0 : playing.presence();
+    }
+
+    /** A stone. Moving, it rolls. */
+    private void thing() {
+        pose.turn(0, (float) Math.toDegrees(in.walkPosition / 4 / (mesh.height * 0.5F)), 0, 0);
+        act(1);
+    }
+
+    /** A shark: the tail drives it, and the body answers the other way. */
+    private void fish() {
+        int body = mesh.find("body");
+        float speed = smooth(in.walkSpeed / 0.6F);
+        float beat = in.age * (0.16F + 0.1F * speed);
+        pose.turn(body, in.headPitch * 0.6F, -sin(beat) * (3 + 3 * speed), Math.clamp(in.turning * 2, -18, 18));
+        pose.turn("tail", 0, sin(beat - 0.7F) * (12 + 12 * speed), 0);
+        pose.turn("jaw", 3 + 2 * sin(in.age * 0.05F), 0, 0);
+        act(1);
+        pose.limit(false);
     }
 
     /** Dinosaurs. Two or four legs, each with a knee in front and an ankle that sits high behind the foot. */
@@ -172,7 +201,7 @@ final class CharacterAnimator {
         float pitch = Math.clamp(in.headPitch, -30, 35) * free;
         pose.turn("neck", pitch * 0.4F, -yaw * 0.4F, 0);
         pose.turn("head", pitch * 0.5F, -yaw * 0.45F, 0);
-        pose.limit();
+        pose.limit(false);
         float hop = four ? 0 : run * hipHeight * 0.08F * cos(phase) * cos(phase);
         pose.move(body, 0, hop - pose.lowestSole() + pose.lift(body), 0);
     }
@@ -290,7 +319,7 @@ final class CharacterAnimator {
         // Hair hangs, so it swings the other way when the head tips.
         float tip = Math.clamp(in.headPitch, -40, 40) + pose.angle(mesh.find("head"), 0);
         float hang = tip < 0 ? -tip * 0.8F : -tip * 0.3F;
-        for (String hair : new String[] {"braid", "hair_back", "mane"}) {
+        for (String hair : new String[] {"braid", "hair_back", "mane", "cloth_end", "band_ends"}) {
             float share = 1 - pose.held(mesh.find(hair));
             pose.turn(hair, Math.max(0, 1.5F + drift + wind + bounce + hang) * share, 0,
                     (sway + drift * 1.2F) * share);
@@ -298,6 +327,12 @@ final class CharacterAnimator {
         pose.turn("cape", 3 + drift * 1.5F + wind * 1.2F + bounce, 0, sway * 0.5F);
         pose.turn("cape_lower", drift * 2 + wind * 0.8F + sin(phase * 2 - 1.8F) * 5 * walk, 0, sway * 0.4F);
         pose.turn("beard", -bounce * 0.8F + drift * 0.8F, 0, sway * 0.4F);
+        for (int side = -1; side <= 1; side += 2) {
+            // Giran's wings open a little with every breath, and more at a run.
+            float free = 1 - pose.held(mesh.find(side(side, "wing")));
+            pose.turn(side(side, "wing"), 0, side * (4 + drift * 3 + wind * 0.5F) * free, side * (bounce - drift * 2) * free);
+            pose.turn(side(side, "wing_tip"), 0, side * (3 + sin(in.age * 0.055F - 0.8F) * 4) * free, 0);
+        }
         boolean floppy = mesh.find("tail") >= 0;
         float twitch = twitch(in.age);
         for (int side = -1; side <= 1; side += 2) {

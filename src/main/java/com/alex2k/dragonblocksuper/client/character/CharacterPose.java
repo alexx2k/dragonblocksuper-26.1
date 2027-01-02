@@ -92,8 +92,12 @@ final class CharacterPose {
         this.planted = planted;
     }
 
-    void limit() {
+    /** @param leaping leaves the legs out */
+    void limit(boolean leaping) {
         for (int part = 0; part < mesh.parts.length; part++) {
+            if (leaping && isLeg(part)) {
+                continue;
+            }
             for (int axis = 0; axis < 3; axis++) {
                 int at = part * CHANNELS + axis;
                 values[at] = mesh.parts[part].limit(axis, values[at]);

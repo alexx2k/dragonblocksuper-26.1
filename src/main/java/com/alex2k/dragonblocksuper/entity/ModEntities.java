@@ -97,7 +97,11 @@ public class ModEntities {
             characters(CharacterKind.MASTER_ROSHI, CharacterKind.FLYING_NIMBUS, CharacterKind.OOLONG,
                     CharacterKind.YAMCHA, CharacterKind.PUAR, CharacterKind.OX_KING, CharacterKind.CHILD_CHI_CHI,
                     CharacterKind.PILAF, CharacterKind.SHU, CharacterKind.MAI, CharacterKind.PILAF_MACHINE,
-                    CharacterKind.GREAT_APE, CharacterKind.SHENRON);
+                    CharacterKind.GREAT_APE, CharacterKind.SHENRON, CharacterKind.KID_KRILLIN, CharacterKind.LAUNCH,
+                    CharacterKind.JACKIE_CHUN, CharacterKind.NAM, CharacterKind.BACTERIAN, CharacterKind.GIRAN,
+                    CharacterKind.ANNOUNCER, CharacterKind.OFFICER, CharacterKind.JADE, CharacterKind.WINE,
+                    CharacterKind.IVORY, CharacterKind.SHARK, CharacterKind.BOULDER, CharacterKind.GUM,
+                    CharacterKind.MARKED_STONE);
 
     private static Map<CharacterKind, DeferredHolder<EntityType<?>, EntityType<CharacterEntity>>> characters(
             CharacterKind... kinds) {

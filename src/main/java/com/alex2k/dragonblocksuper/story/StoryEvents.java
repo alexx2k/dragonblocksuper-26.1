@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -35,6 +36,7 @@ public final class StoryEvents {
                 Places.look(player);
                 DragonHunt.tick(player);
             });
+            MISSING_SITES.addAll(StorySites.moving());
             StorySites.tickResidents(server);
         }
         boolean chosen = false;
@@ -75,6 +77,11 @@ public final class StoryEvents {
     @SubscribeEvent
     public static void respawn(PlayerEvent.Clone event) {
         Story.forgetDialogue(event.getOriginal());
+    }
+
+    @SubscribeEvent
+    public static void start(ServerStartedEvent event) {
+        StorySites.separate(event.getServer());
     }
 
     @SubscribeEvent

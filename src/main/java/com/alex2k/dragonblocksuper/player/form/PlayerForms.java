@@ -5,7 +5,7 @@ import com.alex2k.dragonblocksuper.ServerConfig;
 import com.alex2k.dragonblocksuper.player.data.ModAttachments;
 import com.alex2k.dragonblocksuper.player.data.PlayerDataHelper;
 import com.alex2k.dragonblocksuper.player.data.Race;
-import com.alex2k.dragonblocksuper.story.Story;
+import com.alex2k.dragonblocksuper.story.Chapter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -188,15 +188,15 @@ public final class PlayerForms {
     }
 
     /**
-     * Super Saiyan and Max Power wait for the end of Chapter 1, so the story is played without it. Later chapters will teach it. Forms
+     * Super Saiyan and Max Power wait for the end of the last chapter there is, so the story is played without them. Forms
      * unlocked before this rule stay unlocked.
      */
     public static void checkProgressionUnlocks(ServerPlayer player) {
-        if (isHuman(player) && Story.progress(player).completed().contains(Story.FINALE)
+        if (isHuman(player) && Chapter.last().isFinished(player)
                 && PlayerDataHelper.get(player).getLevel() >= MAX_POWER_LEVEL && unlock(player, MAX_POWER.id())) {
             announceUnlock(player, MAX_POWER);
         }
-        if (!isSaiyan(player) || !Story.progress(player).completed().contains(Story.FINALE) || !player.hasData(ModAttachments.UNLOCKED_FORM_IDS)
+        if (!isSaiyan(player) || !Chapter.last().isFinished(player) || !player.hasData(ModAttachments.UNLOCKED_FORM_IDS)
                 || isUnlocked(player, SUPER_SAIYAN_3.id())) {
             return;
         }

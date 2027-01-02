@@ -1,0 +1,69 @@
+{
+  "requires": [
+    "ch1/full_moon"
+  ],
+  "reminder": "kid_krillin",
+  "radar": true,
+  "steps": [
+    {
+      "type": "encounter",
+      "encounter": "krillin_arrives",
+      "site": "kame_house"
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "kame_house",
+      "lines": [
+        "kid_krillin",
+        "master_roshi",
+        "goku",
+        "master_roshi",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "reach",
+      "site": "launch_road",
+      "radius": 28,
+      "lines": [
+        "launch",
+        "goku"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "launch_rescue",
+      "site": "launch_road",
+      "lines": [
+        "launch",
+        "officer",
+        "goku",
+        "goku"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "kame_house",
+      "lines": [
+        "launch",
+        "master_roshi",
+        "kid_krillin",
+        "launch"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "launch_sneeze",
+      "site": "kame_house",
+      "lines": [
+        "launch",
+        "master_roshi"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 80
+  }
+}

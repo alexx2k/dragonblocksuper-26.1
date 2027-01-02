@@ -25,8 +25,9 @@ public final class Moves {
             8, 4.0F, 12, 0, 0.2F, 60, 0, 0));
     public static final Move ENERGY_BURST = register(new Move(id("energy_burst"), MoveShapes.BURST,
             24, 10.0F, 80, 16, 5.0F, 5, 90, 10));
+    // Taught by the story, at the end of Chapter 2. So no level of its own.
     public static final Move KI_WAVE = register(new Move(id("ki_wave"), MoveShapes.WAVE,
-            36, 20.0F, 80, 24, 0.5F, 32, 120, 14));
+            36, 20.0F, 80, 24, 0.5F, 32, 120, 0));
     public static final Move KI_BOMB = register(new Move(id("ki_bomb"), MoveShapes.BOMB,
             52, 28.0F, 140, 50, 1.0F, 56, 180, 20));
 

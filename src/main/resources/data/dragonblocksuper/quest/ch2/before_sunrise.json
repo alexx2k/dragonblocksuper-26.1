@@ -1,0 +1,65 @@
+{
+  "requires": [
+    "ch2/marked_stone"
+  ],
+  "reminder": "launch",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "lines": [
+        "master_roshi",
+        "master_roshi",
+        "master_roshi",
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "island_milk",
+      "site": "training_island"
+    },
+    {
+      "type": "encounter",
+      "encounter": "island_ploughing",
+      "site": "island_field",
+      "lines": [
+        "goku",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "bees",
+      "site": "island_tree",
+      "lines": [
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "shark_swim",
+      "site": "island_beach",
+      "lines": [
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "training_island",
+      "lines": [
+        "master_roshi",
+        "goku",
+        "master_roshi"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 100
+  }
+}

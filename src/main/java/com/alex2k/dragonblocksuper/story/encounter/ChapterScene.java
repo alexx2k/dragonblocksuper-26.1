@@ -54,6 +54,7 @@ final class ChapterScene extends Encounter {
     }
 
     /** Only this player moves on. Others go on watching. */
+    @Override
     void skip(ServerPlayer player) {
         skipping.add(player.getUUID());
     }

@@ -51,6 +51,10 @@ public final class SceneSkip {
         }
     }
 
+    static boolean isWatching() {
+        return watching != null;
+    }
+
     /** The scene in front of the player, or null. */
     private static Identifier scene() {
         var player = Minecraft.getInstance().player;
@@ -105,9 +109,9 @@ public final class SceneSkip {
                 || minecraft.options.hideGui || minecraft.screen != null) {
             return;
         }
-        int x = (g.guiWidth() - WIDTH) / 2;
-        // Inside the lower bar of a film, otherwise above the HUD.
-        int y = AwakeningScene.isPlaying() ? g.guiHeight() - AwakeningScene.bar(g.guiHeight()) / 2 - 8 : g.guiHeight() - 84;
+        // Inside the lower bar of a film, otherwise in a corner, clear of whoever is being watched.
+        int x = AwakeningScene.isPlaying() ? (g.guiWidth() - WIDTH) / 2 : g.guiWidth() - WIDTH - 6;
+        int y = AwakeningScene.isPlaying() ? g.guiHeight() - AwakeningScene.bar(g.guiHeight()) / 2 - 8 : 6;
         g.fill(x, y, x + WIDTH, y + 17, 0xB0111B2E);
         ClassicUi.centered(g, minecraft.font, Component.translatable("hud.dragonblocksuper.scene.skip",
                 minecraft.options.keyShift.getTranslatedKeyMessage()), x + WIDTH / 2, y + 3, WIDTH - 8, ClassicUi.MUTED);

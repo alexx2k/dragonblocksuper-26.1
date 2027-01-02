@@ -18,7 +18,7 @@
 
 Make your own fighter, take a first lesson from Master Roshi, meet Goku and Bulma in the woods and go looking for the seven Dragon Balls. Everything you do in survival makes you stronger: fight to earn Training Points, spend them on the stats and attacks you want, and build a fighting style of your own.
 
-> **This is an alpha.** Chapter 1 can be played from start to finish, but numbers and balance will change. Back up worlds you care about.
+> **This is an alpha.** Chapters 1 and 2 can be played from start to finish, but numbers and balance will change. Back up worlds you care about.
 
 ## Features
 
@@ -28,7 +28,11 @@ Make your own fighter, take a first lesson from Master Roshi, meet Goku and Bulm
 
 Chapter 1, **The Seven Dragon Balls**, has nine quests with fights, scenes and rewards. Find Kame House, Yamcha's hideout, Fire Mountain, Pilaf's castle and more in your own world. A journal keeps the dialogue, the people you met and a map.
 
-After the story, hunt the Dragon Balls for a wish, spar with Goku, Yamcha and Roshi, and fight the bosses again for a better time.
+<img src=".github/images/training_island.jpg" alt="Goku and Krillin push a boulder on Roshi's training island" width="49%"> <img src=".github/images/world_tournament.jpg" alt="Nam and Goku face each other in the ring of the World Tournament, with a crowd in the stands" width="49%">
+
+Chapter 2, **The Strongest Under the Heavens**, has nine more. Krillin arrives, and Roshi takes you all to his island: find the marked stone, dodge bees, outswim a shark and push a boulder. Eight months later you fight at the World Tournament, where leaving the ring means losing, and where you meet Nam, Jackie Chun and Goku himself.
+
+After Chapter 1, hunt the Dragon Balls for a wish, spar with Goku, Yamcha and Roshi, and fight the bosses again for a better time.
 
 ### Train like a student of the Turtle School
 
@@ -53,7 +57,7 @@ When two waves meet, they lock in a **beam struggle**. Tap to push, and whoever 
 
 <img src=".github/images/super_saiyan.gif" alt="A fighter pushes through to Super Saiyan for the first time" width="56%"> <img src=".github/images/super_saiyan_3.jpg" alt="Super Saiyan 3 from behind, with its long hair" width="42%">
 
-Saiyans who finish Chapter 1 and train on can reach **Super Saiyan**, and later Super Saiyan 2 and 3. The first time is a moment of its own. Forms multiply your power, and fighting in them masters them until they cost less Ki, and one day none.
+Saiyans who finish Chapter 2 and train on can reach **Super Saiyan**, and later Super Saiyan 2 and 3. The first time is a moment of its own. Forms multiply your power, and fighting in them masters them until they cost less Ki, and one day none.
 
 Humans have **Max Power**: every muscle swells, and it keeps growing with training for much longer.
 
@@ -123,8 +127,19 @@ To play together, the server and every player need the same version of the mod.
 - Use the yellow cloud beside Roshi to earn the Nimbus, then use the item to call it back. Move to fly where you look, jump to rise and sneak to get off.
 - Lost something? Bulma replaces the radar, Roshi the cloud, and Goku the Power Pole.
 - Hold sneak for a second to skip a scene.
-- Roshi shows you the Ki Wave in the story. When your level is high enough for something else, ask him at Kame House and he shows you. You can only learn what you have seen, and watching another player counts too.
+- Roshi's Kamehameha is only shown in Chapter 1. He teaches it at the end of Chapter 2. When your level is high enough for something else, ask him at Kame House and he shows you. You can only learn what you have seen, and watching another player counts too.
 - Strong enemies show what they are about to do. Step aside or dodge.
+
+</details>
+
+<details>
+<summary><b>Tips for Chapter 2</b></summary>
+
+- It starts by itself after Chapter 1. Goku waits at Kame House.
+- In the ring nobody dies. You lose if you leave it or run out of health, and the match starts again with a more tired opponent. Flying, riding and transforming are against the rules.
+- Most opponents can be pushed out too. Heavy Blow helps.
+- Nam lands where the circle is. Step out of it, and he is dizzy for a moment.
+- **High Jump**: hold sneak, then jump. **Afterimage**: dodge just before a hit, and you are behind your attacker.
 
 </details>
 
@@ -249,11 +264,11 @@ You can change all of them under Options → Controls.
 
 **Does it work with my Minecraft skin?** No. Your fighter from the character creator replaces it.
 
-**Can I fly?** In Chapter 1 you have the Nimbus. Flying by yourself belongs to a later chapter. An operator can try it early with `/dbs learn skills flight`.
+**Can I fly?** You have the Nimbus. Flying by yourself belongs to a later chapter. An operator can try it early with `/dbs learn skills flight`.
 
 **Can I add it to an old world?** Yes, but the places of the story only appear in parts you have not explored yet. A new world is best.
 
-**Will there be more?** Yes. Chapter 1 is the beginning. [Ideas and bugs](../../issues) are welcome.
+**Will there be more?** Yes. Chapter 3, the Red Ribbon Army, comes next. [Ideas and bugs](../../issues) are welcome.
 
 **Is there a version for Fabric or another Minecraft version?** No.
 

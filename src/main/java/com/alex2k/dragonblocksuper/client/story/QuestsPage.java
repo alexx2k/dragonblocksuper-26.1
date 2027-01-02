@@ -3,6 +3,7 @@ package com.alex2k.dragonblocksuper.client.story;
 import com.alex2k.dragonblocksuper.DragonBlockSuper;
 import com.alex2k.dragonblocksuper.client.gui.ClassicUi;
 import com.alex2k.dragonblocksuper.client.gui.PixelIcon;
+import com.alex2k.dragonblocksuper.story.Chapter;
 import com.alex2k.dragonblocksuper.story.Quest;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -50,7 +51,7 @@ public final class QuestsPage {
             int height = 17 + rows * 9;
             g.fill(x, y, x + width, y + height, ClassicUi.ROW);
             g.fill(x, y, x + 2, y + height, ClassicUi.GOLD);
-            ClassicUi.text(g, font, Component.translatable("hud.dragonblocksuper.story.chapter"), x + 6, y + 4,
+            ClassicUi.text(g, font, Component.translatable(Chapter.of(progress).nameKey()), x + 6, y + 4,
                     width - 10, ClassicUi.GOLD);
             for (int i = 0; i < rows; i++) {
                 g.text(font, text.get(i), x + 6, y + 15 + i * 9, ClassicUi.TEXT);

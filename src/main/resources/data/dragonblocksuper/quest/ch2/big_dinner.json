@@ -1,0 +1,66 @@
+{
+  "requires": [
+    "ch2/the_final"
+  ],
+  "reminder": "goku",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "papaya_island",
+      "lines": [
+        "master_roshi",
+        "kid_krillin",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "dinner",
+      "site": "arena_dinner",
+      "lines": [
+        "announcer",
+        "master_roshi",
+        "oolong"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "master_roshi",
+      "site": "island_beach",
+      "rewards": {
+        "grants": [
+          "ki_wave"
+        ]
+      },
+      "lines": [
+        "master_roshi",
+        "master_roshi"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "kamehameha_lesson",
+      "site": "island_beach",
+      "lines": [
+        "master_roshi",
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "goku",
+      "site": "island_beach",
+      "lines": [
+        "goku",
+        "kid_krillin",
+        "goku",
+        "master_roshi"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 180
+  }
+}

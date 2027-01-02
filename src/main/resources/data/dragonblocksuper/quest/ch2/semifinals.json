@@ -1,0 +1,61 @@
+{
+  "requires": [
+    "ch2/final_eight"
+  ],
+  "reminder": "kid_krillin",
+  "radar": true,
+  "steps": [
+    {
+      "type": "talk",
+      "npc": "kid_krillin",
+      "site": "papaya_island",
+      "lines": [
+        "kid_krillin",
+        "goku"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "match_afterimage",
+      "site": "arena_ring",
+      "lines": [
+        "kid_krillin"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "jackie_chun",
+      "site": "papaya_island",
+      "rewards": {
+        "grants": [
+          "afterimage"
+        ]
+      },
+      "lines": [
+        "jackie_chun",
+        "jackie_chun",
+        "jackie_chun"
+      ]
+    },
+    {
+      "type": "encounter",
+      "encounter": "semi_goku",
+      "site": "arena_ring",
+      "lines": [
+        "announcer"
+      ]
+    },
+    {
+      "type": "talk",
+      "npc": "goku",
+      "site": "papaya_island",
+      "lines": [
+        "goku",
+        "goku"
+      ]
+    }
+  ],
+  "rewards": {
+    "training_points": 130
+  }
+}

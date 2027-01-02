@@ -76,6 +76,7 @@ public class ModItems {
 
     /** One for every character, in story order. */
     public static final List<DeferredItem<SpawnEggItem>> CHARACTER_EGGS = CharacterKind.all()
+            .filter(kind -> kind != CharacterKind.GUM && kind != CharacterKind.MARKED_STONE)
             .map(kind -> ITEMS.registerItem(kind.id() + "_spawn_egg", SpawnEggItem::new,
                     properties -> properties.spawnEgg(BuiltInRegistries.ENTITY_TYPE.getValue(
                             Identifier.fromNamespaceAndPath(DragonBlockSuper.MODID, kind.id())))))

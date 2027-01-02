@@ -110,8 +110,10 @@ public final class PlayerLooks {
             } else if (entity.getExistingData(ModAttachments.SHADOW).isPresent()) {
                 var shadow = entity.getData(ModAttachments.SHADOW);
                 show(state, new Shown(shadow.appearance(), shadow.form().flatMap(PlayerForms::find).orElse(null)));
-                // No light falls on it. What is left is the faint glow of its dimension.
-                state.lightCoords = SHADOW_LIGHT;
+                if (shadow.dark()) {
+                    // No light falls on it. What is left is the faint glow of its dimension.
+                    state.lightCoords = SHADOW_LIGHT;
+                }
             }
         });
     }

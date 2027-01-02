@@ -56,6 +56,10 @@ public abstract class Encounter {
     protected void end(boolean won) {
     }
 
+    /** A participant asked to skip it. Only scenes care. */
+    void skip(ServerPlayer player) {
+    }
+
     /** A participant hit a friendly character. Returns whether the hit landed. */
     protected boolean struck(StoryNpc npc, ServerPlayer player) {
         return false;
